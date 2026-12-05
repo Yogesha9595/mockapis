@@ -11,15 +11,19 @@ import { generateUuids } from "./uuid"
 import { csvToJson, jsonToCsv } from "./csv"
 import { formatXml, jsonToXml, xmlToJson } from "./xml"
 import { htmlEscape, htmlUnescape } from "./htmlEscape"
+import { formatCode, type CodeLanguage } from "./codeFormat"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
-export type EditorLanguage = "json" | "plaintext" | "html" | "css" | "xml" | "yaml"
+export type EditorLanguage =
+  | "json" | "plaintext" | "html" | "css" | "xml" | "yaml"
+  | "javascript" | "typescript" | "scss" | "less" | "markdown" | "graphql"
 
 export type ToolAction = {
   label: string
   /** Options are the tool's remembered settings; omitted = every option at its default */
-  run: (input: string, options?: OptionValues) => ToolResult
+  /** Most tools answer synchronously; the code formatters load a parser on first use and return a Promise */
+  run: (input: string, options?: OptionValues) => ToolResult | Promise<ToolResult>
 }
 
 /**
@@ -89,7 +93,37 @@ const format: ToolAction = { label: "Format", run: (i, o) => formatJson(i, inden
 const minify: ToolAction = { label: "Minify", run: minifyJson }
 const validate: ToolAction = { label: "Validate", run: validateJson }
 
-const textInput = { inputLanguage: "plaintext", outputLanguage: "plaintext", accept: ".txt,text/plain" } as const
+/* Shared fields of the Prettier-based code formatters */
+function codeTool(language: CodeLanguage & EditorLanguage, name: string) {
+  return {
+    inputLabel: `${name} input`,
+    outputLabel: `Formatted ${name}`,
+    inputLanguage: language,
+    outputLanguage: language,
+  } as const
+}
+const scriptOptionList: ToolOption[] = [
+  indentOption,
+  {
+    id: "quotes",
+    label: "Quotes",
+    type: "select",
+    choices: [
+      { value: "double", label: "Double" },
+      { value: "single", label: "Single" },
+    ],
+    default: "double",
+  },
+  { id: "semicolons", label: "Semicolons", type: "toggle", default: true },
+]
+const scriptOptions = (o?: OptionValues) => ({
+  indent: indentOf(o),
+  singleQuote: o?.quotes === "single",
+  semicolons: o?.semicolons !== false,
+})
+const cssDialect = (o?: OptionValues): CodeLanguage => (o?.dialect === "scss" ? "scss" : o?.dialect === "less" ? "less" : "css")
+
+const textInput ={ inputLanguage: "plaintext", outputLanguage: "plaintext", accept: ".txt,text/plain" } as const
 
 export const toolDefinitions: Record<string, ToolDefinition> = {
   /* ---------------- JSON ---------------- */
@@ -388,6 +422,72 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     outputLabel: "Statistics",
     inputPlaceholder: "Paste or type text",
     sample: "DevUtilities Lab provides free developer tools. Everything runs in your browser!\n\nNo sign-up needed.",
+  },
+
+  /* ---------------- CODE FORMATTERS (Prettier) ---------------- */
+  "javascript-formatter": {
+    ...codeTool("javascript", "JavaScript"),
+    primary: { label: "Format", run: (i, o) => formatCode(i, "javascript", scriptOptions(o)) },
+    inputPlaceholder: "const total = items.reduce((sum, i) => sum + i.price, 0)",
+    sample:
+      'import {readFile} from "node:fs/promises"\nconst greet=(name)=>{ if(!name){throw new Error("name required")}\n  return `Hello, ${name} 👋` }\nexport async function load(path){const text=await readFile(path,"utf8");return JSON.parse(text)}',
+    accept: ".js,.mjs,.cjs,.jsx,text/javascript,text/plain",
+    options: scriptOptionList,
+  },
+  "typescript-formatter": {
+    ...codeTool("typescript", "TypeScript"),
+    primary: { label: "Format", run: (i, o) => formatCode(i, "typescript", scriptOptions(o)) },
+    inputPlaceholder: "interface User { id: number; name: string }",
+    sample:
+      'type Role="admin"|"editor"\ninterface User{id:number;name:string;roles:Role[];email?:string}\nexport function isAdmin(user:User):boolean{return user.roles.includes("admin")}\nconst users:User[]=[{id:1,name:"Zoë",roles:["admin"]}]',
+    accept: ".ts,.tsx,.mts,.cts,text/plain",
+    options: scriptOptionList,
+  },
+  "css-formatter": {
+    ...codeTool("css", "CSS"),
+    primary: { label: "Format", run: (i, o) => formatCode(i, cssDialect(o), { indent: indentOf(o) }) },
+    inputPlaceholder: "a{color:red}",
+    sample:
+      ':root{--brand:#15803d}body{margin:0;font-family:system-ui,sans-serif}.card{padding:1rem;border:1px solid #e5e7eb}.card:hover{border-color:var(--brand)}@media (max-width:600px){.card{padding:.5rem}}',
+    accept: ".css,.scss,.less,text/css,text/plain",
+    options: [
+      {
+        id: "dialect",
+        label: "Language",
+        type: "select",
+        choices: [
+          { value: "css", label: "CSS" },
+          { value: "scss", label: "SCSS" },
+          { value: "less", label: "LESS" },
+        ],
+        default: "css",
+      },
+      indentOption,
+    ],
+  },
+  "markdown-formatter": {
+    ...codeTool("markdown", "Markdown"),
+    primary: { label: "Format", run: (i) => formatCode(i, "markdown") },
+    inputPlaceholder: "# Title",
+    sample:
+      "Release notes\n===\n* Faster search\n* Dark mode 🌙\n\n|Version|Date|\n|-|-|\n|2.1|2026-11-30|\n\n```js\nconsole.log('hi')\n```",
+    accept: ".md,.markdown,text/markdown,text/plain",
+  },
+  "graphql-formatter": {
+    ...codeTool("graphql", "GraphQL"),
+    primary: { label: "Format", run: (i, o) => formatCode(i, "graphql", { indent: indentOf(o) }) },
+    inputPlaceholder: "query { user(id: 1) { name } }",
+    sample: 'query GetUser($id:ID!){user(id:$id){id name email posts(first:5){edges{node{title publishedAt}}}}}',
+    accept: ".graphql,.gql,text/plain",
+    options: [indentOption],
+  },
+  "yaml-formatter": {
+    ...codeTool("yaml", "YAML"),
+    primary: { label: "Format", run: (i) => formatCode(i, "yaml") },
+    inputPlaceholder: "name: app",
+    sample:
+      "version: '3.8'\nservices:\n    web:\n        image:   nginx:1.27\n        ports: [ \"8080:80\" ]\n        environment:\n            - GREETING=Hello 👋\n    db:\n        image: postgres:16",
+    accept: ".yaml,.yml,text/yaml,text/plain",
   },
 }
 

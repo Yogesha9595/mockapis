@@ -1856,6 +1856,519 @@ export const toolPages: Record<string, ToolPageContent> = {
     ],
     related: ["html-minify", "url-encoder", "base64-encoder", "xml-formatter"],
   },
+
+  /* ======================================================================
+     CODE FORMATTERS (Prettier)
+     ====================================================================== */
+
+  "javascript-formatter": {
+    title: "JavaScript Formatter – Beautify JS Code Online",
+    h1: "JavaScript Formatter and Beautifier",
+    metaDescription:
+      "Format and beautify JavaScript online with Prettier. Choose indent, quotes and semicolons; JSX and modern syntax supported; syntax errors show line and column.",
+    intro:
+      "Beautify minified or messy JavaScript into clean, consistently indented code, using the same Prettier rules many teams run in their editors.",
+    about: [
+      "A JavaScript formatter rewrites code layout without changing what the code does: it fixes indentation, spacing, line breaks, brackets and quotes. This one runs Prettier 3 in your browser, so the result matches what a project with default Prettier settings would commit.",
+      "The code is parsed first, so the formatter doubles as a syntax checker. Modern syntax is understood, including ES modules, async functions, optional chaining, class fields and JSX, and a mistake is reported with its exact line and column.",
+    ],
+    howTo: [
+      "Paste JavaScript or JSX, upload a .js, .mjs or .jsx file, or press Load example.",
+      "Pick an indent (2 spaces, 4 spaces or tab), double or single quotes, and whether statements end with semicolons.",
+      "Press Format; if the code has a syntax error, the message gives the line and column to fix.",
+      "Copy the formatted code or download it as a .js file.",
+    ],
+    formats: [
+      "Input: JavaScript up to ES2024 and beyond, including JSX, ES modules and CommonJS.",
+      "Output: Prettier-style code with lines wrapped at 80 characters, trailing commas where valid, and your choice of indent, quotes and semicolons.",
+      "Comments are moved with the code they belong to and are never deleted.",
+    ],
+    limitations: [
+      "Formatting follows Prettier's fixed style; options beyond indent, quotes and semicolons (such as print width or bracket spacing) are not offered.",
+      "The code is parsed, not run, so runtime errors such as calling an undefined function are not detected.",
+      "Minified code becomes readable, but variable names shortened by a minifier (a, b, c) stay short; this is not a deobfuscator.",
+      "Flow type annotations are not supported; use the TypeScript formatter for typed code.",
+    ],
+    examples: [
+      {
+        title: "A one-line function",
+        note: "The function body moves onto its own lines, arrow parameters get parentheses and the statement ends with a semicolon.",
+        input: "function total(items){return items.filter(i=>i.active).reduce((sum,i)=>sum+i.price,0)}",
+        output: "function total(items) {\n  return items.filter((i) => i.active).reduce((sum, i) => sum + i.price, 0);\n}",
+      },
+      {
+        title: "Spotting an unclosed array",
+        note: "The array is never closed, so the parser reports the position where it expected a comma or a closing bracket.",
+        input: "const items = [1, 2, 3",
+        output: 'Unexpected token, expected "," (line 1, column 23).',
+        error: true,
+      },
+    ],
+    errors: [
+      {
+        message: "Unexpected token (line 2, column 10).",
+        cause: "A block, call or object is opened but never closed, so the code ends where the parser still expects more.",
+        fix: "Add the missing closing brace, bracket or parenthesis; the position points to where the parser gave up, which is usually just after the gap.",
+        verifyWith: "if (ready) {\n  start()",
+      },
+      {
+        message: "Enter some JavaScript first.",
+        cause: "The input is empty or only whitespace.",
+        fix: "Paste code or upload a file before pressing Format.",
+        verifyWith: "",
+      },
+      {
+        message: "TypeScript code fails with Unexpected token",
+        cause: "Type annotations such as name: string are not JavaScript, so the JavaScript parser rejects them.",
+        fix: "Use the TypeScript formatter for .ts and .tsx files.",
+      },
+    ],
+    faq: [
+      {
+        question: "Does formatting change how my JavaScript behaves?",
+        answer:
+          "It doesn't. Prettier only changes whitespace, line breaks, quotes, parentheses and semicolons in ways that keep the program's meaning, and it refuses to format code it can't parse.",
+      },
+      {
+        question: "Can it beautify minified JavaScript?",
+        answer:
+          "It can. A minified bundle is re-indented with one statement per line, which makes it much easier to read. Names the minifier shortened stay short, because their original names are not in the file.",
+      },
+      {
+        question: "Should I turn semicolons off?",
+        answer:
+          "It is a style choice. With semicolons off, Prettier still adds one at the start of the rare lines that need it to stay unambiguous, so the code keeps working either way.",
+      },
+      {
+        question: "Is my code uploaded to format it?",
+        answer:
+          "Your code stays on your device. The Prettier parser is downloaded to your browser the first time you press Format, and your code is processed there; it is never sent to a server.",
+      },
+    ],
+    related: ["typescript-formatter", "css-formatter", "json-formatter", "html-minify"],
+  },
+
+  "typescript-formatter": {
+    title: "TypeScript Formatter – Prettier for TS and TSX Online",
+    h1: "TypeScript Formatter",
+    metaDescription:
+      "Format TypeScript and TSX online with Prettier: interfaces, generics, enums and decorators. Pick indent, quotes and semicolons. Code stays in your browser.",
+    intro:
+      "Format TypeScript and TSX with Prettier, including interfaces, generics and enums, and find syntax errors by line and column.",
+    about: [
+      "This TypeScript formatter uses Prettier's TypeScript parser, so it understands everything the TypeScript compiler's syntax allows: type aliases, interfaces, generics, enums, decorators, satisfies, and React components in TSX.",
+      "It formats layout only and does not type-check. A type error such as assigning a string to a number is valid syntax, so it is formatted rather than reported; only syntax errors stop formatting.",
+    ],
+    howTo: [
+      "Paste TypeScript or TSX, upload a .ts or .tsx file, or press Load example.",
+      "Set the indent, quote style and semicolons to match your project.",
+      "Press Format and fix any syntax error at the line and column given.",
+      "Copy the result or download it as a .ts file.",
+    ],
+    formats: [
+      "Input: TypeScript and TSX, including declaration files (.d.ts).",
+      "Output: Prettier-formatted TypeScript with an 80-character line width, enum members and object types laid out one per line when they don't fit.",
+      "Type annotations, generics and comments are kept exactly; only spacing and line breaks change.",
+    ],
+    limitations: [
+      "No type checking: a wrong type passes as long as the syntax is valid. Run tsc for type errors.",
+      "Options are limited to indent, quotes and semicolons; a project's .prettierrc is not read.",
+      "Imports are not sorted or removed, even when unused.",
+      "Very new TypeScript syntax may need a newer Prettier release than the one bundled here.",
+    ],
+    examples: [
+      {
+        title: "An enum and a generic function",
+        note: "Enum members move to their own lines with a trailing comma, and the generic constraint gets standard spacing.",
+        input:
+          'enum Status{Active="active",Banned="banned"}\nfunction label<T extends {name:string}>(item:T):string{return item.name.toUpperCase()}',
+        output:
+          'enum Status {\n  Active = "active",\n  Banned = "banned",\n}\nfunction label<T extends { name: string }>(item: T): string {\n  return item.name.toUpperCase();\n}',
+      },
+      {
+        title: "Generic types that look like comparisons",
+        note: "Array<number> and Map<string, number[]> are read as types, not as less-than and greater-than signs; only semicolons are added.",
+        input: "const ids: Array<number> = [1, 2]\nconst map = new Map<string, number[]>()",
+        output: "const ids: Array<number> = [1, 2];\nconst map = new Map<string, number[]>();",
+      },
+    ],
+    errors: [
+      {
+        message: "Expression expected (line 1, column 20).",
+        cause: "An assignment or return has nothing after it, often because the line was cut off while copying.",
+        fix: "Complete the expression after the = sign, or remove the unfinished line.",
+        verifyWith: "let total: number = ",
+      },
+      {
+        message: "Property or signature expected (line 1, column 28).",
+        cause: "A return type annotation is opened with a colon and a brace but contains no type, so the brace is read as an object type.",
+        fix: "Write the return type before the function body, as in function f(a: string): string { … }.",
+        verifyWith: "function f(a: string,) : { return a }",
+      },
+    ],
+    faq: [
+      {
+        question: "Does this check TypeScript types?",
+        answer:
+          "No, it checks syntax only. Type errors need the TypeScript compiler with your project's settings and dependencies, which a formatter doesn't have.",
+      },
+      {
+        question: "Does it support TSX and React components?",
+        answer:
+          "TSX works. JSX inside TypeScript is recognised, so components with typed props are formatted like the rest of the file.",
+      },
+      {
+        question: "Will the output match Prettier in my editor?",
+        answer:
+          "It matches Prettier 3 with default settings plus the indent, quote and semicolon options you choose. If your project sets other options, such as a 100-character print width, line breaks can differ.",
+      },
+      {
+        question: "Can I format JavaScript here too?",
+        answer:
+          "Plain JavaScript is valid input for the TypeScript parser and formats the same way, but the JavaScript formatter is the better fit because its errors are phrased for JavaScript.",
+      },
+    ],
+    related: ["javascript-formatter", "json-formatter", "graphql-formatter", "css-formatter"],
+  },
+
+  "css-formatter": {
+    title: "CSS Formatter – Beautify CSS, SCSS and LESS Online",
+    h1: "CSS Formatter and Beautifier",
+    metaDescription:
+      "Beautify CSS, SCSS and LESS online: one declaration per line, consistent indentation and spacing, media queries nested clearly. Syntax errors show the line.",
+    intro:
+      "Turn minified or cramped stylesheets into readable CSS, SCSS or LESS with one rule and one declaration per line.",
+    about: [
+      "A CSS beautifier lays out a stylesheet so each selector, declaration and at-rule is easy to scan. This formatter uses Prettier's PostCSS-based parser and supports three languages: plain CSS, SCSS (Sass with braces) and LESS.",
+      "Besides indentation, it normalises small details: a space after each colon, lowercase hex colours left as written, leading zeros added to decimals such as .5rem, and one selector per line in selector lists. It is the reverse of the CSS Minifier.",
+    ],
+    howTo: [
+      "Paste a stylesheet, upload a .css, .scss or .less file, or press Load example.",
+      "Choose the language (CSS, SCSS or LESS) and the indent.",
+      "Press Format; an unclosed block or a stray brace is reported with its line.",
+      "Copy the formatted stylesheet or download it.",
+    ],
+    formats: [
+      "Input: CSS including custom properties, nesting, @media, @supports, @layer and @container; SCSS with variables, mixins and nesting; LESS with variables and mixins.",
+      "Output: one declaration per line, a blank line kept where you had one, and nested rules indented under their parent.",
+      "Choose the language to match the file: SCSS and LESS syntax such as $vars or @vars is only understood in its own mode.",
+    ],
+    limitations: [
+      "Properties are not sorted or deduplicated, and vendor prefixes are not added or removed.",
+      "Values are not validated: a misspelled property such as colr: red is formatted, not reported.",
+      "The indented Sass syntax (.sass files without braces) is not supported; only SCSS is.",
+      "Prettier's spacing rules are applied as they are; options other than the indent are not available.",
+    ],
+    examples: [
+      {
+        title: "A minified button style",
+        note: "Each rule gets its own block, declarations go one per line, and the two selectors in .btn:hover,.btn:focus are split onto separate lines.",
+        input: ".btn{color:#fff;background:#15803d}.btn:hover,.btn:focus{background:#166534}",
+        output: ".btn {\n  color: #fff;\n  background: #15803d;\n}\n.btn:hover,\n.btn:focus {\n  background: #166534;\n}",
+      },
+      {
+        title: "An extra closing brace",
+        note: "The rule is already closed when a second } appears, so the error points at that brace.",
+        input: ".a{color:red}}",
+        output: "Unexpected } (line 1, column 14).",
+        error: true,
+      },
+    ],
+    errors: [
+      {
+        message: "Unclosed block (line 1, column 1).",
+        cause: "A rule opened with { is never closed, so the parser reaches the end of the file inside it.",
+        fix: "Add the missing } for the rule at the reported line, which is where the unclosed block starts.",
+        verifyWith: ".a{color:red",
+      },
+      {
+        message: "Enter some CSS first.",
+        cause: "Format was pressed with an empty input.",
+        fix: "Paste the stylesheet or choose a file first.",
+        verifyWith: "",
+      },
+      {
+        message: "SCSS variables or nesting cause an error",
+        cause: "The language is set to CSS, or LESS syntax is being parsed as SCSS (or the other way round).",
+        fix: "Set the Language option to match the file before pressing Format.",
+      },
+    ],
+    faq: [
+      {
+        question: "What is the difference between a CSS formatter and a CSS minifier?",
+        answer:
+          "They are opposites. The formatter adds whitespace and line breaks so people can read the stylesheet; the minifier removes them so browsers download fewer bytes. Keep the formatted version in your source and ship the minified one.",
+      },
+      {
+        question: "Can I format SCSS nesting and mixins?",
+        answer:
+          "Yes, choose SCSS as the language. Nested rules, the & parent selector, variables, @mixin, @include and maps are all formatted with indentation that follows the nesting.",
+      },
+      {
+        question: "Will formatting change how my page looks?",
+        answer:
+          "It won't. Only whitespace and a few equivalent spellings change, such as 0.5rem for .5rem, so every selector matches the same elements and every value is the same.",
+      },
+      {
+        question: "Does it fix invalid CSS properties?",
+        answer:
+          "No, it doesn't validate property names or values. Browsers ignore declarations they don't understand, so check unexpected styling in your browser's developer tools.",
+      },
+    ],
+    related: ["css-minify", "html-minify", "javascript-formatter", "markdown-formatter"],
+  },
+
+  "markdown-formatter": {
+    title: "Markdown Formatter – Tidy Lists, Headings and Tables",
+    h1: "Markdown Formatter",
+    metaDescription:
+      "Format Markdown online: consistent headings and list markers, aligned tables and spacing between blocks. Good for READMEs and docs, formatted locally in your browser.",
+    intro:
+      "Tidy a README or documentation page: consistent heading style, list markers and spacing, and tables with aligned columns.",
+    about: [
+      "A Markdown formatter makes the source of a document consistent without changing how it renders. This one uses Prettier's Markdown parser (CommonMark with GitHub-style tables), which is the same formatting many open-source projects apply to their docs.",
+      "Underlined headings become # headings, * and + list markers become -, numbered lists use the 1. style, and table columns are padded so the pipes line up. Paragraph line breaks are kept as you wrote them.",
+    ],
+    howTo: [
+      "Paste Markdown, upload a .md file, or press Load example.",
+      "Press Format to normalise headings, lists, spacing and tables.",
+      "Compare the result with your source; the rendered document stays the same.",
+      "Copy it back into your README or download it as a .md file.",
+    ],
+    formats: [
+      "Input: CommonMark Markdown with GitHub extras such as tables, task lists and strikethrough, plus front matter at the top.",
+      "Output: ATX headings (#), - for bullet lists, a blank line between blocks, and tables padded to the widest cell in each column, keeping their alignment markers.",
+      "Text inside paragraphs is not re-wrapped, so existing line breaks stay where they are.",
+    ],
+    limitations: [
+      "Code inside fenced code blocks is left exactly as written; it is not formatted as JavaScript, JSON or any other language.",
+      "Characters that Markdown would read as syntax may get a backslash, for example a line starting with *a without a space.",
+      "Inline HTML is kept as written and not formatted.",
+      "Links and images are not checked, so broken URLs are not reported.",
+    ],
+    examples: [
+      {
+        title: "Underlined heading and mixed list markers",
+        note: "The dashed underline becomes a level-2 heading, 1) becomes 1., and + bullets become -, with blank lines between blocks.",
+        input: "Setup\n-----\n1) Install\n2) Run\n\n+ fast\n+ free",
+        output: "## Setup\n\n1. Install\n2. Run\n\n- fast\n- free",
+      },
+      {
+        title: "Aligning a table",
+        note: "Cells are padded so every column lines up, and the :- and -: markers keep the left and right alignment.",
+        input: "|Name|Role|\n|:-|-:|\n|Ada|Engineer|\n|Grace|Admiral|",
+        output: "| Name  |     Role |\n| :---- | -------: |\n| Ada   | Engineer |\n| Grace |  Admiral |",
+      },
+    ],
+    errors: [
+      {
+        message: "Enter some Markdown first.",
+        cause: "There is nothing in the input box.",
+        fix: "Paste your Markdown or upload a .md file.",
+        verifyWith: "",
+      },
+      {
+        message: "A table is not aligned",
+        cause: "The table has no separator row (|---|---|) directly under the header, so it is plain text to Markdown.",
+        fix: "Add the separator row under the header row, then format again.",
+      },
+    ],
+    faq: [
+      {
+        question: "Does formatting change how my Markdown renders?",
+        answer:
+          "The rendered result stays the same. Each change has an equivalent meaning in Markdown, such as - instead of * for a bullet, so GitHub, GitLab and documentation sites render the same output.",
+      },
+      {
+        question: "Why are my long lines not wrapped?",
+        answer:
+          "Prose wrapping is turned off on purpose, so lines you broke deliberately stay broken and long lines stay long. That keeps diffs small in version control.",
+      },
+      {
+        question: "Can it format code blocks inside Markdown?",
+        answer:
+          "No, fenced code blocks are kept exactly as written. Format the code with the JavaScript, CSS or JSON tool first, then paste it into the block.",
+      },
+      {
+        question: "Does it support front matter?",
+        answer:
+          "Yes, a YAML front matter block between --- lines at the top of the file is recognised and kept with the document.",
+      },
+    ],
+    related: ["css-formatter", "yaml-formatter", "word-counter", "html-escape"],
+  },
+
+  "graphql-formatter": {
+    title: "GraphQL Formatter – Beautify Queries and Schemas",
+    h1: "GraphQL Formatter",
+    metaDescription:
+      "Format GraphQL queries, mutations, fragments and schemas online. One field per line, nested selections indented, syntax errors with line and column.",
+    intro:
+      "Beautify a one-line GraphQL query or schema into indented, readable form and catch syntax errors before you send it.",
+    about: [
+      "GraphQL requests are often copied out of network logs or code as a single line. This formatter puts every field on its own line and indents nested selections, which makes the shape of the response easy to see.",
+      "It handles both sides of GraphQL: operations (queries, mutations, subscriptions, fragments and variables) and schema definitions (types, inputs, enums, interfaces and directives). Parsing uses the reference graphql-js parser through Prettier.",
+    ],
+    howTo: [
+      "Paste a query or schema, upload a .graphql or .gql file, or press Load example.",
+      "Choose 2 spaces, 4 spaces or a tab for indentation.",
+      "Press Format; a syntax error such as a missing brace shows its line and column.",
+      "Copy the formatted GraphQL into your client, test or schema file.",
+    ],
+    formats: [
+      "Input: any GraphQL document: operations, fragments, variables, directives and type system definitions (SDL).",
+      "Output: one field per line, arguments as name: value, and a blank line kept between top-level definitions you separated.",
+      "Comments starting with # and descriptions in quotes are kept.",
+    ],
+    limitations: [
+      "The query is not validated against a schema, so unknown fields or wrong argument types are not reported.",
+      "Fields and definitions keep their order; nothing is sorted.",
+      "Variables are not filled in or executed; the tool never contacts a GraphQL server.",
+    ],
+    examples: [
+      {
+        title: "A one-line mutation",
+        note: "The variable definition gets a space after its colon, and the selection set inside createPost goes one field per line.",
+        input: "mutation AddPost($title:String!){createPost(title:$title){id title}}",
+        output: "mutation AddPost($title: String!) {\n  createPost(title: $title) {\n    id\n    title\n  }\n}",
+      },
+      {
+        title: "Schema definitions",
+        note: "Two type definitions on one line are split, and every field with its type goes on its own line.",
+        input: "type User{id:ID! name:String posts:[Post!]!}type Post{id:ID! title:String}",
+        output: "type User {\n  id: ID!\n  name: String\n  posts: [Post!]!\n}\ntype Post {\n  id: ID!\n  title: String\n}",
+      },
+    ],
+    errors: [
+      {
+        message: "Expected Name, found <EOF> (line 1, column 29).",
+        cause: "The document ends before every { is closed; <EOF> means end of file.",
+        fix: "Count the opening and closing braces and add the missing } at the end of the selection.",
+        verifyWith: "query { user(id: 1) { name }",
+      },
+      {
+        message: 'Unexpected ")" (line 1, column 18).',
+        cause: "An argument has a name and colon but no value.",
+        fix: "Give the argument a value or a variable, for example user(id: $id), or remove it.",
+        verifyWith: "query { user(id: ) { name } }",
+      },
+    ],
+    faq: [
+      {
+        question: "Does the formatter check my query against the API's schema?",
+        answer:
+          "It checks GraphQL syntax only. Validation against a schema, such as whether a field exists, happens in the server or in tools like GraphiQL that load the schema.",
+      },
+      {
+        question: "Can I format a schema (SDL) file?",
+        answer:
+          "SDL files are supported. Type, input, enum, interface, union, scalar and directive definitions are all formatted, as well as schema extensions.",
+      },
+      {
+        question: "Why are commas removed between fields?",
+        answer:
+          "Commas between fields are optional in GraphQL and act like whitespace. The formatter puts each field on its own line instead, which is the common style.",
+      },
+      {
+        question: "Is the query sent to a GraphQL endpoint?",
+        answer:
+          "Nothing is sent anywhere. Formatting happens entirely in your browser, and the tool has no endpoint to send anything to.",
+      },
+    ],
+    related: ["json-formatter", "typescript-formatter", "javascript-formatter", "jwt-decoder"],
+  },
+
+  /* ======================================================================
+     YAML
+     ====================================================================== */
+
+  "yaml-formatter": {
+    title: "YAML Formatter and Validator – Check YAML Syntax",
+    h1: "YAML Formatter and Validator",
+    metaDescription:
+      "Format YAML with consistent 2-space indentation and validate its syntax online. Finds bad indentation, tabs and duplicate keys with line numbers. No upload.",
+    intro:
+      "Re-indent YAML consistently and check its syntax, with the line and column of any indentation, tab or duplicate-key error.",
+    about: [
+      "YAML depends on indentation, so a single misplaced space can change the structure of a Kubernetes manifest, Docker Compose file or CI pipeline, or make it invalid. This tool parses the YAML first, reports any syntax error with its position, and then rewrites it with 2-space indentation.",
+      "Comments, anchors and aliases (&base and *base), merge keys and multiple documents separated by --- are kept. Duplicate keys in the same mapping are reported as errors, because most YAML loaders would silently keep only one of the values.",
+    ],
+    howTo: [
+      "Paste YAML, upload a .yaml or .yml file, or press Load example.",
+      "Press Format to validate the YAML and re-indent it.",
+      "If there is an error, go to the line and column in the message and fix the indentation or syntax there.",
+      "Copy the formatted YAML or download it as a file.",
+    ],
+    formats: [
+      "Input: YAML 1.2 documents, including comments, anchors, aliases, block and flow collections, multi-line strings and several documents in one file.",
+      "Output: 2-space indentation, list items indented under their key, single spaces after colons, and quoted strings using double quotes unless that would need escaping.",
+      "Validation covers syntax: indentation, unclosed brackets and quotes, tabs used for indentation, and duplicate keys.",
+    ],
+    limitations: [
+      "The indent is fixed at 2 spaces, the most common YAML style.",
+      "Content is not checked against a schema, so a Kubernetes manifest with a misspelled field still passes.",
+      "Single-quoted strings become double-quoted where possible ('3.8' becomes \"3.8\"); the value stays the same string.",
+      "Key order is preserved and keys are not sorted.",
+    ],
+    examples: [
+      {
+        title: "Re-indenting a config file",
+        note: "The 6-space indentation becomes 2 spaces, and the spacing inside the flow list and after debug: is normalised.",
+        input: 'server:\n      port: 8080\n      hosts:   [ "a.example.com","b.example.com" ]\ndebug:   false',
+        output: 'server:\n  port: 8080\n  hosts: ["a.example.com", "b.example.com"]\ndebug: false',
+      },
+      {
+        title: "Catching a duplicate key",
+        note: "The key appears twice in the same mapping, which many loaders accept silently, keeping only one value.",
+        input: "key: value\nkey: other",
+        output: 'Map keys must be unique; "key" is repeated (line 1, column 1).',
+        error: true,
+      },
+    ],
+    errors: [
+      {
+        message: "Nested mappings are not allowed in compact mappings (line 1, column 7).",
+        cause: "A line is indented under a key that already has a value on the same line, as in name: app followed by an indented version: 2.",
+        fix: "Either remove the value from the parent line (name: with nothing after it) or remove the extra indentation from the child line.",
+        verifyWith: "name: app\n  version: 2",
+      },
+      {
+        message: "Plain value cannot start with a tab character (line 2, column 1).",
+        cause: "The line is indented with a tab. YAML allows only spaces for indentation.",
+        fix: "Replace the tabs with spaces; most editors can convert indentation to spaces for the whole file.",
+        verifyWith: "a:\n\t- x",
+      },
+      {
+        message: "Implicit keys of flow sequence pairs need to be on a single line (line 1, column 12).",
+        cause: "A [ list is opened but not closed before the next line starts.",
+        fix: "Close the bracket on the same line, or write the list as - items on separate lines.",
+        verifyWith: "items: [a, b\nother: 1",
+      },
+    ],
+    faq: [
+      {
+        question: "How do I validate a YAML file?",
+        answer:
+          "Paste it here and press Format. If the YAML is valid, you get the formatted version; if not, the message gives the reason and the line and column of the first error.",
+      },
+      {
+        question: "Why does YAML not allow tabs?",
+        answer:
+          "The YAML specification forbids tabs for indentation because their width differs between editors, which would make the nesting ambiguous. Use spaces, usually two per level.",
+      },
+      {
+        question: "Are comments kept when formatting YAML?",
+        answer:
+          "Comments survive formatting. They stay next to the lines they describe, and anchors, aliases and document separators are kept as well.",
+      },
+      {
+        question: "Can it validate Kubernetes or Docker Compose files?",
+        answer:
+          "It validates their YAML syntax, which catches the indentation mistakes that cause most failures. It does not check Kubernetes or Compose field names; use kubectl --dry-run or docker compose config for that.",
+      },
+    ],
+    related: ["json-formatter", "markdown-formatter", "xml-formatter", "json-validator"],
+  },
 }
 
 export function getToolPage(slug: string): ToolPageContent | undefined {

@@ -19,7 +19,7 @@ export default function ToolsHub() {
     json: "JSON Tools",
     converter: "Converters",
     encoding: "Encoding Tools",
-    formatter: "Formatter Tools",
+    formatter: "Code Formatters",
     developer: "Developer Utilities",
     xml: "XML Tools",
     yaml: "YAML Tools",

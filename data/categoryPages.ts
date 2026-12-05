@@ -193,37 +193,74 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   formatter: {
-    title: "HTML and CSS Tools – Minify, Beautify and View Source",
-    h1: "HTML and CSS Formatter Tools",
+    title: "Code Formatters – Beautify JS, TypeScript, CSS and More",
+    h1: "Code Formatters and Minifiers",
     metaDescription:
-      "Minify HTML and CSS to cut file size, beautify HTML source for reading, and view a page's source code. Front-end formatting tools that run in your browser.",
+      "Beautify JavaScript, TypeScript, CSS, SCSS, Markdown and GraphQL with Prettier, or minify HTML and CSS for production. Free, private, in your browser.",
     intro: [
-      "Front-end code is written to be read but shipped to be small. These tools go in both directions: the minifiers strip comments and whitespace from HTML and CSS before deployment, and the view-source tool beautifies HTML so you can study how a page is built.",
-      "The minifiers are deliberately conservative: they keep whitespace inside pre and textarea elements and inside CSS strings, so the page looks the same after minifying.",
+      "Code is written to be read but shipped to be small. These tools go both ways: the formatters turn cramped or minified code into consistently indented source, and the minifiers strip comments and whitespace from HTML and CSS before deployment.",
+      "The JavaScript, TypeScript, CSS, Markdown and GraphQL formatters run Prettier 3, the formatter most JavaScript projects use, so the output matches what your team's tooling produces. Each one parses the code first and reports syntax errors with a line and column.",
     ],
     picks: [
+      { slug: "javascript-formatter", when: "You have minified, pasted or inconsistently indented JavaScript or JSX to read or clean up." },
+      { slug: "typescript-formatter", when: "You want Prettier formatting for TypeScript or TSX without setting up a project." },
+      { slug: "css-formatter", when: "A stylesheet, SCSS or LESS file is on one line or badly indented and you need to read or edit it." },
+      { slug: "markdown-formatter", when: "A README or docs page has mixed list markers, ragged tables or inconsistent headings." },
+      { slug: "graphql-formatter", when: "A GraphQL query copied from a network log or code is on one line and you want to see its structure." },
       { slug: "html-minify", when: "You want to shrink an HTML page or email template by removing comments and indentation." },
       { slug: "css-minify", when: "You need a compact stylesheet for production without a build step." },
       { slug: "view-source", when: "You want to beautify cramped HTML so you can read how a page or template is built." },
     ],
     faq: [
       {
-        question: "How much smaller does minifying make HTML or CSS?",
+        question: "What is the difference between formatting and minifying code?",
         answer:
-          "It depends on how much of the file is indentation and comments, so heavily commented source gains the most. After each run the tool shows the size before and after in bytes and the percentage saved.",
+          "Formatting adds consistent whitespace and line breaks for people; minifying removes everything a browser doesn't need, for speed. Keep formatted code in your repository and serve the minified build.",
       },
       {
-        question: "Can minifying break my page?",
+        question: "Can minifying or formatting break my code?",
         answer:
-          "These minifiers only remove comments and whitespace that browsers ignore, and they keep preformatted text. Check the result in a browser anyway, especially for pages that rely on inline whitespace between elements.",
+          "Neither tool changes what the code does. The formatters refuse to touch code they can't parse, and the minifiers keep preformatted text, strings and script content. Test the minified page in a browser before deploying all the same.",
       },
       {
-        question: "Should I still compress files with gzip or Brotli?",
+        question: "Why use an online formatter instead of my editor?",
         answer:
-          "Yes. Minifying and compression work together: minifying removes characters, and compression makes the remaining text smaller on the wire. Most hosts apply compression automatically.",
+          "For snippets from logs, chat or documentation, or on a machine without your usual setup. For files in a project, a Prettier configuration in the repository keeps everyone's formatting identical automatically.",
       },
     ],
     guides: ["rest-api-design", "what-is-api", "api-testing-tools"],
+  },
+
+  yaml: {
+    title: "YAML Tools – Format and Validate YAML Online",
+    h1: "YAML Tools",
+    metaDescription:
+      "Format YAML and check its syntax online: catch bad indentation, tabs and duplicate keys in Kubernetes, Docker Compose and CI files before they fail.",
+    intro: [
+      "YAML is the configuration language of Kubernetes, Docker Compose, GitHub Actions, GitLab CI, Ansible and countless app settings files. Its reliance on indentation makes it pleasant to read and easy to break, usually with an error that appears only at deploy time.",
+      "The YAML formatter parses your file and reports the first syntax problem with its line and column, then rewrites valid YAML with consistent 2-space indentation. Comments and anchors are kept, and the file never leaves your browser.",
+    ],
+    picks: [
+      { slug: "yaml-formatter", when: "A manifest, Compose file or CI pipeline fails to load, or its indentation has become inconsistent after edits." },
+    ],
+    faq: [
+      {
+        question: "What are the most common YAML mistakes?",
+        answer:
+          "Inconsistent indentation, tabs instead of spaces, a missing space after a colon, unclosed quotes or brackets, and the same key written twice in one mapping. All of them are reported with a position.",
+      },
+      {
+        question: "Is YAML a superset of JSON?",
+        answer:
+          "Since YAML 1.2, almost every JSON document is also valid YAML, so a YAML parser can read JSON. The reverse is not true: comments, anchors and indentation-based structure have no JSON equivalent.",
+      },
+      {
+        question: "Why does yes or no sometimes turn into true or false?",
+        answer:
+          "Older YAML 1.1 loaders treat words like yes, no, on and off as booleans, which famously turned the country code NO into false. Quote such values, as in country: \"NO\", to keep them strings in every loader.",
+      },
+    ],
+    guides: ["what-is-json", "rest-api-design", "api-testing-tools"],
   },
 
   xml: {

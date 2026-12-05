@@ -11,11 +11,11 @@ import { hashText } from "@/lib/tools/hash"
 
 /* ---------------- REGISTRY CONSISTENCY ---------------- */
 
-test("every live generic tool has a definition whose example works", () => {
+test("every live generic tool has a definition whose example works", async () => {
   for (const tool of tools.filter(isLive)) {
     const def = getToolDefinition(tool.slug)
     assert.ok(def, `${tool.slug} is live but has no definition`)
-    const result = def.primary.run(def.sample)
+    const result = await def.primary.run(def.sample)
     assert.ok(result.ok, `${tool.slug} example failed: ${!result.ok && result.error}`)
     assert.ok(result.output.length > 0, `${tool.slug} example produced empty output`)
   }
@@ -41,7 +41,8 @@ test("liveToolLinks returns only working tools with real routes", () => {
   assert.equal(links.find((l) => l.slug === "view-source")?.href, "/tools/view-source")
   // Category pages are only linked when they contain a working generic tool
   assert.equal(categoryHref("json"), "/tools/category/json")
-  assert.equal(categoryHref("yaml"), null) // no working YAML tool yet
+  assert.equal(categoryHref("yaml"), "/tools/category/yaml")
+  assert.equal(categoryHref("css"), null) // not a category
   // Formatter and XML gained working generic tools (HTML/CSS/XML minifiers)
   assert.equal(categoryHref("formatter"), "/tools/category/formatter")
   assert.equal(categoryHref("xml"), "/tools/category/xml")
@@ -51,12 +52,12 @@ test("liveToolLinks returns only working tools with real routes", () => {
   }
 })
 
-test("no tool runs JSON-only logic unless it is a JSON tool", () => {
+test("no tool runs JSON-only logic unless it is a JSON tool", async () => {
   for (const [slug, def] of Object.entries(toolDefinitions)) {
     if (slug.startsWith("json-")) continue
     // Every action, given this tool's own sample, must not behave like a JSON tool
     for (const action of [def.primary, ...(def.extra ?? [])]) {
-      const r = action.run(def.sample)
+      const r = await action.run(def.sample)
       assert.ok(r.ok || !/JSON/.test(r.error), `${slug} → ${action.label} gave a JSON error: ${!r.ok && r.error}`)
       if (r.ok) assert.doesNotMatch(r.output, /Valid JSON/, `${slug} → ${action.label} produced JSON validation output`)
     }

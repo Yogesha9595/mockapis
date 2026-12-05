@@ -49,13 +49,13 @@ test("related tools listed in content exist", () => {
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 const withoutLocalTime = (s: string) => s.split("\n").filter((l) => !l.startsWith("Local time:")).join("\n")
 
-test("every worked example shows exactly what the tool produces", () => {
+test("every worked example shows exactly what the tool produces", async () => {
   for (const [slug, page] of Object.entries(toolPages)) {
     const def = getToolDefinition(slug)!
     for (const ex of page.examples) {
       const action = ex.action ? [def.primary, ...(def.extra ?? [])].find((a) => a.label === ex.action) : def.primary
       assert.ok(action, `${slug} "${ex.title}": no action labelled ${ex.action}`)
-      const r = action.run(ex.input)
+      const r = await action.run(ex.input)
       const where = `${slug} "${ex.title}"`
       if (ex.error) {
         assert.deepEqual(r, { ok: false, error: ex.output }, where)
@@ -75,12 +75,12 @@ test("every worked example shows exactly what the tool produces", () => {
   }
 })
 
-test("every quoted error message is the tool's real message", () => {
+test("every quoted error message is the tool's real message", async () => {
   for (const [slug, page] of Object.entries(toolPages)) {
     const def = getToolDefinition(slug)!
     for (const e of page.errors) {
       if (e.verifyWith === undefined) continue
-      assert.deepEqual(def.primary.run(e.verifyWith), { ok: false, error: e.message }, `${slug}: ${e.message}`)
+      assert.deepEqual(await def.primary.run(e.verifyWith), { ok: false, error: e.message }, `${slug}: ${e.message}`)
     }
   }
 })

@@ -102,7 +102,8 @@ tests/e2e/               Browser tests (Playwright) and the static server they u
 ## How a new tool is added today (generic /tools/[slug] route)
 
 1. **Logic:** write a pure function in `lib/tools/<name>.ts` that takes the input string and returns a
-   `ToolResult` (`ok(...)` / `fail(...)` from `lib/tools/types.ts`). It must not throw on bad input,
+   `ToolResult` (`ok(...)` / `fail(...)` from `lib/tools/types.ts`), or a `Promise` of one when it must load code
+   lazily (the Prettier-based formatters in `lib/tools/codeFormat.ts`). It must not throw on bad input,
    must not use the network and must not use Node-only APIs.
 2. **Tests:** add `tests/unit/<name>.test.ts`, covering Unicode/emoji and invalid input.
 3. **Definition:** add an entry to `toolDefinitions` in `lib/tools/engine.ts` with the primary action, any

@@ -13,6 +13,7 @@ import { useStored } from "@/components/tools/workbench/useStored"
 import Button from "@/components/ui/Button"
 import Alert from "@/components/ui/Alert"
 import { getToolDefinition, type EditorLanguage, type ToolAction } from "@/lib/tools/engine"
+import type { ToolResult } from "@/lib/tools/types"
 import { jsonErrorLocation, type JsonErrorLocation } from "@/lib/tools/json"
 import { trackToolUsed } from "@/lib/analytics"
 import { addToHistory, historyEnabled, parseHistory, serializeHistory, type HistoryEntry } from "@/lib/workbench/history"
@@ -38,6 +39,12 @@ const FILE_EXTENSION: Record<EditorLanguage, string> = {
   css: "css",
   xml: "xml",
   yaml: "yaml",
+  javascript: "js",
+  typescript: "ts",
+  scss: "scss",
+  less: "less",
+  markdown: "md",
+  graphql: "graphql",
 }
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
@@ -93,6 +100,8 @@ export default function ToolWorkbench({ slug, trackUsage = false }: { slug: stri
   const resultRef = useRef<HTMLDivElement>(null)
   const feedbackRef = useRef<HTMLDivElement>(null)
   const pendingRun = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  /* Increases with every run and edit, so a slow (async) result never overwrites a newer one */
+  const latestRun = useRef(0)
   const stacked = useSyncExternalStore(subscribeStacked, () => window.matchMedia(STACKED_QUERY).matches, () => false)
 
   /* Remembered in localStorage (see lib/workbench/storage.ts) */
@@ -170,6 +179,7 @@ export default function ToolWorkbench({ slug, trackUsage = false }: { slug: stri
   /* An edit makes an earlier error or verdict out of date */
   const onInputChange = (text: string) => {
     setInput(text)
+    latestRun.current++
     if (!editorLayout) return
     clearTimeout(pendingRun.current)
     setVerdict(null)
@@ -188,8 +198,19 @@ export default function ToolWorkbench({ slug, trackUsage = false }: { slug: stri
     }
   }
 
-  const runNow = (action: ToolAction) => {
-    const result = action.run(input, options)
+  const runNow = async (action: ToolAction) => {
+    const runId = ++latestRun.current
+    const pending = action.run(input, options)
+    let result: ToolResult
+    if (pending instanceof Promise) {
+      // Code formatters load their parser on first use
+      setFeedback({ kind: "info", message: "Formatting…" })
+      result = await pending
+      // A newer run, or an edit, has started since: drop this result
+      if (runId !== latestRun.current) return
+    } else {
+      result = pending
+    }
     if (result.ok) {
       setOutput(result.output)
       setOutputAction(action.label)

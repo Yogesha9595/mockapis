@@ -68,15 +68,17 @@ export const tools: Tool[] = [
 
 /* ---------------- CSS TOOLS ---------------- */
 
-{ slug:"css-formatter", name:"CSS Formatter & Beautifier", description:"Beautify CSS code for better readability.", category:"formatter", status:"planned"},
+{ slug:"css-formatter", name:"CSS Formatter & Beautifier", description:"Beautify CSS, SCSS and LESS with consistent indentation and one declaration per line.", category:"formatter", status:"live"},
+{ slug:"javascript-formatter", name:"JavaScript Formatter & Beautifier", description:"Format and beautify JavaScript with Prettier: indentation, quotes and semicolons.", category:"formatter", status:"live"},
+{ slug:"typescript-formatter", name:"TypeScript Formatter", description:"Format TypeScript and TSX code with Prettier, with clear syntax errors.", category:"formatter", status:"live"},
 // live: lib/tools/cssMinify.ts — unit-tested; browser-verified identical computed styles
 { slug:"css-minify", name:"CSS Minifier Tool", description:"Remove comments and whitespace from CSS without changing what it does.", category:"formatter", status:"live"},
 { slug:"css-beautifier", name:"CSS Beautifier Online", description:"Format CSS code instantly.", category:"formatter", status:"planned"},
 
 /* ---------------- MARKDOWN / GRAPHQL ---------------- */
 
-{ slug:"markdown-formatter", name:"Markdown Formatter Tool", description:"Format Markdown content instantly.", category:"formatter", status:"planned"},
-{ slug:"graphql-formatter", name:"GraphQL Formatter Tool", description:"Beautify GraphQL queries.", category:"formatter", status:"planned"},
+{ slug:"markdown-formatter", name:"Markdown Formatter", description:"Tidy Markdown: consistent headings, lists and aligned tables.", category:"formatter", status:"live"},
+{ slug:"graphql-formatter", name:"GraphQL Formatter", description:"Beautify GraphQL queries, mutations and schemas, and catch syntax errors.", category:"formatter", status:"live"},
 
 /* ---------------- TEXT TOOLS ---------------- */
 
@@ -99,7 +101,7 @@ export const tools: Tool[] = [
 /* ---------------- YAML TOOLS ---------------- */
 
 // placeholder: engine returns the input unchanged
-{ slug:"yaml-formatter", name:"YAML Formatter & Beautifier", description:"Format YAML files instantly.", category:"yaml", status:"planned"},
+{ slug:"yaml-formatter", name:"YAML Formatter & Validator", description:"Format YAML with consistent indentation and check its syntax, with line numbers.", category:"yaml", status:"live"},
 { slug:"yaml-parser", name:"YAML Parser Tool", description:"Parse YAML data easily.", category:"yaml", status:"planned"},
 { slug:"yaml-validator", name:"YAML Validator Online", description:"Validate YAML syntax.", category:"yaml", status:"planned"},
 { slug:"yaml-viewer", name:"YAML Viewer Tool", description:"View YAML data clearly.", category:"yaml", status:"planned"},
@@ -135,9 +137,9 @@ export const toolCategories: ToolCategory[] = [
   { id: "encoding", name: "Encoding Tools", description: "Base64, URL percent-encoding and HTML entities, both directions." },
   { id: "developer", name: "Developer Utilities", description: "UUIDs, JWT decoding and Unix timestamps." },
   { id: "text", name: "Text Tools", description: "Sort lines and count words, characters and sentences." },
-  { id: "formatter", name: "Formatter Tools", description: "Minify HTML and CSS, and beautify or inspect HTML source." },
+  { id: "formatter", name: "Code Formatters", description: "Beautify JavaScript, TypeScript, CSS, Markdown and GraphQL, and minify HTML and CSS." },
   { id: "xml", name: "XML Tools", description: "Format and minify XML and check that it is well-formed." },
-  { id: "yaml", name: "YAML Tools", description: "Format, validate and view YAML." },
+  { id: "yaml", name: "YAML Tools", description: "Format YAML and check its syntax." },
 ]
 
 /* ---------------- WORKING-TOOL CATALOG ---------------- */

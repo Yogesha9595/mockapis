@@ -1,5 +1,12 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
+import type { ToolResult } from "@/lib/tools/types"
+
+/** These tools answer synchronously */
+function sync(r: ToolResult | Promise<ToolResult>): ToolResult {
+  assert.ok(!(r instanceof Promise), "expected a synchronous result")
+  return r as ToolResult
+}
 
 import { defaultOptions, parseOptions, sanitizeOptions, serializeOptions, type ToolOption } from "@/lib/workbench/options"
 import { getToolDefinition, toolDefinitions } from "@/lib/tools/engine"
@@ -31,7 +38,7 @@ test("JSON Format follows the remembered indent; default output is unchanged", (
   const def = getToolDefinition("json-formatter")!
   const input = '{"a":[1,{"b":"🚀"}]}'
   const run = (o?: Record<string, string>) => {
-    const r = def.primary.run(input, o)
+    const r = sync(def.primary.run(input, o))
     assert.ok(r.ok)
     return r.ok ? r.output : ""
   }
@@ -45,17 +52,17 @@ test("JSON Format follows the remembered indent; default output is unchanged", (
     assert.equal(getToolDefinition(slug)!.options !== undefined, slug === "json-formatter", slug)
   }
   // Invalid JSON is still an error, whatever the option
-  assert.equal(def.primary.run("{", { indent: "4" }).ok, false)
+  assert.equal(sync(def.primary.run("{", { indent: "4" })).ok, false)
 })
 
 test("UUID uppercase option", () => {
   const def = getToolDefinition("uuid-generator")!
-  const lower = def.primary.run("3")
-  const upper = def.primary.run("3", { uppercase: true })
+  const lower = sync(def.primary.run("3"))
+  const upper = sync(def.primary.run("3", { uppercase: true }))
   assert.ok(lower.ok && upper.ok)
   if (lower.ok) assert.match(lower.output, /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\n?){3}$/)
   if (upper.ok) assert.match(upper.output, /^([0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}\n?){3}$/)
-  assert.equal(def.primary.run("0", { uppercase: true }).ok, false)
+  assert.equal(sync(def.primary.run("0", { uppercase: true })).ok, false)
 })
 
 test("workbench flags: tree view on the JSON formatter and validator, count input on the UUID generator", () => {
