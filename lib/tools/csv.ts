@@ -161,20 +161,21 @@ function quote(s: string, delimiter: string): string {
     : s
 }
 
-/** JSON array of objects (or one object) → CSV with a header row. */
-export function jsonToCsv(input: string, delimiter: "," | ";" | "\t" = ","): ToolResult {
+/** JSON array of objects (or one object) → column names and flattened rows. */
+function jsonTable(input: string): { ok: true; columns: string[]; rows: Record<string, unknown>[] } | { ok: false; error: string } {
   const parsed = parseJson(input)
-  if (!parsed.ok) return fail(parsed.error)
+  if (!parsed.ok) return parsed
   const value = parsed.value
   const items = Array.isArray(value) ? value : [value]
-  if (items.length === 0) return fail("The JSON array is empty, so there are no rows to convert.")
+  if (items.length === 0) return { ok: false, error: "The JSON array is empty, so there are no rows to convert." }
   const bad = items.findIndex((x) => x === null || typeof x !== "object" || Array.isArray(x))
   if (bad !== -1) {
-    return fail(
-      Array.isArray(value)
+    return {
+      ok: false,
+      error: Array.isArray(value)
         ? `Item ${bad + 1} of the array is not an object. Each row must be an object such as {"name": "Ada"}.`
-        : 'Expected an array of objects such as [{"name": "Ada"}], or a single object.'
-    )
+        : 'Expected an array of objects such as [{"name": "Ada"}], or a single object.',
+    }
   }
 
   const rows = items.map((x) => flatten(x as Record<string, unknown>))
@@ -188,11 +189,42 @@ export function jsonToCsv(input: string, delimiter: "," | ";" | "\t" = ","): Too
       }
     }
   }
+  return { ok: true, columns, rows }
+}
 
+const tableNote = (rows: number, columns: number) =>
+  `${rows.toLocaleString("en-US")} ${rows === 1 ? "row" : "rows"}, ${columns} ${columns === 1 ? "column" : "columns"}.`
+
+/** JSON array of objects (or one object) → CSV with a header row. */
+export function jsonToCsv(input: string, delimiter: "," | ";" | "\t" = ","): ToolResult {
+  const table = jsonTable(input)
+  if (!table.ok) return fail(table.error)
+  const { columns, rows } = table
   const lines = [
     columns.map((c) => quote(c, delimiter)).join(delimiter),
     ...rows.map((r) => columns.map((c) => quote(cell(r[c]), delimiter)).join(delimiter)),
   ]
-  const note = `${rows.length.toLocaleString("en-US")} ${rows.length === 1 ? "row" : "rows"}, ${columns.length} ${columns.length === 1 ? "column" : "columns"}.`
-  return ok(lines.join("\n"), note)
+  return ok(lines.join("\n"), tableNote(rows.length, columns.length))
+}
+
+const TSV_ESCAPES: Record<string, string> = { "\t": "\\t", "\n": "\\n", "\r": "\\r", "\\": "\\\\" }
+
+/**
+ * JSON → TSV. TSV has no quoting, so a tab, line break or backslash inside a
+ * value is written as \t, \n, \r or \\ (the convention of PostgreSQL COPY,
+ * MySQL and most TSV readers); every other character is kept as it is.
+ */
+export function jsonToTsv(input: string): ToolResult {
+  const table = jsonTable(input)
+  if (!table.ok) return fail(table.error)
+  const { columns, rows } = table
+  let escaped = 0
+  const esc = (s: string) =>
+    s.replace(/[\t\n\r\\]/g, (c) => {
+      escaped++
+      return TSV_ESCAPES[c]
+    })
+  const lines = [columns.map(esc).join("\t"), ...rows.map((r) => columns.map((c) => esc(cell(r[c]))).join("\t"))]
+  const note = tableNote(rows.length, columns.length)
+  return ok(lines.join("\n"), escaped ? `${note} ${escaped} tab, line break or backslash ${escaped === 1 ? "character was" : "characters were"} escaped.` : note)
 }

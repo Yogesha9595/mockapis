@@ -7,7 +7,7 @@ import { fail, ok, type ToolResult } from "./types"
  * over the network except those same-origin script chunks.
  */
 
-export type CodeLanguage = "javascript" | "typescript" | "css" | "scss" | "less" | "markdown" | "graphql" | "yaml"
+export type CodeLanguage = "javascript" | "typescript" | "css" | "scss" | "less" | "markdown" | "graphql" | "yaml" | "html"
 
 export type CodeFormatOptions = {
   indent?: number | string
@@ -26,6 +26,17 @@ const PARSERS: Record<CodeLanguage, { parser: string; plugins: () => Promise<any
   markdown: { parser: "markdown", plugins: () => Promise.all([import("prettier/plugins/markdown")]) },
   graphql: { parser: "graphql", plugins: () => Promise.all([import("prettier/plugins/graphql")]) },
   yaml: { parser: "yaml", plugins: () => Promise.all([import("prettier/plugins/yaml")]) },
+  // HTML also loads the CSS and JavaScript parsers, for <style> and <script> blocks
+  html: {
+    parser: "html",
+    plugins: () =>
+      Promise.all([
+        import("prettier/plugins/html"),
+        import("prettier/plugins/postcss"),
+        import("prettier/plugins/babel"),
+        import("prettier/plugins/estree"),
+      ]),
+  },
 }
 const unwrap = (m: any) => m.default ?? m
 /* eslint-enable @typescript-eslint/no-explicit-any */
@@ -39,6 +50,7 @@ const EMPTY: Record<CodeLanguage, string> = {
   markdown: "Enter some Markdown first.",
   graphql: "Enter a GraphQL query or schema first.",
   yaml: "Enter some YAML first.",
+  html: "Enter some HTML first.",
 }
 
 /**
@@ -51,6 +63,7 @@ export function describeFormatError(error: unknown): string {
   const reason = first
     .replace(/\s*\(\d+:\d+\)\s*$/, "")
     .replace(/^(CssSyntaxError|Syntax Error|SyntaxError):\s*/, "")
+    .replace(/\s*For more info see \S+/, "")
     .replace(/[.:]\s*$/, "")
     .trim()
   const line = e?.loc?.start?.line

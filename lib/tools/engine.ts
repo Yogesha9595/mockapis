@@ -8,7 +8,7 @@ import { countWords, sortLines } from "./text"
 import { convertTimestamp } from "./timestamp"
 import { urlDecode, urlEncode } from "./url"
 import { generateUuids } from "./uuid"
-import { csvToJson, jsonToCsv } from "./csv"
+import { csvToJson, jsonToCsv, jsonToTsv } from "./csv"
 import { formatXml, jsonToXml, xmlToJson } from "./xml"
 import { htmlEscape, htmlUnescape } from "./htmlEscape"
 import { formatCode, type CodeLanguage } from "./codeFormat"
@@ -21,6 +21,7 @@ import { convertNumberBase, type Base } from "./numberBase"
 import { parseUrl } from "./urlParse"
 import { generateLorem, type LoremUnit } from "./lorem"
 import { jsonToYaml, validateYaml, yamlToJson } from "./yamlConvert"
+import { validateXml } from "./xmlValidate"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
@@ -389,6 +390,18 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
       },
     ],
   },
+  "json-to-tsv": {
+    primary: { label: "Convert to TSV", run: jsonToTsv },
+    inputLabel: "JSON input",
+    outputLabel: "TSV (tab-separated)",
+    inputLanguage: "json",
+    outputLanguage: "plaintext",
+    inputPlaceholder: '[{"id": 1, "name": "Ada"}]',
+    sample:
+      '[{"sku":"TEA-01","name":"Green tea, 50 bags","price":4.5,"stock":{"warehouse":120,"store":8}},' +
+      '{"sku":"MUG-07","name":"Mug “Morning”","price":12,"stock":{"warehouse":30,"store":0},"tags":["gift"]}]',
+    accept: ".json,application/json,text/plain",
+  },
   "csv-to-json": {
     primary: { label: "Convert", run: (i) => csvToJson(i) },
     extra: [{ label: "Convert (keep all values as text)", run: (i) => csvToJson(i, { inferTypes: false }) }],
@@ -468,7 +481,30 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
       '<book id="bk102"><title>Fish &amp; Chips</title><description>A <b>quick</b> guide.</description></book></store>',
     accept: ".xml,.svg,.rss,.atom,application/xml,text/xml,text/plain",
     options: [indentOption],
+  },  "xml-validator": {
+    primary: { label: "Validate XML", run: validateXml },
+    inputLabel: "XML to check",
+    outputLabel: "Result",
+    inputLanguage: "xml",
+    outputLanguage: "plaintext",
+    inputPlaceholder: '<?xml version="1.0"?> …',
+    sample: [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<catalog xmlns="urn:example:shop" xmlns:p="urn:example:price">',
+      "  <!-- Spring range -->",
+      '  <product id="p1" lang="fr">',
+      "    <name>Café crème</name>",
+      '    <p:price currency="EUR">3.20</p:price>',
+      "  </product>",
+      '  <product id="p2">',
+      "    <name>Fish &amp; Chips</name>",
+      '    <p:price currency="GBP">9.50</p:price>',
+      "  </product>",
+      "</catalog>",
+    ].join("\n"),
+    accept: ".xml,.svg,.rss,.atom,application/xml,text/xml,text/plain",
   },
+
 
   /* ---------------- ESCAPERS ---------------- */
   "html-escape": {
@@ -640,6 +676,18 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
       'type Role="admin"|"editor"\ninterface User{id:number;name:string;roles:Role[];email?:string}\nexport function isAdmin(user:User):boolean{return user.roles.includes("admin")}\nconst users:User[]=[{id:1,name:"Zoë",roles:["admin"]}]',
     accept: ".ts,.tsx,.mts,.cts,text/plain",
     options: scriptOptionList,
+  },
+  "html-formatter": {
+    ...codeTool("html", "HTML"),
+    primary: { label: "Format", run: (i, o) => formatCode(i, "html", { indent: indentOf(o) }) },
+    inputPlaceholder: "<div><p>Hello</p></div>",
+    sample:
+      '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Café – Menu</title><style>body{margin:0;font-family:system-ui}.menu a{color:#15803d}</style></head>' +
+      '<body><nav class="menu"><ul><li><a href="/">Home</a></li><li><a href="/menu" class="active">Menu</a></li></ul></nav>' +
+      '<main><h1>Today’s specials</h1><p>Fresh <strong>cakes</strong> and <em>coffee</em> every day.</p><button type="button" onclick="order()">Order</button></main>' +
+      '<script>function order(){alert("Thanks!")}</script></body></html>',
+    accept: ".html,.htm,.xhtml,.vue,.svelte,text/html,text/plain",
+    options: [indentOption],
   },
   "css-formatter": {
     ...codeTool("css", "CSS"),

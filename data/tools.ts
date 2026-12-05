@@ -37,7 +37,7 @@ export const tools: Tool[] = [
 // placeholder: engine returns "Conversion ... initiated (Library required)"
 { slug:"json-to-csv", name:"JSON to CSV Converter", description:"Turn a JSON array of objects into CSV, with nested fields flattened into columns.", category:"converter", status:"live"},
 { slug:"csv-to-json", name:"CSV to JSON Converter", description:"Convert CSV with a header row into a JSON array of objects.", category:"converter", status:"live"},
-{ slug:"json-to-tsv", name:"JSON to TSV Converter", description:"Convert JSON data into TSV format.", category:"json", status:"planned"},
+{ slug:"json-to-tsv", name:"JSON to TSV Converter", description:"Convert a JSON array of objects to tab-separated values for spreadsheets and databases.", category:"converter", status:"live"},
 { slug:"json-to-xml", name:"JSON to XML Converter", description:"Convert JSON to XML, with @keys as attributes and arrays as repeated elements.", category:"converter", status:"live"},
 { slug:"xml-to-json", name:"XML to JSON Converter", description:"Convert XML to JSON, keeping attributes and turning repeated elements into arrays.", category:"converter", status:"live"},
 { slug:"json-to-yaml", name:"JSON to YAML Converter", description:"Convert JSON to clean, readable YAML with 2- or 4-space indentation.", category:"converter", status:"live"},
@@ -67,7 +67,7 @@ export const tools: Tool[] = [
 
 /* ---------------- HTML TOOLS ---------------- */
 
-{ slug:"html-formatter", name:"HTML Formatter & Beautifier", description:"Format and beautify HTML code instantly.", category:"formatter", status:"planned"},
+{ slug:"html-formatter", name:"HTML Formatter & Beautifier", description:"Beautify HTML with Prettier, including the CSS and JavaScript inside it.", category:"formatter", status:"live"},
 // live: lib/tools/htmlMinify.ts — unit-tested; browser-verified rendered text/structure unchanged
 { slug:"html-minify", name:"HTML Minifier Tool", description:"Remove comments and extra whitespace from HTML without changing how it renders.", category:"formatter", status:"live"},
 { slug:"html-validator", name:"HTML Validator Online", description:"Validate HTML markup and fix errors.", category:"formatter", status:"planned"},
@@ -103,7 +103,7 @@ export const tools: Tool[] = [
 // live: lib/tools/xmlMinify.ts — unit-tested; browser-verified same parsed document, same rejections
 { slug:"xml-minify", name:"XML Minifier Tool", description:"Remove comments and indentation from XML and check it is well-formed.", category:"xml", status:"live"},
 { slug:"xml-parser", name:"XML Parser Tool", description:"Parse XML data into readable structure.", category:"xml", status:"planned"},
-{ slug:"xml-validator", name:"XML Validator Online", description:"Validate XML syntax and structure.", category:"xml", status:"planned"},
+{ slug:"xml-validator", name:"XML Validator", description:"Check that XML is well-formed, with every error and its line number.", category:"xml", status:"live"},
 { slug:"xml-viewer", name:"XML Viewer Tool", description:"View XML data in structured format.", category:"xml", status:"planned"},
 
 /* ---------------- YAML TOOLS ---------------- */

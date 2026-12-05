@@ -3384,6 +3384,266 @@ export const toolPages: Record<string, ToolPageContent> = {
     related: ["yaml-formatter", "yaml-to-json", "json-to-yaml", "json-validator"],
   },
 
+  "json-to-tsv": {
+    title: "JSON to TSV Converter – Tab-Separated Values Online",
+    h1: "JSON to TSV Converter",
+    metaDescription:
+      "Convert a JSON array to TSV (tab-separated values) that pastes straight into Excel, Google Sheets or a database import. Nested objects become dotted columns.",
+    intro:
+      "Turn a JSON array of objects into tab-separated values: one header row, one line per object, ready to paste into a spreadsheet or load into a database.",
+    about: [
+      "TSV is the simplest table format there is: columns are separated by a tab and rows by a line break. Because real data rarely contains tabs, TSV needs no quoting, which is why pasting it into Excel or Google Sheets fills the cells directly and why tools like PostgreSQL COPY and BigQuery load it so readily.",
+      "Every object becomes a row and every key becomes a column, in the order keys first appear. Nested objects are flattened into dotted column names such as stock.warehouse, and arrays are kept as JSON text in a single cell.",
+    ],
+    howTo: [
+      "Paste a JSON array of objects, or a single object, or load the example.",
+      "Press Convert to TSV.",
+      "Click Copy and paste into the first cell of a spreadsheet, or download the result as a .tsv file for an import.",
+    ],
+    formats: [
+      "Input: a JSON array of objects, or one object for a single row.",
+      "Output: a header row with every key, then one row per object; missing keys and null values leave the cell empty.",
+      "Escapes: a tab, line break or backslash inside a value is written as \\t, \\n, \\r or \\\\ so it can't split a row or a cell. No other characters are changed.",
+    ],
+    limitations: [
+      "Arrays inside an object are not spread over several rows; they stay as JSON text in one cell.",
+      "Readers that don't understand the backslash escapes will show \\n literally; Excel is one of them, so remove line breaks from values first if that matters.",
+      "Every value becomes text, so a spreadsheet decides for itself whether 0123 is a number.",
+    ],
+    examples: [
+      {
+        title: "Products with nested stock levels",
+        note: "The stock object becomes two dotted columns, and the tags array stays as JSON in its cell. The comma in the first name needs no quoting, unlike in CSV.",
+        input:
+          '[{"sku":"TEA-01","name":"Green tea, 50 bags","price":4.5,"stock":{"warehouse":120,"store":8}},{"sku":"MUG-07","name":"Mug “Morning”","price":12,"stock":{"warehouse":30,"store":0},"tags":["gift"]}]',
+        output:
+          'sku\tname\tprice\tstock.warehouse\tstock.store\ttags\nTEA-01\tGreen tea, 50 bags\t4.5\t120\t8\t\nMUG-07\tMug “Morning”\t12\t30\t0\t["gift"]',
+      },
+      {
+        title: "Values with a line break, a backslash and a tab",
+        note: "The three special characters are escaped, so the row stays on one line with four cells. The message reports how many characters were escaped.",
+        input: '[{"id":1,"note":"Line one\\nLine two","path":"C:\\\\temp","cols":"a\\tb"}]',
+        output: "id\tnote\tpath\tcols\n1\tLine one\\nLine two\tC:\\\\temp\ta\\tb",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON: Expected property name or '}' in JSON at position 2 (line 1 column 3)",
+        cause: "The input uses single quotes, as JavaScript allows; JSON requires double quotes around keys and strings.",
+        fix: "Replace the single quotes with double quotes, or check the input in the JSON validator, which points to each mistake.",
+        verifyWith: "[{'id': 1}]",
+      },
+      {
+        message: "The output shows \\n instead of a line break",
+        cause: "A value contained a line break, which TSV can't hold inside a cell, so it was escaped.",
+        fix: "Leave it if the target reads TSV escapes, as databases do; for a spreadsheet, replace line breaks in the JSON with spaces before converting.",
+      },
+      {
+        message: "Every row ends up in one spreadsheet column",
+        cause: "The spreadsheet split the pasted text on commas rather than tabs, usually because of a saved import setting.",
+        fix: "Paste into a fresh sheet, or use the spreadsheet's text-to-columns feature and choose Tab as the separator.",
+      },
+    ],
+    faq: [
+      {
+        question: "What is the difference between TSV and CSV?",
+        answer:
+          "CSV separates cells with commas and wraps values that contain commas or quotes in double quotes. TSV uses tabs and avoids quoting altogether, which makes it easier to parse and paste, as long as values contain no tabs.",
+      },
+      {
+        question: "How do I open a TSV file in Excel?",
+        answer:
+          "Paste the copied output into cell A1 and Excel splits it into columns on its own. For a downloaded .tsv file, use Data › From Text/CSV and select Tab as the delimiter.",
+      },
+      {
+        question: "Why does a nested object become several columns?",
+        answer:
+          "A table cell holds one value, so each nested field gets a column of its own named after its path, such as stock.store. Objects with different keys simply leave unused cells empty.",
+      },
+      {
+        question: "Can I turn the TSV back into JSON?",
+        answer:
+          "The CSV to JSON converter detects tabs automatically and rebuilds one object per row from the header. Dotted column names come back as flat keys, not nested objects.",
+      },
+    ],
+    related: ["json-to-csv", "csv-to-json", "json-formatter", "json-to-yaml"],
+  },
+
+  "xml-validator": {
+    title: "XML Validator – Check XML Is Well-Formed, Line by Line",
+    h1: "XML Validator",
+    metaDescription:
+      "Check whether XML is well-formed: mismatched tags, unquoted attributes, undefined entities like &nbsp; and undeclared namespace prefixes, each with its line.",
+    intro:
+      "Find out why an XML file is rejected: tag nesting, attribute quoting, entities and namespaces are all checked, and each problem is reported with its line.",
+    about: [
+      "Every XML parser must refuse a document that is not well-formed, yet many editors and lenient libraries quietly accept small mistakes. This validator applies the rules of the XML 1.0 and Namespaces specifications strictly, so a file that passes here will load in any conforming parser.",
+      "It first checks the structure: matching start and end tags, a single root element, no duplicate attributes and no stray < or &. When the structure is sound it checks the finer rules too, such as quoted attribute values, valid names and declared namespace prefixes, and lists up to ten problems at once. A valid file gets a summary with its root element, size, nesting depth and namespaces.",
+    ],
+    howTo: [
+      "Paste XML or upload an .xml, .svg, .rss or .atom file.",
+      "Press Validate XML.",
+      "Go to the line given for each error, correct it and validate again until the summary appears.",
+    ],
+    formats: [
+      "Input: any XML 1.0 document, including SVG, RSS, Atom, sitemaps, Android layouts and SOAP messages.",
+      "Valid input: the root element, the number of elements and attributes, the deepest nesting level, the XML declaration and the declared namespaces.",
+      "Invalid input: each problem on its own line with the line number where it occurs.",
+    ],
+    limitations: [
+      "Well-formedness only: the document is not checked against a DTD or an XSD schema, so a misspelled element name still passes.",
+      "When a DOCTYPE is present, entities it might declare are accepted without being read.",
+      "After a structural error, such as a mismatched closing tag, checking stops, because everything after it would be misread.",
+    ],
+    examples: [
+      {
+        title: "A catalogue with two namespaces",
+        note: "The p: prefix is declared on the root, so the p:price elements are valid. Namespace declarations count as attributes in the summary.",
+        input:
+          '<?xml version="1.0" encoding="UTF-8"?>\n<catalog xmlns="urn:example:shop" xmlns:p="urn:example:price">\n  <!-- Spring range -->\n  <product id="p1" lang="fr">\n    <name>Café crème</name>\n    <p:price currency="EUR">3.20</p:price>\n  </product>\n  <product id="p2">\n    <name>Fish &amp; Chips</name>\n    <p:price currency="GBP">9.50</p:price>\n  </product>\n</catalog>',
+        output:
+          "Valid XML: the document is well-formed.\nRoot element: <catalog>\nElements: 7, attributes: 7, deepest nesting: 3 levels\nXML declaration: version 1.0, encoding UTF-8\nNamespaces: default: urn:example:shop; p: urn:example:price",
+      },
+      {
+        title: "Two HTML habits that XML rejects",
+        note: "An unquoted attribute value and the &nbsp; entity are both fine in HTML but not in XML. Both problems are listed in one pass.",
+        input: '<order id=A-1 status="open">\n  <note>Leave at door&nbsp;please</note>\n</order>',
+        output:
+          'Invalid XML (2 errors):\n- The value of attribute "id" in <order> must be in quotes (line 1)\n- &nbsp; is not defined in XML. Only &amp; &lt; &gt; &quot; and &apos; are built in; use a numeric reference such as &#160; instead (line 2)',
+        error: true,
+      },
+    ],
+    errors: [
+      {
+        message:
+          "Invalid XML (1 error):\n- Closing tag </root> does not match <item> opened on line 2 (line 3).\nChecking stops at the first structural error; fix it and validate again.",
+        cause: "The <item> element was never closed, so the parser meets </root> while <item> is still open.",
+        fix: "Add </item> before </root>, or make the element self-closing as <item/>.",
+        verifyWith: "<root>\n  <item>\n</root>",
+      },
+      {
+        message:
+          'Invalid XML (2 errors):\n- The namespace prefix "ns" in <ns:feed> is not declared with xmlns:ns (line 1)\n- The namespace prefix "ns" in <ns:entry> is not declared with xmlns:ns (line 1)',
+        cause: "Elements use the ns: prefix, but no element declares what namespace it stands for.",
+        fix: 'Add xmlns:ns="…" with the namespace URI to the root element.',
+        verifyWith: "<ns:feed><ns:entry/></ns:feed>",
+      },
+      {
+        message:
+          "Invalid XML (1 error):\n- The XML declaration <?xml …?> must be the very first thing in the file, with nothing before it (line 2)",
+        cause: "A blank line, a space or a byte-order problem comes before <?xml. Some generators and templates add it by accident.",
+        fix: "Delete everything in front of <?xml, including blank lines.",
+        verifyWith: '\n<?xml version="1.0"?>\n<a/>',
+      },
+    ],
+    faq: [
+      {
+        question: "What is the difference between well-formed and valid XML?",
+        answer:
+          "Well-formed means the document follows XML's syntax rules, which is what this tool checks. Valid, in the strict sense, means it also matches a DTD or XSD schema that defines which elements and attributes are allowed.",
+      },
+      {
+        question: "Why is &nbsp; an error in XML?",
+        answer:
+          "XML knows only five named entities: &amp;, &lt;, &gt;, &quot; and &apos;. HTML names such as &nbsp; or &copy; must be declared in a DTD, or written as numeric references like &#160; and &#169;.",
+      },
+      {
+        question: "Can I validate an SVG or RSS file?",
+        answer:
+          "Both are XML, so paste or upload them as they are. SVG files that use xlink:href need the xmlns:xlink declaration, which this validator checks.",
+      },
+      {
+        question: "Is my XML uploaded for checking?",
+        answer:
+          "The checks run in your browser's JavaScript. Neither the file nor its contents are transmitted, which matters for SOAP messages and configuration with credentials.",
+      },
+    ],
+    related: ["xml-formatter", "xml-to-json", "xml-minify", "html-escape"],
+  },
+
+  "html-formatter": {
+    title: "HTML Formatter – Beautify HTML, CSS and JS Online",
+    h1: "HTML Formatter",
+    metaDescription:
+      "Beautify minified or messy HTML with Prettier: consistent indentation, one element per line, and the CSS and JavaScript inside style and script tags formatted too.",
+    intro:
+      "Make cramped or minified HTML readable: elements are indented by nesting, and embedded CSS and JavaScript are formatted along with the markup.",
+    about: [
+      "This formatter runs Prettier's HTML printer, the formatter used by most front-end teams, right in the page. Block elements go on their own lines and are indented by depth, attributes that don't fit are wrapped one per line, and void elements such as <img> and <br> are written with a closing slash.",
+      "Contents of <style> blocks are formatted as CSS and <script> blocks as JavaScript. Prettier respects how whitespace affects rendering, so inline elements like <a>, <strong> and <em> stay inside their sentence and the formatted page looks the same as the original.",
+    ],
+    howTo: [
+      "Paste HTML, upload an .html file, or open the sample page.",
+      "Choose 2 spaces, 4 spaces or tabs.",
+      "Press Format and review the indented markup.",
+      "Copy it back into your editor, or download it as an .html file.",
+    ],
+    formats: [
+      "Input: a full HTML document or a fragment, including Vue or Svelte-style templates that are valid HTML.",
+      "Output: HTML indented by nesting, with lines wrapped at 80 characters.",
+      "Implied end tags are written out: <li>One<li>Two becomes two closed <li> elements.",
+    ],
+    limitations: [
+      "Templating syntax such as {{ }}, <% %> or {% %} is treated as text, and complex template logic may be laid out awkwardly.",
+      "The formatter fixes layout, not mistakes: a closing tag that doesn't match any open element stops formatting with an error.",
+      "Whitespace inside inline elements can be significant, so some lines stay longer than 80 characters rather than change the rendering.",
+    ],
+    examples: [
+      {
+        title: "A minified page with style and script",
+        note: "Each element gets its own indented line, the CSS rules are expanded, and the script function is formatted as JavaScript.",
+        input:
+          '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Café – Menu</title><style>body{margin:0;font-family:system-ui}.menu a{color:#15803d}</style></head><body><nav class="menu"><ul><li><a href="/">Home</a></li><li><a href="/menu" class="active">Menu</a></li></ul></nav><main><h1>Today’s specials</h1><p>Fresh <strong>cakes</strong> and <em>coffee</em> every day.</p><button type="button" onclick="order()">Order</button></main><script>function order(){alert("Thanks!")}</script></body></html>',
+        output:
+          '<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8" />\n    <title>Café – Menu</title>\n    <style>\n      body {\n        margin: 0;\n        font-family: system-ui;\n      }\n      .menu a {\n        color: #15803d;\n      }\n    </style>\n  </head>\n  <body>\n    <nav class="menu">\n      <ul>\n        <li><a href="/">Home</a></li>\n        <li><a href="/menu" class="active">Menu</a></li>\n      </ul>\n    </nav>\n    <main>\n      <h1>Today’s specials</h1>\n      <p>Fresh <strong>cakes</strong> and <em>coffee</em> every day.</p>\n      <button type="button" onclick="order()">Order</button>\n    </main>\n    <script>\n      function order() {\n        alert("Thanks!");\n      }\n    </script>\n  </body>\n</html>',
+      },
+      {
+        title: "Implied end tags with 4-space indent",
+        note: "HTML lets table cells close themselves; the formatter writes the missing </td> and </tr> tags so the structure is explicit.",
+        input: "<table><tr><td>A<td>B</table>",
+        options: { indent: "4" },
+        output: "<table>\n    <tr>\n        <td>A</td>\n        <td>B</td>\n    </tr>\n</table>",
+      },
+    ],
+    errors: [
+      {
+        message: 'Unexpected closing tag "div". It may happen when the tag has already been closed by another tag (line 1, column 20).',
+        cause: "A closing tag doesn't match the element that is open at that point; here the <span> was never closed.",
+        fix: "Close the inner element first (</span></div>), then format again.",
+        verifyWith: "<div><span>Unclosed</div>",
+      },
+      {
+        message: 'Unexpected closing tag "div". It may happen when the tag has already been closed by another tag (line 1, column 13).',
+        cause: "There is a closing tag with no matching opening tag, often left over after deleting a block.",
+        fix: "Remove the stray </div> or add the <div> it was meant to close.",
+        verifyWith: "<p>Hello</p></div>",
+      },
+    ],
+    faq: [
+      {
+        question: "Can reformatting HTML change how the page renders?",
+        answer:
+          "It shouldn't. Prettier only adds or removes whitespace where browsers ignore it, which is why some inline content keeps long lines.",
+      },
+      {
+        question: "Why do <img> and <br> get a slash at the end?",
+        answer:
+          "Prettier writes void elements as <br />, which is valid in HTML5 and also works in JSX and XHTML. Browsers treat <br> and <br /> the same.",
+      },
+      {
+        question: "Can it format a fragment rather than a whole page?",
+        answer:
+          "Fragments are formatted as they are; nothing like <html> or <body> is added around them, so you can paste a component or an email snippet.",
+      },
+      {
+        question: "Does it check my HTML for errors?",
+        answer:
+          "Only for mismatched tags, which stop the parser. Problems such as a missing alt attribute or an invalid nesting rule are not reported; a validator like the W3C checker covers those.",
+      },
+    ],
+    related: ["html-minify", "css-formatter", "javascript-formatter", "html-escape"],
+  },
+
   "text-case-converter": {
     title: "Case Converter – camelCase, snake_case, Title Case",
     h1: "Text Case Converter",

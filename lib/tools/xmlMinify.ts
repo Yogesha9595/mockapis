@@ -11,7 +11,8 @@ import { fail, lineAt, ok, sizeNote, type ToolResult } from "./types"
  * CDATA, processing instructions, the XML declaration or the DOCTYPE.
  */
 
-const NAME = /^[A-Za-z_:][\w.:-]*/
+// XML names may use any letter, not only ASCII (<café>, <名前>)
+const NAME = /^[_:\p{L}][-.:_\p{L}\p{M}\p{N}\u00B7]*/u
 
 /** Spacing inside a start/end tag; quoted attribute values are copied as-is. */
 function tidyTag(raw: string): string {
@@ -132,7 +133,7 @@ export function minifyXmlText(xml: string): { ok: true; output: string } | { ok:
         const selfClosing = /\/\s*>$/.test(raw)
         // Attribute names must be unique
         const outsideValues = raw.slice(name.length + 1).replace(/"[^"]*"|'[^']*'/g, '""')
-        const attrs = [...outsideValues.matchAll(/([A-Za-z_:][\w.:-]*)\s*=/g)].map((m) => m[1])
+        const attrs = [...outsideValues.matchAll(/([_:\p{L}][-.:_\p{L}\p{M}\p{N}\u00B7]*)\s*=/gu)].map((m) => m[1])
         const dup = attrs.find((a, k) => attrs.indexOf(a) !== k)
         if (dup) return err(`Attribute "${dup}" appears twice in <${name}>`, i)
         const space = /\bxml:space\s*=\s*["'](preserve|default)["']/.exec(raw)?.[1]

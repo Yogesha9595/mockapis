@@ -94,7 +94,7 @@ export const categoryPages: Record<string, CategoryPage> = {
     title: "Data Converters – JSON, CSV, XML and YAML Online",
     h1: "JSON, CSV, XML and YAML Converters",
     metaDescription:
-      "Convert JSON to and from CSV, XML and YAML in your browser. Nested objects, quoted fields, XML attributes and YAML anchors handled, with clear errors.",
+      "Convert JSON to and from CSV, TSV, XML and YAML in your browser. Nested objects, quoted fields, XML attributes and YAML anchors handled, with clear errors.",
     intro: [
       "Data rarely arrives in the format the next system wants: an API returns JSON but the report needs a spreadsheet, or a partner sends XML and your code speaks JSON. These converters move data between JSON, CSV, XML and YAML while keeping it intact.",
       "Each converter states its mapping rules on its page: nested JSON becomes dotted CSV columns, XML attributes become @keys, repeated XML elements become arrays, YAML aliases are expanded. Because the rules are explicit, you can predict the output before you paste anything.",
@@ -106,6 +106,7 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "xml-to-json", when: "You received XML (a feed, a config or a SOAP response) and want to read or process it as JSON." },
       { slug: "yaml-to-json", when: "A Kubernetes manifest, Compose file or CI config has to be fed to a JSON tool, API or schema validator." },
       { slug: "json-to-yaml", when: "You have JSON settings or an API response and want a readable config file or Helm values file." },
+      { slug: "json-to-tsv", when: "You want to paste JSON rows straight into a spreadsheet, or load them with a database's tab-separated import." },
     ],
     faq: [
       {
@@ -239,12 +240,13 @@ export const categoryPages: Record<string, CategoryPage> = {
     title: "Code Formatters – Beautify JS, TypeScript, CSS and More",
     h1: "Code Formatters and Minifiers",
     metaDescription:
-      "Beautify JavaScript, TypeScript, CSS, SCSS, Markdown and GraphQL with Prettier, or minify HTML and CSS for production. Free, private, in your browser.",
+      "Beautify HTML, JavaScript, TypeScript, CSS, SCSS, Markdown and GraphQL with Prettier, or minify HTML and CSS for production. Free and in your browser.",
     intro: [
       "Code is written to be read but shipped to be small. These tools go both ways: the formatters turn cramped or minified code into consistently indented source, and the minifiers strip comments and whitespace from HTML and CSS before deployment.",
-      "The JavaScript, TypeScript, CSS, Markdown and GraphQL formatters run Prettier 3, the formatter most JavaScript projects use, so the output matches what your team's tooling produces. Each one parses the code first and reports syntax errors with a line and column.",
+      "The HTML, JavaScript, TypeScript, CSS, Markdown and GraphQL formatters run Prettier 3, the formatter most JavaScript projects use, so the output matches what your team's tooling produces. Each one parses the code first and reports syntax errors with a line and column.",
     ],
     picks: [
+      { slug: "html-formatter", when: "A page, template or email is minified or badly indented, including the CSS and JavaScript inside it." },
       { slug: "javascript-formatter", when: "You have minified, pasted or inconsistently indented JavaScript or JSX to read or clean up." },
       { slug: "typescript-formatter", when: "You want Prettier formatting for TypeScript or TSX without setting up a project." },
       { slug: "css-formatter", when: "A stylesheet, SCSS or LESS file is on one line or badly indented and you need to read or edit it." },
@@ -308,17 +310,18 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   xml: {
-    title: "XML Tools – Format, Minify and Check XML Online",
+    title: "XML Tools – Format, Minify and Validate XML Online",
     h1: "XML Tools",
     metaDescription:
       "Format XML with clean indentation, minify it for transport, and check that it is well-formed with line numbers for every error. Free and browser-based.",
     intro: [
       "XML is still everywhere: sitemaps, RSS and Atom feeds, SVG images, SOAP services, Android layouts and Maven or .NET project files. The XML tools make it readable, make it compact, and tell you exactly where a document breaks the rules.",
-      "Both tools check well-formedness first: matching tags, a single root element, quoted attributes and escaped ampersands. Errors name the tag and the line, so a typo in a 2,000-line file takes seconds to find.",
+      "Every XML tool checks well-formedness first: matching tags, a single root element, quoted attributes and escaped ampersands. The validator goes further, checking entities, names and namespace prefixes and listing several problems at once. Errors name the tag and the line, so a typo in a 2,000-line file takes seconds to find.",
     ],
     picks: [
       { slug: "xml-formatter", when: "You have XML on one line or with messy indentation and want to read its structure." },
       { slug: "xml-minify", when: "You want to strip comments and indentation before sending or storing XML." },
+      { slug: "xml-validator", when: "A parser rejects a feed, sitemap or SOAP message and you need every reason, including entities and namespace prefixes." },
     ],
     faq: [
       {
