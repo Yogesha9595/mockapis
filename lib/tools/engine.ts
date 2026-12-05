@@ -12,6 +12,10 @@ import { csvToJson, jsonToCsv } from "./csv"
 import { formatXml, jsonToXml, xmlToJson } from "./xml"
 import { htmlEscape, htmlUnescape } from "./htmlEscape"
 import { formatCode, type CodeLanguage } from "./codeFormat"
+import { jsEscape, jsUnescape, jsonEscape, jsonUnescape, sqlEscape, sqlUnescape } from "./escape"
+import { sortJsonKeys } from "./jsonSort"
+import { generateHashes } from "./hash"
+import { CASES, convertCase, type CaseId } from "./caseConvert"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
@@ -123,7 +127,9 @@ const scriptOptions = (o?: OptionValues) => ({
 })
 const cssDialect = (o?: OptionValues): CodeLanguage => (o?.dialect === "scss" ? "scss" : o?.dialect === "less" ? "less" : "css")
 
-const textInput ={ inputLanguage: "plaintext", outputLanguage: "plaintext", accept: ".txt,text/plain" } as const
+const caseOf = (o?: OptionValues): CaseId => CASES.find((c) => c.id === o?.case)?.id ?? "title"
+
+const textInput = { inputLanguage: "plaintext", outputLanguage: "plaintext", accept: ".txt,text/plain" } as const
 
 export const toolDefinitions: Record<string, ToolDefinition> = {
   /* ---------------- JSON ---------------- */
@@ -403,6 +409,71 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     inputPlaceholder: `<a href="/?q=1&page=2">Tom's page</a>`,
     sample: `<p class="note">Fish & chips < £5 — "Tom's" café</p>`,
     accept: ".html,.htm,.txt,text/html,text/plain",
+  },
+  "json-escape": {
+    ...textInput,
+    primary: { label: "Escape", run: jsonEscape },
+    extra: [{ label: "Unescape", run: jsonUnescape }],
+    inputLabel: "Text or escaped JSON string",
+    outputLabel: "Result",
+    inputPlaceholder: 'He said "hi"',
+    sample: 'Path: C:\\Users\\Zoë\nQuote: "Ship it" 🚀\tDone',
+    accept: ".txt,.json,text/plain,application/json",
+  },
+  "javascript-escape": {
+    ...textInput,
+    primary: { label: "Escape", run: jsEscape },
+    extra: [{ label: "Unescape", run: jsUnescape }],
+    inputLabel: "Text or escaped JavaScript string",
+    outputLabel: "Result",
+    inputPlaceholder: "It's a \"test\"",
+    sample: "It's `${user}`'s \"first\" login\nC:\\temp ✓",
+    accept: ".txt,.js,text/plain",
+  },
+  "sql-escape": {
+    ...textInput,
+    primary: { label: "Escape", run: sqlEscape },
+    extra: [{ label: "Unescape", run: sqlUnescape }],
+    inputLabel: "Text or escaped SQL string",
+    outputLabel: "Result",
+    inputPlaceholder: "O'Brien",
+    sample: "Rock 'n' roll at O'Reilly's café",
+    accept: ".txt,.sql,text/plain",
+  },
+  "json-sorter": {
+    ...jsonBase,
+    primary: { label: "Sort A → Z", run: (i, o) => sortJsonKeys(i, "asc", indentOf(o)) },
+    extra: [{ label: "Sort Z → A", run: (i, o) => sortJsonKeys(i, "desc", indentOf(o)) }],
+    buttonLabel: "Sort keys A → Z",
+    outputLabel: "Sorted JSON",
+    sample: '{"version":2,"name":"api","dependencies":{"zod":"^3.23","express":"^4.19","@types/node":"^20"},"author":{"name":"Zoë","email":"zoe@example.com"},"tags":["b","a"]}',
+    options: [indentOption],
+  },
+  "hash-generator": {
+    ...textInput,
+    primary: { label: "Generate hashes", run: (i, o) => generateHashes(i, { uppercase: o?.uppercase === true }) },
+    inputLabel: "Text to hash",
+    outputLabel: "Hashes",
+    inputPlaceholder: "Type or paste text",
+    sample: "DevUtilities Lab 🚀",
+    options: [{ id: "uppercase", label: "Uppercase hex", type: "toggle", default: false }],
+  },
+  "text-case-converter": {
+    ...textInput,
+    primary: { label: "Convert", run: (i, o) => convertCase(i, caseOf(o)) },
+    inputLabel: "Text (each line is converted separately)",
+    outputLabel: "Converted text",
+    inputPlaceholder: "user first name",
+    sample: "user first name\nHTMLParser config\nwhat's new in v2? release notes",
+    options: [
+      {
+        id: "case",
+        label: "Convert to",
+        type: "select",
+        choices: CASES.map((c) => ({ value: c.id, label: c.label })),
+        default: "title",
+      },
+    ],
   },
 
   /* ---------------- TEXT ---------------- */

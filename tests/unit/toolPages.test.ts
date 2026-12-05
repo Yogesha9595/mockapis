@@ -55,7 +55,7 @@ test("every worked example shows exactly what the tool produces", async () => {
     for (const ex of page.examples) {
       const action = ex.action ? [def.primary, ...(def.extra ?? [])].find((a) => a.label === ex.action) : def.primary
       assert.ok(action, `${slug} "${ex.title}": no action labelled ${ex.action}`)
-      const r = await action.run(ex.input)
+      const r = await action.run(ex.input, ex.options)
       const where = `${slug} "${ex.title}"`
       if (ex.error) {
         assert.deepEqual(r, { ok: false, error: ex.output }, where)

@@ -24,15 +24,16 @@ export const categoryPages: Record<string, CategoryPage> = {
     title: "JSON Tools – Format, Validate and Minify JSON Online",
     h1: "JSON Tools",
     metaDescription:
-      "Free JSON tools that run in your browser: pretty-print JSON, find syntax errors by line and column, and minify JSON for APIs and config files. No upload.",
+      "Free JSON tools that run in your browser: pretty-print JSON, find syntax errors by line and column, minify it and sort its keys. No upload, no sign-up.",
     intro: [
-      "JSON is the format most APIs, config files and log pipelines use, and most problems with it fall into three jobs: reading it, finding what makes it invalid, and making it smaller. These three tools cover exactly those jobs, and the formatter and validator add a collapsible tree view for exploring large documents.",
+      "JSON is the format most APIs, config files and log pipelines use, and most problems with it fall into three jobs: reading it, finding what makes it invalid, making it smaller, and putting it in a stable order for comparison. These four tools cover exactly those jobs, and the formatter and validator add a collapsible tree view for exploring large documents.",
       "Everything is parsed by JavaScript in your browser tab. API responses, tokens and customer records you paste are not sent to a server, which matters when the JSON comes from production.",
     ],
     picks: [
-      { slug: "json-formatter", when: "You have a one-line API response or log entry and want to read it with indentation, or sort its keys." },
+      { slug: "json-formatter", when: "You have a one-line API response or log entry and want to read it with indentation." },
       { slug: "json-validator", when: "A parser rejects your JSON and you need the exact line, column and reason, such as a trailing comma or single quotes." },
       { slug: "json-minify", when: "You want the smallest valid JSON for a request body, an environment variable or a fixture file." },
+      { slug: "json-sorter", when: "Two JSON files hold the same data with keys in a different order, and you want a diff that shows only real changes." },
     ],
     faq: [
       {
@@ -52,6 +53,41 @@ export const categoryPages: Record<string, CategoryPage> = {
       },
     ],
     guides: ["what-is-json", "common-json-errors", "rest-api-design"],
+  },
+
+  escape: {
+    title: "Escape and Unescape Tools – HTML, JSON, JavaScript, SQL",
+    h1: "String Escapers",
+    metaDescription:
+      "Escape and unescape strings for HTML, JSON, JavaScript and SQL. Fix broken quotes, decode \\n and \\u escapes, and double SQL quotes, all in your browser.",
+    intro: [
+      "Every language that wraps text in quotes needs a way to include the quote character itself, and that is what escaping does. The rules differ: HTML uses entities like &amp;, JSON and JavaScript use backslashes, and SQL doubles the single quote. Using the wrong rules is a common source of broken pages, invalid JSON and failed queries.",
+      "Each escaper here works in both directions and reports the exact position of anything it can't decode, such as a lone quote or an incomplete \\u escape. All of them keep accented letters and emoji intact, and none sends your text anywhere.",
+    ],
+    picks: [
+      { slug: "html-escape", when: "You want to show code or user text literally in a page, or turn &amp; and &eacute; back into characters." },
+      { slug: "json-escape", when: "You need to put text with quotes or line breaks inside a JSON string, or read a payload full of backslashes." },
+      { slug: "javascript-escape", when: "Text has to go inside a JavaScript string or template literal, or you need to decode \\x and \\u escapes." },
+      { slug: "sql-escape", when: "A value with apostrophes, such as O'Brien, has to go inside a SQL string literal." },
+    ],
+    faq: [
+      {
+        question: "What does escaping a string mean?",
+        answer:
+          "It means rewriting characters that have a special meaning in a format, such as quotes, so that they are read as plain text. Unescaping turns the escape sequences back into the original characters.",
+      },
+      {
+        question: "Which escaper do I need?",
+        answer:
+          "The one for the place the text ends up: HTML escaping for web pages, JSON escaping for JSON documents, JavaScript escaping for source code, and SQL escaping for string literals in queries. Text that crosses two layers, such as JSON inside an HTML attribute, needs both, applied from the inside out.",
+      },
+      {
+        question: "Is escaping enough to stop injection attacks?",
+        answer:
+          "It is part of the defence, but frameworks and APIs do it more reliably: templating engines that escape output automatically, and parameterised SQL queries. Use these tools for one-off data, debugging and learning.",
+      },
+    ],
+    guides: ["common-json-errors", "url-encoding-explained", "error-handling-in-apis"],
   },
 
   converter: {
@@ -90,12 +126,12 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   encoding: {
-    title: "Encoding Tools – Base64, URL Encoding and HTML Entities",
+    title: "Encoding Tools – Base64 and URL Encoding Online",
     h1: "Encoding and Decoding Tools",
     metaDescription:
-      "Encode and decode Base64, percent-encode URLs and escape HTML entities in your browser. UTF-8 and emoji safe, with clear errors for invalid input.",
+      "Encode and decode Base64 and percent-encode or decode URLs in your browser. UTF-8 and emoji safe, with clear errors when input can't be decoded.",
     intro: [
-      "Encoding changes how text is represented so it can travel safely through a channel that would otherwise break it: Base64 for binary data in text formats, percent-encoding for URLs, and HTML entities for text shown inside a web page. None of them is encryption, and each one is reversible.",
+      "Encoding changes how text is represented so it can travel safely through a channel that would otherwise break it: Base64 for binary data in text formats, and percent-encoding for URLs. Neither is encryption, and both are reversible. To escape text for HTML, JSON, JavaScript or SQL, see the Escapers category.",
       "All of these tools treat text as UTF-8, so accented letters, non-Latin scripts and emoji survive both directions. When input can't be decoded, the error says why instead of returning garbled text.",
     ],
     picks: [
@@ -103,7 +139,6 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "base64-decoder", when: "You found a Base64 string in a token, a config or an email and want to see what it contains." },
       { slug: "url-encoder", when: "A query parameter contains spaces, &, = or non-ASCII characters and must be made safe for a URL." },
       { slug: "url-decoder", when: "A URL or log line is full of %20 and %C3%A9 sequences and you want the readable text." },
-      { slug: "html-escape", when: "You want to show code or user text literally in a page, or turn &amp; and &eacute; back into characters." },
     ],
     faq: [
       {
@@ -126,18 +161,19 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   developer: {
-    title: "Developer Utilities – UUIDs, JWT Decoding and Timestamps",
+    title: "Developer Utilities – UUID, JWT, Timestamps and Hashes",
     h1: "Developer Utilities",
     metaDescription:
-      "Generate UUID v4 identifiers, decode JWT headers and payloads, and convert Unix timestamps to dates. Small developer utilities that run in your browser.",
+      "Generate UUIDs, decode JWTs, convert Unix timestamps and create MD5 or SHA-256 hashes. Small developer utilities that run in your browser.",
     intro: [
-      "These are the small utilities that come up during API work and debugging: creating unique IDs for test data, checking what a login token actually contains, and translating the epoch numbers in logs and databases into dates.",
+      "These are the small utilities that come up during API work and debugging: creating unique IDs for test data, checking what a login token actually contains, translating the epoch numbers in logs and databases into dates, and computing checksums.",
       "The JWT decoder only decodes; it never sends the token anywhere, which is important because a JWT is a credential. UUIDs come from the browser's cryptographically secure random generator.",
     ],
     picks: [
       { slug: "uuid-generator", when: "You need one or up to 1,000 random version 4 UUIDs for database rows, test fixtures or request IDs." },
       { slug: "jwt-decoder", when: "A request is rejected and you want to read a token's claims, such as exp, iss and aud, and see when it expires." },
       { slug: "timestamp-converter", when: "A log or database shows 1735689600 or 1735689600000 and you need the date in UTC and your time zone." },
+      { slug: "hash-generator", when: "You need the MD5 or SHA-256 checksum of a string, or want to check one against a value you were given." },
     ],
     faq: [
       {
@@ -160,17 +196,18 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   text: {
-    title: "Text Tools – Sort Lines and Count Words Online",
+    title: "Text Tools – Sort Lines, Change Case and Count Words",
     h1: "Text Tools",
     metaDescription:
-      "Sort lines from A to Z or Z to A, and count words, characters, sentences and paragraphs. Free, Unicode-aware text tools that keep your text in the browser.",
+      "Sort lines, change text case (camelCase, snake_case, Title Case) and count words and characters. Free, Unicode-aware text tools that run in your browser.",
     intro: [
-      "Text tools handle the everyday chores of working with plain text: putting a list in natural order and checking whether a description, post or commit message fits a length limit.",
+      "Text tools handle the everyday chores of working with plain text: putting a list in natural order, changing the case of names and identifiers, and checking whether a description, post or commit message fits a length limit.",
       "Counting and sorting are Unicode-aware, so an emoji counts as one character and words in non-Latin scripts are counted correctly. The text you paste stays in your browser.",
     ],
     picks: [
       { slug: "text-sort", when: "You have a list of names, keys or file names to put in A–Z or Z–A order, with item2 before item10." },
       { slug: "word-counter", when: "You need word, character, sentence or paragraph counts, for example for a meta description or an essay limit." },
+      { slug: "text-case-converter", when: "You need a list of labels as snake_case columns, camelCase variables or Title Case headings." },
     ],
     faq: [
       {

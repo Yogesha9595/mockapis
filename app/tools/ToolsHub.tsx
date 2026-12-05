@@ -18,6 +18,7 @@ export default function ToolsHub() {
   const categories: Record<string, string> = {
     json: "JSON Tools",
     converter: "Converters",
+    escape: "Escapers",
     encoding: "Encoding Tools",
     formatter: "Code Formatters",
     developer: "Developer Utilities",

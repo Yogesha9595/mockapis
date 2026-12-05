@@ -22,6 +22,8 @@ export type ToolExample = {
   output: string
   /** Label of the action used, when it is not the primary one */
   action?: string
+  /** Tool options used, when not the defaults (mention them in `note`) */
+  options?: Record<string, string | boolean>
   /** The output is the tool's error message */
   error?: boolean
   /**
@@ -2368,6 +2370,508 @@ export const toolPages: Record<string, ToolPageContent> = {
       },
     ],
     related: ["json-formatter", "markdown-formatter", "xml-formatter", "json-validator"],
+  },
+
+  /* ======================================================================
+     ESCAPERS (the HTML escaper is defined earlier in this file)
+     ====================================================================== */
+
+  "json-escape": {
+    title: "JSON Escape and Unescape – Stringify Text Online",
+    h1: "JSON Escape / Unescape",
+    metaDescription:
+      "Escape text for a JSON string: quotes, backslashes, line breaks and tabs become \\\" \\\\ \\n \\t. Or unescape a JSON string back to plain text. In your browser.",
+    intro:
+      "Turn any text into a valid JSON string value, or decode an escaped JSON string such as a log message or stringified payload.",
+    about: [
+      "Inside a JSON string, a double quote, a backslash and control characters such as line breaks must be escaped, or the JSON becomes invalid. Escape does exactly what JSON.stringify does to a string and gives you the part between the quotes, ready to paste into a JSON document.",
+      "Unescape reverses it: \\n becomes a real line break, \\\" a quote, and \\u00e9 or a surrogate pair like \\ud83d\\ude80 the character it encodes. That is the quickest way to read a JSON payload that was stringified twice and arrives full of backslashes.",
+    ],
+    howTo: [
+      "Paste the text to escape, or the escaped string to decode, or press Load example.",
+      "Press Escape to make the text safe inside JSON quotes, or Unescape to decode it.",
+      "When unescaping, you can paste the string with or without its surrounding double quotes.",
+      "Copy the escaped or decoded text, or save it as a file.",
+    ],
+    formats: [
+      "Escape output: the string's content without the surrounding quotes, with \\\" \\\\ \\n \\r \\t \\b \\f and \\u00XX for other control characters. Non-ASCII text and emoji are kept as they are, which JSON allows.",
+      "Unescape input: the content of a JSON string, or a complete \"quoted\" string. All JSON escapes are understood, including \\uXXXX and surrogate pairs.",
+      "Unescape output: the plain text, with real line breaks and tabs.",
+    ],
+    limitations: [
+      "Escape treats the whole input as one string; to build a JSON object, escape each value separately or use the JSON Formatter.",
+      "Unescape follows JSON's rules strictly, so JavaScript-only escapes such as \\x41 or \\' are reported as errors; use the JavaScript String Escape tool for those.",
+      "A raw line break inside the escaped text is an error, because JSON strings can't contain one.",
+      "Forward slashes are not escaped, because JSON doesn't require it; \\/ is still decoded when unescaping.",
+    ],
+    examples: [
+      {
+        title: "Text with quotes, a line break and a Windows path",
+        note: "The quotes become \\\", the line break becomes \\n and each backslash in the path is doubled.",
+        input: 'Line one\nShe said "yes" in C:\\docs',
+        output: 'Line one\\nShe said \\"yes\\" in C:\\\\docs',
+      },
+      {
+        title: "Reading a stringified payload",
+        note: "A JSON document stored inside another JSON string decodes back to readable JSON, including the é and the rocket emoji written as \\u escapes.",
+        action: "Unescape",
+        input: '{\\"id\\":7,\\"msg\\":\\"Caf\\u00e9 \\ud83d\\ude80\\"}',
+        output: '{"id":7,"msg":"Café 🚀"}',
+      },
+    ],
+    errors: [
+      {
+        message: "\"\\x\" is not a valid JSON escape; use \\\\ for a literal backslash (line 1, column 7).",
+        cause: "A backslash is followed by a character JSON doesn't define an escape for, often from a Windows path such as C:\\new\\x that was never escaped.",
+        fix: "If the backslash is meant literally, double it. If the text is a Windows path, press Escape on the original text instead of Unescape.",
+      },
+      {
+        message: "A double quote inside a JSON string must be written as \\\" (line 1, column 5).",
+        cause: "The text being unescaped contains a bare double quote, so it isn't the content of a JSON string.",
+        fix: "Unescape only text that was escaped. If you have plain text, press Escape instead.",
+      },
+      {
+        message: "Enter the text to put inside a JSON string first.",
+        cause: "Escape was pressed with nothing in the input.",
+        fix: "Paste or type the text you want to embed in JSON.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "Which characters must be escaped in a JSON string?",
+        answer:
+          "The double quote, the backslash and the control characters U+0000 to U+001F, which include line breaks and tabs. Everything else, including accented letters and emoji, may appear as is.",
+      },
+      {
+        question: "Is this the same as JSON.stringify?",
+        answer:
+          "For a string, yes: the output equals JSON.stringify(text) without the outer quotes. Unescape is the same as JSON.parse on the quoted string, with clearer error messages.",
+      },
+      {
+        question: "Why is my JSON full of backslashes?",
+        answer:
+          "It was serialised twice: an object was turned into a JSON string and then that string was put inside another JSON document. Unescape it once to get the inner JSON, then format it with the JSON Formatter.",
+      },
+      {
+        question: "Do I need to escape forward slashes in JSON?",
+        answer:
+          "No, \\/ is allowed but never required. Some serialisers escape / to make it safe to embed JSON in an HTML script tag; both forms decode to the same text.",
+      },
+    ],
+    related: ["javascript-escape", "json-formatter", "html-escape", "json-validator"],
+  },
+
+  "javascript-escape": {
+    title: "JavaScript String Escape and Unescape Online",
+    h1: "JavaScript String Escape / Unescape",
+    metaDescription:
+      "Escape text for JavaScript string and template literals: quotes, backticks, ${, backslashes and line breaks. Unescape \\n, \\x41, \\u00e9 and \\u{1F600} back to text.",
+    intro:
+      "Make text safe to paste between any JavaScript quotes, or decode a string full of \\n, \\x and \\u escapes.",
+    about: [
+      "JavaScript has three kinds of string literal: 'single', \"double\" and `template`. This tool escapes every character that could end or change any of them: both quote characters, the backtick, the ${ that starts a template placeholder, backslashes, line breaks and other control characters. The result works in whichever quotes you choose.",
+      "Unescape understands everything a JavaScript engine does: \\n, \\t and friends, \\xHH, \\uHHHH, code point escapes like \\u{1F600}, escaped quotes and line continuations. Anything it can't decode is reported with its position instead of being guessed.",
+    ],
+    howTo: [
+      "Paste the text, or the escaped string, or press Load example.",
+      "Press Escape to prepare text for a JavaScript literal, or Unescape to decode one.",
+      "Paste the escaped result between quotes or backticks in your code.",
+      "Copy the output into your code, or download it.",
+    ],
+    formats: [
+      "Escape output: \\' \\\" \\` \\${ \\\\ \\n \\r \\t \\b \\f \\v and \\0, \\xHH for other control characters, and \\u2028 and \\u2029 for the two Unicode line separators.",
+      "Unescape input: the content of a JavaScript string literal, without the surrounding quotes.",
+      "Letters with accents, other scripts and emoji are kept as they are in both directions, because JavaScript source is Unicode.",
+    ],
+    limitations: [
+      "Legacy octal escapes such as \\101 are not decoded as octal; they are not allowed in modern (strict mode) JavaScript.",
+      "The output is for string literals only. It does not make text safe for HTML, URLs or regular expressions, which need their own escaping.",
+      "Escaping is not a defence against code injection; never build code from untrusted input with eval or new Function.",
+    ],
+    examples: [
+      {
+        title: "Text for any kind of quotes",
+        note: "The apostrophe, the double quotes and the ${ placeholder are all escaped, so the line works inside '…', \"…\" or `…` without being cut short or interpolated.",
+        input: "Don't say \"never\"\nTotal: ${price}",
+        output: "Don\\'t say \\\"never\\\"\\nTotal: \\${price}",
+      },
+      {
+        title: "Decoding Unicode and hex escapes",
+        note: "\\u00e9 becomes é, the code point escape \\u{1F44B} becomes the waving hand emoji, \\t a tab and \\x21 an exclamation mark.",
+        action: "Unescape",
+        input: "Caf\\u00e9 \\u{1F44B}\\tTab\\x21",
+        output: "Café 👋\tTab!",
+      },
+    ],
+    errors: [
+      {
+        message: "\\x must be followed by 2 hex digits (line 1, column 5).",
+        cause: "A \\x escape is cut short or contains a non-hex character, so it can't stand for a character.",
+        fix: "Complete it, for example \\x41 for A, or write \\\\x if you meant a literal backslash followed by x.",
+      },
+      {
+        message: "The text ends with a single backslash; write \\\\ for a literal backslash (line 1, column 10).",
+        cause: "A trailing backslash escapes nothing, usually because the string was cut off while copying.",
+        fix: "Copy the complete string, or double the final backslash if it belongs to the text.",
+      },
+      {
+        message: "Enter the text to put inside a JavaScript string first.",
+        cause: "The input is empty.",
+        fix: "Type or paste the text, then press Escape.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "Why does the output escape both kinds of quotes?",
+        answer:
+          "So the result is safe in any literal: you can paste it between single quotes, double quotes or backticks. Escaping a quote that didn't need it is harmless, because \\' and \\\" both mean the quote itself.",
+      },
+      {
+        question: "Why is ${ escaped?",
+        answer:
+          "Inside a template literal, ${ starts a placeholder that runs code. Writing \\${ makes it plain text, which matters when the text comes from a user or a file.",
+      },
+      {
+        question: "What are \\u2028 and \\u2029?",
+        answer:
+          "They are the Unicode line and paragraph separators. Older JavaScript engines treated them as line breaks inside strings, which broke code, so they are written as escapes to be safe everywhere.",
+      },
+      {
+        question: "How is this different from JSON escaping?",
+        answer:
+          "JSON allows only double-quoted strings and a smaller set of escapes. Text escaped here may contain \\' or \\x41, which JSON parsers reject; use the JSON Escape tool when the text goes into JSON.",
+      },
+    ],
+    related: ["json-escape", "javascript-formatter", "html-escape", "url-encoder"],
+  },
+
+  "sql-escape": {
+    title: "SQL String Escape – Escape Single Quotes Online",
+    h1: "SQL String Escape / Unescape",
+    metaDescription:
+      "Escape single quotes for SQL string literals by doubling them (O'Brien → O''Brien), or unescape '' back to '. Standard SQL for PostgreSQL, SQL Server, SQLite, Oracle.",
+    intro:
+      "Prepare text for a SQL string literal by doubling its single quotes, or turn doubled quotes back into single ones.",
+    about: [
+      "In standard SQL, a string literal is wrapped in single quotes, and a single quote inside it is written twice: 'O''Brien' is the text O'Brien. Escape applies that rule to your text so you can paste it between quotes in a query, a migration or a seed file.",
+      "This is the escaping every major database understands, including PostgreSQL, SQL Server, SQLite, Oracle and MySQL. For application code, use parameterised queries instead; they make escaping unnecessary and close the door on SQL injection.",
+    ],
+    howTo: [
+      "Paste the text that will go inside a SQL string, or press Load example.",
+      "Press Escape to double every single quote, or Unescape to undo it.",
+      "Put the result between single quotes in your SQL, for example WHERE name = '…'.",
+      "Copy the escaped value into your query or seed file.",
+    ],
+    formats: [
+      "Escape: each ' becomes ''. Nothing else changes, including double quotes, backslashes, accents and emoji.",
+      "Unescape input: the content of a SQL string literal, without its surrounding quotes. Each '' becomes '.",
+      "Line breaks are kept; SQL string literals may span several lines.",
+    ],
+    limitations: [
+      "MySQL in its default mode also treats backslash as an escape character; this tool follows the SQL standard and leaves backslashes alone.",
+      "Identifiers (table and column names) use different quoting, such as \"name\" or [name], which this tool doesn't produce.",
+      "Escaping by hand is no substitute for bound parameters when values come from users.",
+    ],
+    examples: [
+      {
+        title: "Names with apostrophes",
+        note: "Both apostrophes are doubled, so 'It''s Bob''s turn' is a single valid string literal.",
+        input: "It's Bob's turn",
+        output: "It''s Bob''s turn",
+      },
+      {
+        title: "Unescaping a whole query by mistake",
+        note: "Unescape expects only the text between the quotes. Given a whole statement, it stops at the quote that would end the string.",
+        action: "Unescape",
+        input: "SELECT 'O''Neil'",
+        output: "A single quote must be doubled ('') inside a SQL string; this one ends the string early (line 1, column 8).",
+        error: true,
+      },
+    ],
+    errors: [
+      {
+        message: "A single quote must be doubled ('') inside a SQL string; this one ends the string early (line 1, column 2).",
+        cause: "The text has a lone ' that isn't part of a '' pair, so it isn't escaped SQL string content.",
+        fix: "If the text is plain, press Escape instead. If it is a full statement, unescape only the part between the quotes.",
+      },
+      {
+        message: "Enter the text to put inside a SQL string first.",
+        cause: "Escape was pressed on an empty input.",
+        fix: "Paste the value you want to use in the query.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "How do I escape a single quote in SQL?",
+        answer:
+          "Write it twice. SELECT 'It''s' returns the text It's. This works in PostgreSQL, SQL Server, Oracle, SQLite and MySQL.",
+      },
+      {
+        question: "Does escaping prevent SQL injection?",
+        answer:
+          "Correct escaping blocks the simplest attacks, but it is easy to forget or get wrong. Parameterised queries (prepared statements) send values separately from the SQL, which is the reliable protection.",
+      },
+      {
+        question: "Should I use a backslash to escape quotes?",
+        answer:
+          "Only MySQL and MariaDB in their default mode accept \\'. Doubling the quote is standard SQL and works everywhere, including MySQL.",
+      },
+      {
+        question: "Are double quotes escaped too?",
+        answer:
+          "They don't need to be. In standard SQL, double quotes mark identifiers such as column names, not strings, so inside a single-quoted string they need no escaping.",
+      },
+    ],
+    related: ["json-escape", "javascript-escape", "csv-to-json", "html-escape"],
+  },
+
+  /* ======================================================================
+     JSON SORTER, HASHES, CASE
+     ====================================================================== */
+
+  "json-sorter": {
+    title: "JSON Sorter – Sort JSON Keys Alphabetically Online",
+    h1: "JSON Sorter",
+    metaDescription:
+      "Sort JSON object keys alphabetically at every level, A to Z or Z to A, and pretty-print the result. Arrays keep their order. Ideal for diffs and config files.",
+    intro:
+      "Sort the keys of every object in a JSON document alphabetically, so two versions of the same data line up in a diff.",
+    about: [
+      "JSON objects have no defined key order, so two systems can produce the same data with keys in a different order, and a diff shows changes everywhere. Sorting the keys of every object, at every depth, gives a canonical layout where only real differences stand out.",
+      "Keys are compared by Unicode code point, the same order jq --sort-keys uses, so the result is identical in every browser. Arrays are never reordered, because their order is part of the data.",
+    ],
+    howTo: [
+      "Paste JSON, upload a .json file, or press Load sample.",
+      "Choose the indent for the output.",
+      "Press Sort keys A → Z, or Sort Z → A for reverse order.",
+      "Copy the sorted JSON or download it.",
+    ],
+    formats: [
+      "Input: any valid JSON document.",
+      "Output: the same data with object keys in order at every level, indented with 2 spaces, 4 spaces or a tab.",
+      "Order: by Unicode code point, so digits come before uppercase letters, and uppercase before lowercase (\"10\" < \"2\" < \"B\" < \"a\").",
+    ],
+    limitations: [
+      "Comparison is not case-insensitive or natural: Zebra sorts before apple, and item10 before item2.",
+      "Arrays keep their order; an array of objects is not sorted by any field.",
+      "Numbers are read by JavaScript, so integers larger than 2^53 can lose precision, as in the JSON Formatter.",
+      "Duplicate keys can't be preserved: only the last value of a repeated key is kept.",
+    ],
+    examples: [
+      {
+        title: "A record with a nested address",
+        note: "The top-level keys and the keys inside address are both put in alphabetical order.",
+        input: '{"zip":"10001","city":"New York","id":42,"address":{"street":"5th Ave","number":350}}',
+        output: '{\n  "address": {\n    "number": 350,\n    "street": "5th Ave"\n  },\n  "city": "New York",\n  "id": 42,\n  "zip": "10001"\n}',
+      },
+      {
+        title: "Numeric and mixed-case keys",
+        note: "Code point order puts \"10\" before \"2\" (it compares characters, not numbers) and B before a, which JavaScript's own object order would not do.",
+        input: '{"b":1,"B":2,"a":3,"10":4,"2":5}',
+        output: '{\n  "10": 4,\n  "2": 5,\n  "B": 2,\n  "a": 3,\n  "b": 1\n}',
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON with a line and column",
+        cause: "The input isn't valid JSON, for example because of a trailing comma or a comment.",
+        fix: "Fix the reported position, or find the problem with the JSON Validator first.",
+      },
+      {
+        message: "Uppercase keys come before lowercase ones",
+        cause: "Sorting uses code point order, where all capital letters come before all lowercase letters.",
+        fix: "This is the expected and repeatable order (the same as jq -S). Rename keys to a consistent case if you need a different grouping.",
+      },
+    ],
+    faq: [
+      {
+        question: "Why sort JSON keys?",
+        answer:
+          "Sorted keys make the same data look the same, so diffs, code reviews and snapshot tests show only real changes. It also makes large config files easier to scan.",
+      },
+      {
+        question: "Does sorting change the meaning of my JSON?",
+        answer:
+          "Not for objects, whose key order carries no meaning in JSON. Arrays, where order does matter, are left exactly as they are.",
+      },
+      {
+        question: "Are nested objects sorted too?",
+        answer:
+          "Every object at every depth is sorted, including objects inside arrays.",
+      },
+      {
+        question: "Why does \"10\" come before \"2\"?",
+        answer:
+          "Keys are strings and are compared character by character, and the character 1 comes before 2. This matches jq and most other tools that sort JSON keys.",
+      },
+    ],
+    related: ["json-formatter", "json-validator", "json-minify", "json-to-csv"],
+  },
+
+  "hash-generator": {
+    title: "Hash Generator – MD5, SHA-1, SHA-256, SHA-512 Online",
+    h1: "Hash Generator",
+    metaDescription:
+      "Generate MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes of any text at once. UTF-8, emoji-safe, lowercase or uppercase hex. Computed in your browser.",
+    intro:
+      "Compute the MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hash of a text in one step, to compare checksums or create test fixtures.",
+    about: [
+      "A hash function turns any input into a fixed-length fingerprint: the same text always gives the same hash, and changing a single character changes the whole result. This tool computes the five most common hashes of your text's UTF-8 bytes at once.",
+      "The SHA family uses your browser's Web Crypto API, and MD5, which Web Crypto doesn't offer, is implemented in the page. The text never leaves your device, which matters if you are hashing something sensitive.",
+    ],
+    howTo: [
+      "Type or paste the text, or press Load example.",
+      "Turn on Uppercase hex if the system you compare with uses capital letters.",
+      "Press Generate hashes to get all five at once.",
+      "Copy the line you need.",
+    ],
+    formats: [
+      "Input: text, hashed as UTF-8 bytes. Line breaks and trailing spaces count, so copy exactly what you mean to hash.",
+      "Output: one line per algorithm with the hash in hexadecimal: MD5 (32 characters), SHA-1 (40), SHA-256 (64), SHA-384 (96) and SHA-512 (128).",
+      "Empty text is valid input and has well-known hashes, such as d41d8cd98f00b204e9800998ecf8427e for MD5.",
+    ],
+    limitations: [
+      "Files are hashed as text, so binary files such as images or archives won't match a checksum computed on their raw bytes.",
+      "MD5 and SHA-1 are broken for security; use them only for checksums and compatibility, never for passwords or signatures.",
+      "This is not a password hasher: storing passwords needs a slow, salted algorithm such as bcrypt, scrypt or Argon2.",
+      "HMAC (hashing with a secret key) is not offered.",
+    ],
+    examples: [
+      {
+        title: "Hashing a word",
+        note: "The five hashes of the word hello. Each algorithm gives a hash of a different, fixed length.",
+        input: "hello",
+        output:
+          "MD5:     5d41402abc4b2a76b9719d911017c592\nSHA-1:   aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d\nSHA-256: 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824\nSHA-384: 59e1748777448c69de6b800d7a33bbfb9ff1b463e44354c3553bcdb9c666fa90125a3c79f90397bdf5f6a13de828684f\nSHA-512: 9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca72323c3d99ba5c11d7c7acc6e14b8c5da0c4663475c2e5c3adef46f73bcdec043",
+      },
+      {
+        title: "Uppercase hex for comparison",
+        note: "With Uppercase hex turned on, the hashes of abc use capital letters. The value is the same; only the letter case differs.",
+        input: "abc",
+        options: { uppercase: true },
+        output:
+          "MD5:     900150983CD24FB0D6963F7D28E17F72\nSHA-1:   A9993E364706816ABA3E25717850C26C9CD0D89D\nSHA-256: BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD\nSHA-384: CB00753F45A35E8BB5A03D699AC65007272C32AB0EDED1631A8B605A43FF5BED8086072BA1E7CC2358BAECA134C825A7\nSHA-512: DDAF35A193617ABACC417349AE20413112E6FA4E89A97EA20A9EEEE64B55D39A2192992A274FC1A836BA3C23A3FEEBBD454D4423643CE80E2A9AC94FA54CA49F",
+      },
+    ],
+    errors: [
+      {
+        message: "My hash doesn't match the one from the command line",
+        cause: "The two inputs differ invisibly, most often by a trailing line break: echo adds one unless you use echo -n.",
+        fix: "Compare with printf '%s' 'text' | sha256sum, and check for trailing spaces or a final newline in the text you pasted.",
+      },
+      {
+        message: "A file's checksum doesn't match",
+        cause: "The tool hashes text, and a file read as text may differ from its raw bytes, especially for binary files.",
+        fix: "Use a command-line tool such as sha256sum or certutil -hashfile for files, and this tool for text.",
+      },
+    ],
+    faq: [
+      {
+        question: "Which hash algorithm should I use?",
+        answer:
+          "SHA-256 for checksums and integrity checks in new systems. Use MD5 or SHA-1 only when an existing system requires them, and use bcrypt, scrypt or Argon2 for passwords.",
+      },
+      {
+        question: "Can a hash be reversed to get the original text?",
+        answer:
+          "Not by calculation; hash functions are one-way. Short or common inputs can still be found by guessing, which is why lookup tables exist for unsalted MD5 hashes of common passwords.",
+      },
+      {
+        question: "Why do accented letters or emoji give different hashes elsewhere?",
+        answer:
+          "The hash depends on the bytes. This tool uses UTF-8, the standard encoding; a system that encodes text as UTF-16 or Latin-1 produces different bytes and so a different hash.",
+      },
+      {
+        question: "Is my text sent anywhere?",
+        answer:
+          "It isn't. The hashes are computed by your browser's built-in cryptography and a small MD5 routine in the page, with no network request.",
+      },
+    ],
+    related: ["base64-encoder", "uuid-generator", "jwt-decoder", "url-encoder"],
+  },
+
+  "text-case-converter": {
+    title: "Case Converter – camelCase, snake_case, Title Case",
+    h1: "Text Case Converter",
+    metaDescription:
+      "Convert text to UPPER, lower, Title or Sentence case, or to camelCase, PascalCase, snake_case, kebab-case and CONSTANT_CASE. Each line separately. Free.",
+    intro:
+      "Change the case of text for writing or code: Title Case for headings, camelCase or snake_case for identifiers, one line at a time.",
+    about: [
+      "Choose one of nine cases. The four writing cases (UPPER, lower, Title and Sentence) keep your spacing and punctuation. The five programming cases split each line into words and join them the way identifiers are written: camelCase, PascalCase, snake_case, kebab-case and CONSTANT_CASE.",
+      "Words are found at spaces, punctuation and existing case changes, so firstName, first-name and FIRST_NAME all become first_name in snake_case. Acronyms are recognised too: HTTPResponse splits into HTTP and Response.",
+    ],
+    howTo: [
+      "Paste one or more lines of text, or press Load example.",
+      "Choose the target case in Convert to.",
+      "Press Convert; every line is converted on its own, so a list of names converts in one go.",
+      "Copy the converted lines or download them as a .txt file.",
+    ],
+    formats: [
+      "Writing cases: UPPER CASE, lower case, Title Case (every word capitalised) and Sentence case (first letter of each sentence capitalised).",
+      "Programming cases: camelCase, PascalCase, snake_case, kebab-case and CONSTANT_CASE, built from the words of each line.",
+      "Unicode letters are handled, so é, ß and letters in other scripts change case correctly.",
+    ],
+    limitations: [
+      "Title Case capitalises every word, including short ones such as a, of and the; it doesn't follow a style guide like AP or Chicago.",
+      "Sentence case lowercases everything else, so names and acronyms (Paris, NASA) need fixing by hand.",
+      "In the writing cases, mixed-case words are not kept: iPhone becomes Iphone in Title Case.",
+      "The programming cases drop punctuation, including apostrophes, so what's becomes whats.",
+    ],
+    examples: [
+      {
+        title: "Headings in Title Case",
+        note: "The default target is Title Case. Each line is converted separately; the acronym HTMLParser is treated as one word here.",
+        input: "user first name\nHTMLParser config\nwhat's new in v2? release notes",
+        output: "User First Name\nHtmlparser Config\nWhat's New In V2? Release Notes",
+      },
+      {
+        title: "Column names to snake_case",
+        note: "With Convert to set to snake_case, spaces become underscores and the acronym in HTTPResponse is split into its own word.",
+        input: "user id\nfirst name\nHTTPResponse code",
+        options: { case: "snake" },
+        output: "user_id\nfirst_name\nhttp_response_code",
+      },
+    ],
+    errors: [
+      {
+        message: "Enter some text to convert first.",
+        cause: "The input is empty or contains only spaces.",
+        fix: "Paste the text or list you want to convert.",
+        verifyWith: "   ",
+      },
+      {
+        message: "Names lose their capital letters",
+        cause: "Sentence case and lower case lowercase every word they don't start a sentence with.",
+        fix: "Use Title Case for names and headings, or fix proper nouns after converting.",
+      },
+    ],
+    faq: [
+      {
+        question: "What is the difference between camelCase and PascalCase?",
+        answer:
+          "Both join words without spaces and capitalise each word. camelCase starts with a lowercase letter (userName) and is common for variables; PascalCase starts with a capital (UserName) and is used for classes and types.",
+      },
+      {
+        question: "When should I use snake_case or kebab-case?",
+        answer:
+          "snake_case is the convention for Python variables and many database columns. kebab-case is used in URLs, CSS class names and file names. CONSTANT_CASE is for constants and environment variables.",
+      },
+      {
+        question: "Can I convert many lines at once?",
+        answer:
+          "Each line is converted separately, so a pasted list of 500 field names comes back as 500 converted names in the same order.",
+      },
+      {
+        question: "How are acronyms handled?",
+        answer:
+          "In the programming cases, a run of capitals followed by a capitalised word is split before that word, so XMLHttpRequest becomes xml_http_request in snake_case.",
+      },
+    ],
+    related: ["word-counter", "text-sort", "json-sorter", "url-encoder"],
   },
 }
 

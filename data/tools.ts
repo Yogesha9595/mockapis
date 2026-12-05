@@ -31,6 +31,7 @@ export const tools: Tool[] = [
 { slug:"json-formatter", name:"JSON Formatter & Beautifier", description:"Format, validate and beautify JSON data instantly online.", category:"json", status:"live"},
 { slug:"json-validator", name:"JSON Validator Online", description:"Validate JSON structure and detect errors instantly.", category:"json", status:"live"},
 { slug:"json-minify", name:"JSON Minifier", description:"Minify JSON data to reduce file size.", category:"json", status:"live"},
+{ slug:"json-sorter", name:"JSON Sorter", description:"Sort JSON object keys alphabetically at every level, A to Z or Z to A.", category:"json", status:"live"},
 // placeholder: "coming soon"
 { slug:"json-compare", name:"JSON Compare Tool", description:"Compare two JSON objects and find differences.", category:"json", status:"planned"},
 // placeholder: engine returns "Conversion ... initiated (Library required)"
@@ -48,7 +49,10 @@ export const tools: Tool[] = [
 { slug:"base64-decoder", name:"Base64 Decoder Online", description:"Decode Base64 encoded strings easily.", category:"encoding", status:"live"},
 { slug:"url-encoder", name:"URL Encoder Tool", description:"Encode URLs safely for web usage.", category:"encoding", status:"live"},
 { slug:"url-decoder", name:"URL Decoder Tool", description:"Decode encoded URLs instantly.", category:"encoding", status:"live"},
-{ slug:"html-escape", name:"HTML Escape & Unescape", description:"Escape < > & and quotes as HTML entities, or decode entities back to text.", category:"encoding", status:"live"},
+{ slug:"html-escape", name:"HTML Escape & Unescape", description:"Escape < > & and quotes as HTML entities, or decode entities back to text.", category:"escape", status:"live"},
+{ slug:"json-escape", name:"JSON Escape & Unescape", description:"Escape text for a JSON string (quotes, backslashes, line breaks) or unescape it.", category:"escape", status:"live"},
+{ slug:"javascript-escape", name:"JavaScript String Escape", description:"Escape text for JavaScript strings and template literals, or turn escape sequences back into text.", category:"escape", status:"live"},
+{ slug:"sql-escape", name:"SQL String Escape", description:"Escape single quotes for SQL string literals by doubling them, or unescape them.", category:"escape", status:"live"},
 
 /* ---------------- DEVELOPER UTILITIES ---------------- */
 
@@ -56,7 +60,7 @@ export const tools: Tool[] = [
 { slug:"jwt-decoder", name:"JWT Decoder Tool", description:"Decode and inspect JWT tokens easily.", category:"developer", status:"live"},
 { slug:"regex-tester", name:"Regex Tester Online", description:"Test and validate regular expressions.", category:"developer", status:"planned"},
 { slug:"timestamp-converter", name:"Unix Timestamp Converter", description:"Convert Unix timestamps to readable dates.", category:"developer", status:"live"},
-{ slug:"hash-generator", name:"Hash Generator (MD5, SHA256)", description:"Generate secure hashes like MD5 and SHA256.", category:"developer", status:"planned"},
+{ slug:"hash-generator", name:"Hash Generator (MD5, SHA-256)", description:"MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes of any text, at once.", category:"developer", status:"live"},
 
 /* ---------------- HTML TOOLS ---------------- */
 
@@ -85,7 +89,7 @@ export const tools: Tool[] = [
 { slug:"text-diff", name:"Text Compare Tool", description:"Compare two texts and highlight differences.", category:"text", status:"planned"},
 { slug:"text-sort", name:"Text Sort Tool", description:"Sort text lines alphabetically.", category:"text", status:"live"},
 // partial: only converts to UPPERCASE
-{ slug:"text-case-converter", name:"Text Case Converter", description:"Convert text to uppercase, lowercase, etc.", category:"text", status:"partial"},
+{ slug:"text-case-converter", name:"Text Case Converter", description:"Convert text to UPPER, lower, Title, Sentence, camelCase, snake_case and more.", category:"text", status:"live"},
 { slug:"word-counter", name:"Word Counter Tool", description:"Count words, characters, and sentences.", category:"text", status:"live"},
 
 /* ---------------- XML TOOLS ---------------- */
@@ -134,7 +138,8 @@ export type ToolCategory = { id: string; name: string; description: string }
 export const toolCategories: ToolCategory[] = [
   { id: "json", name: "JSON Tools", description: "Format, validate, minify and view JSON." },
   { id: "converter", name: "Converters", description: "Convert between JSON, CSV and XML." },
-  { id: "encoding", name: "Encoding Tools", description: "Base64, URL percent-encoding and HTML entities, both directions." },
+  { id: "encoding", name: "Encoding Tools", description: "Base64 and URL percent-encoding, both directions." },
+  { id: "escape", name: "Escapers", description: "Escape and unescape strings for HTML, JSON, JavaScript and SQL." },
   { id: "developer", name: "Developer Utilities", description: "UUIDs, JWT decoding and Unix timestamps." },
   { id: "text", name: "Text Tools", description: "Sort lines and count words, characters and sentences." },
   { id: "formatter", name: "Code Formatters", description: "Beautify JavaScript, TypeScript, CSS, Markdown and GraphQL, and minify HTML and CSS." },
