@@ -49,6 +49,8 @@ export type ToolPageContent = {
   metaDescription: string
   /** One-line summary under the H1 */
   intro: string
+  /** What the tool does, in one or two short paragraphs */
+  about?: string[]
   /** Ordered usage steps (3 to 5) */
   howTo: string[]
   /** What input is accepted and what output is produced */
@@ -75,18 +77,23 @@ export const toolPages: Record<string, ToolPageContent> = {
     title: "JSON Formatter – Beautify and Indent JSON",
     h1: "JSON Formatter",
     metaDescription:
-      "Format and beautify JSON online with 2-space indentation, minify it, or validate it with exact line and column errors. Free, and your JSON never leaves your browser.",
+      "Format and beautify JSON with 2 spaces, 4 spaces or tabs. Syntax errors show the line and column, and a tree view lets you explore the result, all in your browser.",
     intro:
-      "Paste JSON to indent it for reading, minify it for transport, or check it for syntax errors. Errors point to the exact line and column.",
+      "Turn compact or messy JSON into neatly indented text that is easy to read.",
+    about: [
+      "JSON from APIs and log files often arrives as one long line. This formatter parses it and writes it back with one key or item per line, indented by how deeply it is nested.",
+      "The tree tab shows the same data as folding branches, so you can find one value in a large document and copy the path that leads to it.",
+    ],
     howTo: [
-      "Paste or type JSON into the input, upload a .json file, or press Load example.",
-      "Press Format (or Ctrl+Enter) to indent the JSON with 2 spaces.",
-      "Use Minify to remove all whitespace, or Validate to check the JSON without changing it.",
+      "Paste or type JSON into the input, upload a .json file, or press Load sample.",
+      "Choose 2 spaces, 4 spaces or a tab under Indent, then press Format JSON (or Ctrl+Enter).",
+      "If the JSON has a mistake, read the line and column in the message and press Go to line to jump there.",
+      "Open the Tree tab to fold large documents, see how many items each array holds, and click a node to copy its path.",
       "Copy or download the result from the output panel.",
     ],
     formats: [
       "Input: standard JSON (RFC 8259): objects, arrays, strings, numbers, true, false and null. Any Unicode text, including emoji.",
-      "Output: JSON indented with 2 spaces (Format) or with all insignificant whitespace removed (Minify). Key order is preserved.",
+      "Output: JSON indented with 2 spaces by default, or 4 spaces or tabs. Keys keep their order, except that whole-number keys such as \"10\" move to the front of their object.",
       "Files: .json or plain-text files up to 5 MB.",
     ],
     limitations: [
@@ -144,12 +151,12 @@ export const toolPages: Record<string, ToolPageContent> = {
       {
         question: "Is my JSON uploaded anywhere?",
         answer:
-          "Parsing and formatting happen in your browser with JavaScript's built-in JSON parser, and nothing you paste is sent to a server.",
+          "The formatting itself happens in your browser with JavaScript's built-in JSON parser and does not upload your text. Inputs you format are listed under Recent in this browser, up to 200 KB each, unless you switch that off. A share link you create contains the JSON, so anyone who has the link can read it.",
       },
       {
-        question: "What is the difference between Format and Minify?",
+        question: "What is the difference between formatting and minifying?",
         answer:
-          "Format adds line breaks and 2-space indentation so humans can read the structure. Minify removes every unnecessary space and line break, producing the smallest equivalent JSON for sending over a network.",
+          "Formatting adds line breaks and indentation so people can read the structure. Minifying removes them again to save space; the JSON Minifier on this site does that.",
       },
     ],
     related: ["json-validator", "json-minify", "base64-encoder", "jwt-decoder", "url-encoder"],
@@ -163,11 +170,15 @@ export const toolPages: Record<string, ToolPageContent> = {
       "Check whether JSON is valid and find the exact line and column of the first syntax error. Valid input gets a summary of its top-level value. Runs entirely in your browser.",
     intro:
       "Paste JSON to find out whether it parses and, if it does not, exactly where it breaks.",
+    about: [
+      "This validator answers one question: will a strict JSON parser accept this text? It either confirms that the document is valid and says what its top-level value is, or stops at the first character that breaks the rules.",
+      "For invalid input, the result shows the line, the column and the text around the mistake.",
+    ],
     howTo: [
-      "Paste the JSON you want to check, upload a .json file, or press Load example to try a known-good document.",
-      "Press Validate (or Ctrl+Enter); this button never modifies the input.",
-      "If an error appears, go to the line and column it names, fix the character there and validate again, because only the first error is reported.",
-      "Once the document is valid, press Format to see it indented and confirm the structure is what you expected.",
+      "Paste the JSON you want to check, upload a .json file, or press Load sample to try a known-good document.",
+      "Press Validate JSON (or Ctrl+Enter); this button never modifies the input.",
+      "If the result says Invalid JSON, press Go to line, fix the character there and validate again, because only the first error is reported.",
+      "Once the document is valid, open the Tree tab to check that every value sits where you expected.",
     ],
     formats: [
       "Checks against strict JSON as defined in RFC 8259 and ECMA-404, the same grammar that JSON.parse and most API servers use.",
@@ -245,18 +256,22 @@ export const toolPages: Record<string, ToolPageContent> = {
     title: "JSON Minifier – Remove Whitespace from JSON",
     h1: "JSON Minifier",
     metaDescription:
-      "Minify JSON to a single line by removing indentation and line breaks. Keeps key order, reports invalid JSON with line and column, and runs in your browser.",
+      "Minify JSON to a single line by removing indentation and line breaks. Shows the bytes saved, reports invalid JSON with line and column, and runs in your browser.",
     intro: "Collapse formatted JSON into one compact line for payloads, environment variables or test fixtures.",
+    about: [
+      "Spaces and line breaks between JSON tokens help people but mean nothing to a parser. The minifier drops them and returns the same data on one line.",
+      "To get a readable layout back later, paste the result into the JSON Formatter. The original spacing itself is not kept.",
+    ],
     howTo: [
-      "Paste indented JSON, upload a .json file, or press Load example.",
-      "Press Minify (or Ctrl+Enter) to strip every space and line break that sits outside a string.",
+      "Paste indented JSON, upload a .json file, or press Load sample.",
+      "Press Minify JSON (or Ctrl+Enter) to strip every space and line break that sits outside a string.",
+      "Check the message above the editors for the size before and after.",
       "Copy the single-line result, or download it as a .json file.",
-      "Press Format if you need the readable version back; minifying loses layout, not structure.",
     ],
     formats: [
       "Input: any valid JSON text, however it is indented.",
       "Output: one line with no spaces between tokens, while spaces inside string values are kept.",
-      "Keys and array items stay in the order they appear in the input.",
+      "Array items and ordinary keys stay in input order; whole-number keys such as \"2\" are moved to the front of their object.",
       "Upload limit: 5 MB per JSON or plain-text file.",
     ],
     limitations: [
@@ -653,7 +668,7 @@ export const toolPages: Record<string, ToolPageContent> = {
       {
         question: "Is the URL I paste sent anywhere?",
         answer:
-          "Decoding uses the browser's decodeURIComponent function inside this page, so URLs containing tokens or personal data are not transmitted or stored.",
+          "Decoding uses the browser's decodeURIComponent function inside this page, so URLs containing tokens or personal data are never sent to a server. Your last decoded inputs are listed under Recent in this browser only; tick Don't save on this tool to stop that.",
       },
     ],
     related: ["url-encoder", "base64-decoder", "jwt-decoder", "json-formatter"],
@@ -676,12 +691,12 @@ export const toolPages: Record<string, ToolPageContent> = {
     ],
     formats: [
       "Input: a whole number from 1 to 1000, or nothing.",
-      "Output: lowercase UUIDs in the 8-4-4-4-12 hexadecimal form, one per line.",
+      "Output: UUIDs in the 8-4-4-4-12 hexadecimal form, one per line, in lowercase unless Uppercase is ticked.",
       "Every UUID is version 4 with the RFC 9562 variant (formerly RFC 4122), so the third group starts with 4 and the fourth with 8, 9, a or b.",
     ],
     limitations: [
       "Only version 4 (random) UUIDs are generated; time-ordered version 7 and name-based versions 3 and 5 are not available.",
-      "Output is always lowercase and hyphenated, with no option for braces, uppercase or a urn:uuid: prefix.",
+      "Output is always hyphenated; uppercase is an option, but braces and a urn:uuid: prefix are not.",
       "Version 4 UUIDs are random, so they do not sort by creation time and can fragment B-tree indexes when used as primary keys.",
       "Batches larger than 1000 have to be generated in several runs.",
     ],
@@ -1060,7 +1075,7 @@ export const toolPages: Record<string, ToolPageContent> = {
       {
         question: "Is my text stored or analysed anywhere?",
         answer:
-          "The counts are computed by your browser in this tab, and the text is neither uploaded nor kept after you close the page.",
+          "The counts are computed by your browser in this tab, and the text is never uploaded. The last texts you count stay under Recent in this browser only, and Clear history or Don't save on this tool removes them.",
       },
     ],
     related: ["text-sort", "html-minify", "json-formatter", "url-encoder"],

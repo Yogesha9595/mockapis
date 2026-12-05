@@ -25,6 +25,7 @@ The repo and package are still named `mockapis` from an earlier version of the p
 | Lint | `npm run lint` | It already fails with about 92 errors, mostly `no-explicit-any`. Don't add new errors. |
 | Typecheck | `npx tsc --noEmit` | There is no npm script for it. |
 | Tests | `npm test` | Node's built-in test runner via `tsx`, over `tests/unit/**/*.test.ts` |
+| Browser tests | `npm run test:e2e` | Playwright over `tests/e2e`, against `out/` served with the `public/_headers` CSP. Run `npm run build` first. |
 | Serve the export | `npx serve out` (or any static server) | Use this for browser checks that must match production |
 
 `npm run generate:ai` (`scripts/generateSections.ts`) writes AI-generated articles into `content/learn/`
@@ -60,6 +61,7 @@ data/
                          worked examples, common errors, FAQ)
 lib/
   tools/*.ts             Tool logic (pure functions returning ToolResult) and engine.ts (tool definitions)
+  workbench/*.ts         Shared workbench logic: share links, recent inputs, options, Load URL, JSON tree, counts
   site.ts                SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, pageMetadata() helper
   analytics.ts           GA4 + consent mode + AdSense bootstrap, trackToolUsed()
   securityHeaders.ts     CSP and other security headers (source of truth)
@@ -70,6 +72,7 @@ public/
   _redirects             Cloudflare Pages redirects (the only redirects production uses)
   ads.txt, site.webmanifest, icons
 tests/unit/              Unit tests
+tests/e2e/               Browser tests (Playwright) and the static server they use
 ```
 
 ### Where things live
@@ -87,8 +90,10 @@ tests/unit/              Unit tests
 - **Sitemap:** `app/sitemap.ts`. It includes only live tools, their categories, static pages and learn articles.
 - **Security headers / CSP:** `lib/securityHeaders.ts`, mirrored by hand in `public/_headers`
   (`tests/unit/securityHeaders.test.ts` fails if they differ). In production only `public/_headers` is used.
-- **Analytics and ads:** `lib/analytics.ts` and `app/layout.tsx`. The AdSense client ID is in `app/layout.tsx`
-  and `public/ads.txt`. GA4 only loads in production builds with `NEXT_PUBLIC_GA_ID` set. Per-tool events are
+- **Analytics and ads:** `lib/analytics.ts` and `app/layout.tsx`. The AdSense client ID, ad-unit slot IDs and
+  guide ad placements are in `lib/ads.ts` (rendered by `components/ads/AdSlot.tsx`); the ID is also in
+  `public/ads.txt`. An ad with an empty slot ID renders nothing; `npm run dev` or `NEXT_PUBLIC_AD_PREVIEW=1`
+  shows placeholders. GA4 only loads in production builds with `NEXT_PUBLIC_GA_ID` set. Per-tool events are
   enabled with `trackUsage: true` in `data/toolPages.ts` and send only the slug and action, never input.
 - **Navigation:** `components/nav/navData.ts`. Header, footer, homepage and search are all built from
   `liveToolLinks()` in `data/tools.ts`, so only `status: "live"` tools are ever linked.

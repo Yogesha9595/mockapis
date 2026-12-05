@@ -1,6 +1,7 @@
 import fs from "fs"
 import path from "path"
 import matter from "gray-matter"
+import { normalizeFaqs, readingTime, type Faq } from "./content"
 
 const CONTENT_PATH = path.join(process.cwd(), "content/learn")
 
@@ -10,19 +11,18 @@ export type Article = {
   description: string
   date: string
   category: string
+  /** Last substantive update (frontmatter `updated`); falls back to `date` */
+  updated: string
   readingTime: string
   tags: string[]
+  keywords: string[]
+  /** Slugs of live tools this guide links to (frontmatter `tools`) */
+  tools: string[]
+  faqs: Faq[]
   views: number
 }
 
 /* ---------------- HELPERS ---------------- */
-function calculateReadingTime(text: string): string {
-  const wordsPerMinute = 200
-  const wordCount = text.trim().split(/\s+/).length
-  const minutes = Math.max(1, Math.ceil(wordCount / wordsPerMinute))
-  return `${minutes} min read`
-}
-
 function safeArray(value: any): string[] {
   if (Array.isArray(value)) return value
   if (typeof value === "string") return [value]
@@ -80,11 +80,15 @@ export function getAllArticles(): Article[] {
             "General"
           ),
 
-          readingTime:
-            safeString(data.readingTime, "") ||
-            calculateReadingTime(content),
+          updated: safeString(data.updated, safeString(data.date, "2025-01-01")),
+
+          // Always computed from the text, so it can't drift from the real length
+          readingTime: readingTime(content),
 
           tags: safeArray(data.tags),
+          keywords: safeArray(data.keywords),
+          tools: safeArray(data.tools),
+          faqs: normalizeFaqs(data.faqs),
 
           views:
             typeof data.views === "number"

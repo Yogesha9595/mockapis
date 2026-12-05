@@ -2,19 +2,21 @@ import { base64DecodeTool, base64EncodeTool } from "./base64"
 import { minifyCss } from "./cssMinify"
 import { minifyHtml } from "./htmlMinify"
 import { minifyXml } from "./xmlMinify"
-import { formatJson, minifyJson, validateJson } from "./json"
+import { formatJson, minifyJson, minifyNote, validateJson } from "./json"
 import { decodeJwt } from "./jwt"
 import { countWords, sortLines } from "./text"
 import { convertTimestamp } from "./timestamp"
 import { urlDecode, urlEncode } from "./url"
 import { generateUuids } from "./uuid"
 import type { ToolResult } from "./types"
+import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
 export type EditorLanguage = "json" | "plaintext" | "html" | "css" | "xml" | "yaml"
 
 export type ToolAction = {
   label: string
-  run: (input: string) => ToolResult
+  /** Options are the tool's remembered settings; omitted = every option at its default */
+  run: (input: string, options?: OptionValues) => ToolResult
 }
 
 /**
@@ -34,8 +36,25 @@ export type ToolDefinition = {
   inputPlaceholder: string
   /** Sample input loaded by the "Load example" button */
   sample: string
-  /** File types accepted by "Upload file"; omitted = no upload button */
+  /** File types offered by "Upload file" (drag-and-drop accepts any text file); default: text files */
   accept?: string
+  /** "count" = the input is a number, not content: no upload, drag-and-drop or Load URL */
+  inputKind?: "text" | "count"
+  /** Settings shown above the editors and remembered per tool */
+  options?: ToolOption[]
+  /** Offer a Tree tab that shows the input JSON as a collapsible tree */
+  treeView?: boolean
+  /**
+   * "editor" = the JSON tool layout: one labelled main button, secondary actions
+   * set apart, results and errors with line and column. Omitted = the standard layout.
+   */
+  layout?: "editor"
+  /** Text of the main button, when it differs from the primary action's label ("editor" layout) */
+  buttonLabel?: string
+  /** Show a valid/invalid verdict instead of an output editor ("editor" layout) */
+  verdict?: boolean
+  /** Message after a successful run ("editor" layout) */
+  successNote?: (input: string, output: string) => string
 }
 
 const jsonBase = {
@@ -46,9 +65,24 @@ const jsonBase = {
   inputPlaceholder: '{"name": "DevUtilities Lab", "tools": ["json", "base64"]}',
   sample: '{"name":"DevUtilities Lab","version":1,"tags":["json","formatter"],"active":true,"owner":{"id":42,"team":"tools"}}',
   accept: ".json,application/json,text/plain",
+  layout: "editor",
 } as const
 
-const format: ToolAction = { label: "Format", run: (i) => formatJson(i) }
+/* Indent used by Format; the default (2 spaces) is what the page content describes */
+const indentOption: ToolOption = {
+  id: "indent",
+  label: "Indent",
+  type: "select",
+  choices: [
+    { value: "2", label: "2 spaces" },
+    { value: "4", label: "4 spaces" },
+    { value: "tab", label: "Tab" },
+  ],
+  default: "2",
+}
+const indentOf = (o?: OptionValues): number | string => (o?.indent === "tab" ? "\t" : o?.indent === "4" ? 4 : 2)
+
+const format: ToolAction = { label: "Format", run: (i, o) => formatJson(i, indentOf(o)) }
 const minify: ToolAction = { label: "Minify", run: minifyJson }
 const validate: ToolAction = { label: "Validate", run: validateJson }
 
@@ -56,9 +90,25 @@ const textInput = { inputLanguage: "plaintext", outputLanguage: "plaintext", acc
 
 export const toolDefinitions: Record<string, ToolDefinition> = {
   /* ---------------- JSON ---------------- */
-  "json-formatter": { ...jsonBase, primary: format, extra: [minify, validate], outputLabel: "Formatted JSON" },
-  "json-minify": { ...jsonBase, primary: minify, extra: [format], outputLabel: "Minified JSON" },
-  "json-validator": { ...jsonBase, primary: validate, extra: [format], outputLabel: "Validation result", outputLanguage: "plaintext" },
+  "json-formatter": {
+    ...jsonBase,
+    primary: format,
+    buttonLabel: "Format JSON",
+    outputLabel: "Formatted JSON",
+    options: [indentOption],
+    treeView: true,
+    successNote: () => "JSON formatted.",
+  },
+  "json-minify": { ...jsonBase, primary: minify, buttonLabel: "Minify JSON", outputLabel: "Minified JSON", successNote: minifyNote },
+  "json-validator": {
+    ...jsonBase,
+    primary: validate,
+    buttonLabel: "Validate JSON",
+    outputLabel: "Validation result",
+    outputLanguage: "plaintext",
+    treeView: true,
+    verdict: true,
+  },
 
   /* ---------------- ENCODING ---------------- */
   "base64-encoder": {
@@ -108,13 +158,15 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
 
   /* ---------------- DEVELOPER ---------------- */
   "uuid-generator": {
-    primary: { label: "Generate", run: generateUuids },
+    primary: { label: "Generate", run: (i, o) => generateUuids(i, { uppercase: o?.uppercase === true }) },
     inputLabel: "How many UUIDs? (1–1000, empty = 1)",
     outputLabel: "UUID v4",
     inputLanguage: "plaintext",
     outputLanguage: "plaintext",
     inputPlaceholder: "1",
     sample: "5",
+    inputKind: "count",
+    options: [{ id: "uppercase", label: "Uppercase", type: "toggle", default: false }],
   },
   "jwt-decoder": {
     ...textInput,

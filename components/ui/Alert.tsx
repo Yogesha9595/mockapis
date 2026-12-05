@@ -15,16 +15,18 @@ type AlertProps = {
   title?: ReactNode
   children?: ReactNode
   className?: string
+  /** false when the alert sits inside an existing live region, so it isn't announced twice */
+  live?: boolean
 }
 
 /**
  * Inline message. Errors use role="alert" (announced immediately);
  * other variants use role="status" (announced politely).
  */
-export default function Alert({ variant = "info", title, children, className }: AlertProps) {
+export default function Alert({ variant = "info", title, children, className, live = true }: AlertProps) {
   return (
     <div
-      role={variant === "error" ? "alert" : "status"}
+      role={live ? (variant === "error" ? "alert" : "status") : undefined}
       className={cn("rounded-control border px-4 py-3 text-sm leading-relaxed", variants[variant], className)}
     >
       {title && <p className="font-semibold">{title}</p>}

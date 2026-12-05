@@ -94,6 +94,7 @@ function pageSentences(page: ToolPageContent): string[] {
     page.h1,
     page.metaDescription,
     page.intro,
+    ...(page.about ?? []),
     ...page.howTo,
     ...page.formats,
     ...page.limitations,

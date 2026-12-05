@@ -1,56 +1,186 @@
 ---
-title: REST vs GraphQL (Complete Comparison Guide with Examples in 2026)
-description: Learn the difference between REST and GraphQL APIs with real examples, pros, cons, and when to use each approach.
-category: advanced
-readingTime: 13 min
-keywords: ["rest vs graphql", "graphql vs rest api", "difference rest graphql", "graphql tutorial"]
+title: "REST vs GraphQL: When to Use Each"
+description: "REST vs GraphQL compared side by side: data fetching, over-fetching, caching, errors, versioning and security, with the same feature built both ways."
 date: "2026-03-29"
+updated: "2026-12-05"
+category: "API Design"
+keywords: ["rest vs graphql", "graphql vs rest", "difference between rest and graphql", "when to use graphql", "graphql over-fetching", "rest api caching"]
+tools: ["json-formatter", "json-minify"]
 faqs:
-  - question: What is REST?
-    answer: REST is an API architecture that uses HTTP methods like GET, POST, PUT, DELETE to communicate between client and server.
-  - question: What is GraphQL?
-    answer: GraphQL is a query language for APIs that allows clients to request only the data they need.
-  - question: Which is better REST or GraphQL?
-    answer: It depends on the use case. REST is simpler, while GraphQL is more flexible.
-  - question: Is GraphQL faster than REST?
-    answer: GraphQL can be more efficient because it avoids over-fetching data.
-  - question: Should I learn REST before GraphQL?
-    answer: Yes, understanding REST helps you better understand GraphQL concepts.
+  - q: "Is GraphQL faster than REST?"
+    a: "Not inherently. GraphQL can reduce the number of round trips and the amount of data sent for complex screens, but each query does more work on the server and is harder to cache. A well-designed REST endpoint served from an HTTP cache is often faster. Measure your own case."
+  - q: "Does GraphQL replace REST?"
+    a: "No. They solve overlapping problems with different trade-offs, and many companies run both: REST for public, cacheable or file-oriented endpoints, and GraphQL behind apps that need flexible queries over related data."
+  - q: "Why does GraphQL return 200 OK for errors?"
+    a: "Over HTTP, a GraphQL server typically returns 200 when it could execute the request, even if some fields failed, and reports problems in an errors array next to the data. Clients must check that array instead of relying only on the status code."
+  - q: "Should a beginner learn REST or GraphQL first?"
+    a: "REST first. It teaches HTTP methods, status codes, headers and caching, which you also need to understand GraphQL, since GraphQL is usually sent over HTTP too."
 ---
 
-## Introduction
+**REST** exposes many URLs, one per resource (`/users/42`, `/users/42/posts`), and uses HTTP methods to act on them. **GraphQL** exposes a single endpoint where the client sends a *query* describing exactly which fields it wants. REST is simpler and caches well over HTTP. GraphQL is more flexible when screens need different slices of connected data.
 
-If you’re building modern applications, you’ve probably heard about REST and GraphQL.
+<KeyTakeaways>
 
-Both are ways to build APIs, but they work very differently.
+- **Pick REST** for public APIs, simple CRUD, file uploads and downloads, and anything that benefits from HTTP and CDN caching.
+- **Pick GraphQL** when many clients (web, iOS, Android) need different combinations of related data and you control both server and clients.
+- GraphQL fixes **over-fetching and under-fetching**, but moves complexity to the server: query cost limits, N+1 database queries and caching.
+- Both usually send **JSON over HTTP**. The difference is how you ask for data, not the transport.
 
-And here’s the confusing part:
+</KeyTakeaways>
 
-👉 Both are correct — but choosing the wrong one can slow down your app or complicate development.
+## The same feature, built both ways
 
-In this guide, we’ll break down REST vs GraphQL in the simplest way possible so you can understand:
+A profile screen needs a user's name, their 3 latest posts and each post's comment count.
 
-- What each one does  
-- How they differ  
-- When to use each  
-- Real-world examples  
-
----
-
-## What is REST?
-
-REST (Representational State Transfer) is the most widely used API architecture.
-
-It uses standard HTTP methods like:
-
-- GET → Fetch data  
-- POST → Create data  
-- PUT → Update data  
-- DELETE → Remove data  
-
-### Example REST API
+### With REST
 
 ```http
-GET /users
-GET /users/1
-POST /users
+GET /users/42
+GET /users/42/posts?limit=3
+GET /posts/901/comments/count
+GET /posts/902/comments/count
+GET /posts/903/comments/count
+```
+
+That is five requests (or one custom `/profile-screen` endpoint someone has to build and maintain). Each response also carries fields the screen ignores, such as the user's address and settings.
+
+### With GraphQL
+
+```graphql
+query ProfileScreen {
+  user(id: 42) {
+    name
+    posts(last: 3) {
+      title
+      commentCount
+    }
+  }
+}
+```
+
+```json
+{
+  "data": {
+    "user": {
+      "name": "Ada Lovelace",
+      "posts": [
+        { "title": "Notes on the Engine", "commentCount": 12 },
+        { "title": "On Bernoulli numbers", "commentCount": 4 },
+        { "title": "Poetical science", "commentCount": 9 }
+      ]
+    }
+  }
+}
+```
+
+One request returns exactly the shape the screen needs.
+
+<Figure caption="REST: several round trips to fixed endpoints. GraphQL: one request shaped by the client.">
+<Sequence actors="App,REST API,GraphQL API" title="REST vs GraphQL round trips">
+<Msg from="App" to="REST API">GET /users/42</Msg>
+<Msg from="REST API" to="App" reply>user (all fields)</Msg>
+<Msg from="App" to="REST API">GET /users/42/posts</Msg>
+<Msg from="REST API" to="App" reply>posts (all fields)</Msg>
+<Msg from="App" to="GraphQL API">POST /graphql + query</Msg>
+<Msg from="GraphQL API" to="App" reply>exactly the requested fields</Msg>
+</Sequence>
+</Figure>
+
+## Side-by-side comparison
+
+<Table>
+<thead><tr><th>Topic</th><th>REST</th><th>GraphQL</th></tr></thead>
+<tbody>
+<tr><td>Endpoints</td><td>Many: one per resource</td><td>Usually one: /graphql</td></tr>
+<tr><td>Who decides the response shape</td><td>The server</td><td>The client, within the schema</td></tr>
+<tr><td>Over- and under-fetching</td><td>Common</td><td>Avoided by design</td></tr>
+<tr><td>HTTP caching / CDN</td><td>Works out of the box for GET</td><td>Hard: queries are usually POST bodies; needs persisted queries or client caches</td></tr>
+<tr><td>Errors</td><td>HTTP status codes (404, 422, 500)</td><td>Usually 200 plus an errors array; partial data is possible</td></tr>
+<tr><td>Contract / types</td><td>Optional (OpenAPI)</td><td>Built in: a strongly typed schema, introspection</td></tr>
+<tr><td>Versioning</td><td>Often /v1, /v2</td><td>Add fields, deprecate old ones; rarely versioned</td></tr>
+<tr><td>File upload</td><td>Simple (multipart or binary body)</td><td>Not in the spec; needs extensions or a separate REST endpoint</td></tr>
+<tr><td>Real-time</td><td>Webhooks, SSE or WebSockets alongside</td><td>Subscriptions (usually over WebSockets)</td></tr>
+<tr><td>Learning curve</td><td>Low</td><td>Moderate: schema, resolvers, client libraries</td></tr>
+</tbody>
+</Table>
+
+## Over-fetching and under-fetching
+
+- **Over-fetching:** the endpoint returns more than you need. `GET /users/42` returns 40 fields, you show 2. On mobile networks this wastes bandwidth and battery.
+- **Under-fetching:** one endpoint isn't enough, so you make several calls in sequence (the waterfall above), adding latency for each round trip.
+
+REST can reduce both with sparse fieldsets (`?fields=name,email`) and embedding (`?include=posts`). Many mature REST APIs do exactly that. GraphQL simply makes it the default.
+
+## Caching: REST's biggest advantage
+
+A REST `GET /products/7` has a stable URL, so browsers, CDNs and reverse proxies can cache it using standard headers:
+
+```http
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=300
+ETag: "a1b2c3"
+```
+
+GraphQL queries are typically `POST` requests with the query in the body, and every client can ask for a different shape, so URL-based HTTP caching doesn't apply. Teams work around this with **persisted queries** (the client sends a hash, which can be a cacheable `GET`) and normalised client caches such as Apollo Client or Relay. It works, but it's extra machinery.
+
+## Error handling differs
+
+REST uses status codes, as described in our guide to [API error handling](/learn/error-handling-in-apis). Over HTTP, GraphQL generally answers `200 OK` when the request could be executed and lists problems in `errors`:
+
+```json
+{
+  "data": { "user": { "name": "Ada Lovelace", "posts": null } },
+  "errors": [
+    {
+      "message": "Not authorised to read posts",
+      "path": ["user", "posts"]
+    }
+  ]
+}
+```
+
+<Callout type="warning" title="Monitoring trap">
+
+Uptime monitors and dashboards that only count non-2xx responses will miss GraphQL failures. Alert on the `errors` array too.
+
+</Callout>
+
+## Performance and security considerations
+
+GraphQL's flexibility lets a client write expensive queries, such as deeply nested `friends { friends { friends { … } } }`. Production GraphQL servers need:
+
+- **Depth and complexity limits** to reject queries that would be too costly.
+- **Batching (DataLoader pattern)** to avoid the *N+1 problem*, where resolving 100 posts triggers 100 separate database queries for authors.
+- **Field-level authorisation**, because one endpoint serves everything.
+- Consider **disabling introspection** in production for private APIs.
+
+REST endpoints have fixed costs you can measure, rate-limit and optimise individually.
+
+## When to use REST
+
+- Public APIs consumed by many unknown developers (REST is universally understood).
+- Resource-oriented CRUD apps. See [CRUD operations in REST APIs](/learn/crud-api).
+- Heavy read traffic that benefits from CDN caching.
+- File uploads and downloads, and webhooks.
+- Small teams that want the fewest moving parts.
+
+## When to use GraphQL
+
+- Several client apps that each need different data from the same backend.
+- Deeply related data (social graphs, product catalogues with variants, reviews and sellers).
+- A frontend team that ships quickly and doesn't want to wait for new endpoints.
+- A *gateway* combining many backend services behind one schema.
+
+## Can you use both?
+
+Yes, and it's common. A typical setup: GraphQL for the product's own web and mobile apps, REST for public integrations, webhooks and file transfer. Both can share the same services and database underneath.
+
+<ToolCTA slug="json-formatter">
+
+Whether you use REST or GraphQL, responses are JSON. Format them to inspect the structure, or check them when a client fails to parse a response.
+
+</ToolCTA>
+
+## Summary
+
+Start with REST unless you have a concrete problem GraphQL solves: many clients, many joins, or constant requests for "one more field on that endpoint". If you do choose GraphQL, budget time for query cost limits, batching and caching from day one. For designing the REST side well, read [REST API design best practices](/learn/rest-api-design).

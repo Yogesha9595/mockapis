@@ -1,4 +1,4 @@
-import { fail, ok, type ToolResult } from "./types"
+import { fail, ok, sizeNote, type ToolResult } from "./types"
 
 /** Parse JSON, turning the engine's error into a message with line/column. */
 export function parseJson(input: string): { ok: true; value: unknown } | { ok: false; error: string } {
@@ -17,14 +17,14 @@ export function parseJson(input: string): { ok: true; value: unknown } | { ok: f
  * line/column, locating the error ourselves when the engine doesn't.
  */
 function withLineColumn(input: string, message: string): string {
-  if (/line \d+ column \d+/.test(message)) return message
-  const match = /at position (\d+)/.exec(message)
-  const pos = match ? Number(match[1]) : findJsonErrorOffset(input)
-  if (pos === null) return message
-  const before = input.slice(0, pos).split("\n")
-  // V8 echoes the whole input into the message; drop that noise
-  // V8 echoes (part of) the input, sometimes prefixed with "...": drop it
+  // V8 echoes (part of) the input, sometimes prefixed with "...": drop it first,
+  // so text inside the input can't be mistaken for a position
   const short = message.replace(/,\s*(\.\.\.)?"[\s\S]*" is not valid JSON$/, "")
+  if (/line \d+ column \d+/.test(short)) return short
+  const match = /at position (\d+)/.exec(short)
+  const pos = match ? Number(match[1]) : findJsonErrorOffset(input)
+  if (pos === null) return short
+  const before = input.slice(0, pos).split("\n")
   return `${short} (line ${before.length} column ${before[before.length - 1].length + 1})`
 }
 
@@ -98,6 +98,32 @@ export function findJsonErrorOffset(text: string): number | null {
   }
 }
 
+export type JsonErrorLocation = {
+  line: number
+  column: number
+  /** Part of the failing line around the error */
+  excerpt: string
+  /** Position of the error inside `excerpt` */
+  caret: number
+}
+
+/** Where a parseJson() error message points to, with the text around it; null when it names no position. */
+export function jsonErrorLocation(input: string, error: string): JsonErrorLocation | null {
+  const match = [...error.matchAll(/line (\d+) column (\d+)/g)].pop()
+  if (!match) return null
+  const line = Number(match[1])
+  const column = Number(match[2])
+  const text = (input.split("\n")[line - 1] ?? "").replace(/\r$/, "")
+  const start = Math.max(0, column - 1 - 30)
+  return { line, column, excerpt: text.slice(start, start + 60).replace(/\t/g, " "), caret: column - 1 - start }
+}
+
+/** Short message after minifying, with UTF-8 sizes. */
+export function minifyNote(input: string, output: string): string {
+  const bytes = (s: string) => new TextEncoder().encode(s).length
+  return bytes(output) < bytes(input) ? sizeNote(input, output) : "Minified. The output is not smaller than the input."
+}
+
 function describe(value: unknown): string {
   if (Array.isArray(value)) return `an array with ${value.length} item${value.length === 1 ? "" : "s"}`
   if (value === null) return "null"
@@ -108,16 +134,26 @@ function describe(value: unknown): string {
   return `a ${typeof value}`
 }
 
-export function formatJson(input: string, indent = 2): ToolResult {
+/** JSON.stringify is recursive: thousands of nested levels overflow its stack. */
+function serialize(value: unknown, indent?: number | string): ToolResult {
+  try {
+    return ok(JSON.stringify(value, null, indent))
+  } catch {
+    return fail("This JSON is valid, but nested too deeply for the browser to write it out.")
+  }
+}
+
+/** indent: number of spaces, or "\t" for tabs (passed to JSON.stringify) */
+export function formatJson(input: string, indent: number | string = 2): ToolResult {
   const parsed = parseJson(input)
   if (!parsed.ok) return fail(parsed.error)
-  return ok(JSON.stringify(parsed.value, null, indent))
+  return serialize(parsed.value, indent)
 }
 
 export function minifyJson(input: string): ToolResult {
   const parsed = parseJson(input)
   if (!parsed.ok) return fail(parsed.error)
-  return ok(JSON.stringify(parsed.value))
+  return serialize(parsed.value)
 }
 
 export function validateJson(input: string): ToolResult {

@@ -7,9 +7,10 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, HOME_TITLE, SITE_DESCRIPTION } from "@/lib/site";
 import { googleTagsBootstrapScript, gaConfigScript, gaMeasurementId } from "@/lib/analytics";
+import { SHARE_CAPTURE_SCRIPT } from "@/lib/workbench/share";
 
-/* AdSense publisher (site-wide loader only; no ad units are placed) */
-const ADSENSE_CLIENT = "ca-pub-1954376162691867";
+/* AdSense publisher ID (lib/ads.ts). The loader is added site-wide here; ad units are placed per page (see lib/ads.ts). */
+import { ADSENSE_CLIENT } from "@/lib/ads";
 
 /* GA4 ID from NEXT_PUBLIC_GA_ID; null unless set, valid, and a production build */
 const GA_ID = gaMeasurementId();
@@ -92,11 +93,15 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* SHARE LINKS: must run first. Moves a tool share link's #s=… (the shared input) out of the
+            address bar before the Google scripts below can read location.href. See lib/workbench/share.ts. */}
+        <script id="share-capture" dangerouslySetInnerHTML={{ __html: SHARE_CAPTURE_SCRIPT }} />
+
         {/* GOOGLE ADSENSE account verification (with public/ads.txt) */}
         <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
 
         {/* CONSENT MODE DEFAULTS, then the AdSense loader — in that order, guaranteed.
-            Denied in the EEA, UK and Switzerland; granted elsewhere. No ad units are placed.
+            Denied in the EEA, UK and Switzerland; granted elsewhere.
             (A plain async <script> would be hoisted above this by React; see lib/analytics.ts.) */}
         <script id="google-tags-bootstrap" dangerouslySetInnerHTML={{ __html: googleTagsBootstrapScript(ADSENSE_CLIENT) }} />
 

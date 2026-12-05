@@ -1,71 +1,236 @@
 ---
-title: CRUD Operations in API (Complete Guide with Examples for Beginners)
-description: Learn CRUD operations in APIs using HTTP methods like GET, POST, PUT, DELETE with real-world examples and best practices.
-category: development
-readingTime: 10 min
-keywords: ["crud api", "crud operations", "rest api crud", "create read update delete api"]
+title: "CRUD Operations in REST APIs, with Examples"
+description: "How Create, Read, Update and Delete map to POST, GET, PUT, PATCH and DELETE, with request and response examples, status codes, idempotency and PUT vs PATCH."
 date: "2026-03-29"
+updated: "2026-12-05"
+category: "APIs"
+keywords: ["crud api", "crud operations", "rest api crud", "http methods", "put vs patch", "idempotent http methods", "crud status codes"]
+tools: ["json-formatter", "json-validator", "uuid-generator"]
 faqs:
-  - question: What is CRUD in API?
-    answer: CRUD stands for Create, Read, Update, Delete. These are the basic operations used to manage data in APIs.
-  - question: Which HTTP methods are used in CRUD?
-    answer: POST, GET, PUT, DELETE are used for CRUD operations.
-  - question: Why is CRUD important?
-    answer: CRUD forms the foundation of data-driven applications.
-  - question: Is CRUD used in REST API?
-    answer: Yes, REST APIs are built around CRUD operations.
-  - question: What is CRUD example?
-    answer: A user API where you can create, read, update, and delete users.
-  - question: Can CRUD be used in databases?
-    answer: Yes, CRUD is used in both APIs and databases.
+  - q: "What does CRUD stand for?"
+    a: "Create, Read, Update and Delete: the four basic operations for working with stored data. In a REST API they map to the HTTP methods POST, GET, PUT or PATCH, and DELETE."
+  - q: "What is the difference between PUT and PATCH?"
+    a: "PUT replaces the whole resource with the body you send, so fields you leave out are removed or reset. PATCH applies a partial change and leaves other fields as they are. PUT is idempotent by definition; PATCH is not guaranteed to be."
+  - q: "Which status code should a successful POST return?"
+    a: "201 Created when a new resource was created, ideally with a Location header pointing to it and the new resource in the body. Use 200 or 202 when the POST performs an action that doesn't create a resource."
+  - q: "Should DELETE return 200 or 204?"
+    a: "Either is valid. 204 No Content is common when there is nothing to return; 200 OK fits when you return the deleted resource or a confirmation body. Deleting a resource that is already gone usually returns 404."
 ---
 
-## Introduction
+**CRUD** stands for **Create, Read, Update, Delete**, the four things you can do with stored data. In a REST API each one maps to an HTTP method: **POST** creates, **GET** reads, **PUT** or **PATCH** updates, and **DELETE** removes. Get this mapping and the matching status codes right, and your API becomes predictable for everyone who uses it.
 
-If you’ve ever worked with APIs, you’ve already used CRUD — even if you didn’t realize it.
+<KeyTakeaways>
 
-CRUD is the foundation of almost every modern application. Whether you're building a blog, an e-commerce platform, or a SaaS product, everything revolves around creating, reading, updating, and deleting data.
+- Create = `POST /items` → `201 Created`
+- Read = `GET /items` or `GET /items/:id` → `200 OK`
+- Update = `PUT /items/:id` (replace) or `PATCH /items/:id` (partial) → `200 OK`
+- Delete = `DELETE /items/:id` → `204 No Content`
+- GET, PUT and DELETE are **idempotent**: repeating them has the same effect as doing them once. POST is not.
 
-In this guide, you’ll learn CRUD in a way that actually makes sense — with real examples and clear explanations.
+</KeyTakeaways>
 
----
+## The CRUD to HTTP mapping
 
-## What is CRUD?
+<Table>
+<thead><tr><th>Operation</th><th>Method</th><th>Endpoint</th><th>Success code</th><th>Idempotent</th><th>Safe</th></tr></thead>
+<tbody>
+<tr><td>Create</td><td>POST</td><td>/users</td><td>201 Created</td><td>No</td><td>No</td></tr>
+<tr><td>Read (list)</td><td>GET</td><td>/users</td><td>200 OK</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Read (one)</td><td>GET</td><td>/users/42</td><td>200 OK</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Replace</td><td>PUT</td><td>/users/42</td><td>200 OK or 204</td><td>Yes</td><td>No</td></tr>
+<tr><td>Partial update</td><td>PATCH</td><td>/users/42</td><td>200 OK or 204</td><td>Not guaranteed</td><td>No</td></tr>
+<tr><td>Delete</td><td>DELETE</td><td>/users/42</td><td>204 No Content</td><td>Yes</td><td>No</td></tr>
+</tbody>
+</Table>
 
-CRUD stands for:
+**Safe** means the request doesn't change anything on the server. **Idempotent** means sending it twice leaves the server in the same state as sending it once. Both are defined in the HTTP specification (RFC 9110). They matter because browsers, proxies and retry logic rely on them: a client can safely retry a timed-out `PUT` but not a timed-out `POST`.
 
-- Create  
-- Read  
-- Update  
-- Delete  
+<Figure caption="The lifecycle of one resource through the four CRUD operations.">
+<Flow title="CRUD lifecycle">
+<Step title="POST /users">Create: server assigns an id</Step>
+<Step title="GET /users/42">Read the stored state</Step>
+<Step title="PATCH /users/42">Update one field</Step>
+<Step title="DELETE /users/42">Remove it; later GETs return 404</Step>
+</Flow>
+</Figure>
 
-These four operations define how you interact with data.
-
-Think of it like managing users in an app:
-
-- Create → Add a new user  
-- Read → Get user details  
-- Update → Edit user info  
-- Delete → Remove user  
-
----
-
-## HTTP Methods Mapping
-
-Each CRUD operation maps to an HTTP method:
-
-| Operation | Method | Description |
-|----------|--------|-------------|
-| Create | POST | Add new data |
-| Read | GET | Fetch data |
-| Update | PUT | Modify existing data |
-| Delete | DELETE | Remove data |
-
----
-
-## Real API Examples
-
-### Create (POST)
+## Create: POST
 
 ```http
-POST /api/users
+POST /api/users HTTP/1.1
+Content-Type: application/json
+
+{ "name": "Ada Lovelace", "email": "ada@example.com" }
+```
+
+```http
+HTTP/1.1 201 Created
+Location: /api/users/42
+Content-Type: application/json
+
+{ "id": 42, "name": "Ada Lovelace", "email": "ada@example.com", "createdAt": "2026-12-05T10:00:00Z" }
+```
+
+- Send the new resource to the **collection** URL, not to a made-up `/createUser`.
+- Return **201** with a `Location` header and the stored resource, including server-generated fields such as `id` and `createdAt`.
+- Invalid input → `400 Bad Request` or `422 Unprocessable Content` with field-level details. Duplicate email → `409 Conflict`.
+
+<Callout type="tip" title="Making POST safe to retry">
+
+Networks drop responses. If a client retries a `POST /payments` it may charge twice. Accept an `Idempotency-Key` header (a UUID generated by the client), store the first result for that key, and return the same result for repeats.
+
+</Callout>
+
+<ToolCTA slug="uuid-generator">
+
+Need idempotency keys, request IDs or test record IDs? Generate random version 4 UUIDs in bulk, right in your browser.
+
+</ToolCTA>
+
+## Read: GET
+
+```http
+GET /api/users/42 HTTP/1.1
+Accept: application/json
+```
+
+```json
+{ "id": 42, "name": "Ada Lovelace", "email": "ada@example.com" }
+```
+
+For lists, return an object rather than a bare array, so you can add pagination information later without breaking clients:
+
+```json
+{
+  "data": [
+    { "id": 42, "name": "Ada Lovelace" },
+    { "id": 43, "name": "Alan Turing" }
+  ],
+  "next_cursor": "eyJpZCI6NDN9"
+}
+```
+
+- `GET` must never change data. Crawlers, prefetchers and caches call GET URLs freely.
+- Missing resource → `404 Not Found`.
+- Use query parameters for filtering and sorting: `GET /api/users?role=admin&sort=-createdAt`.
+- Large collections need pagination; compare the options in [API pagination strategies](/learn/api-pagination-strategies).
+
+## Update: PUT vs PATCH
+
+This is where most APIs get inconsistent. Start with this stored user:
+
+```json
+{ "id": 42, "name": "Ada Lovelace", "email": "ada@example.com", "role": "admin" }
+```
+
+**PUT replaces** the resource with exactly what you send:
+
+```http
+PUT /api/users/42
+Content-Type: application/json
+
+{ "name": "Ada King", "email": "ada@example.com" }
+```
+
+Result: `role` is gone (or reset to its default), because the client didn't send it.
+
+**PATCH changes** only what you send:
+
+```http
+PATCH /api/users/42
+Content-Type: application/merge-patch+json
+
+{ "name": "Ada King" }
+```
+
+Result: name changes; email and role stay.
+
+<Table>
+<thead><tr><th></th><th>PUT</th><th>PATCH</th></tr></thead>
+<tbody>
+<tr><td>Body contains</td><td>The complete new resource</td><td>Only the changes</td></tr>
+<tr><td>Missing fields</td><td>Removed or reset</td><td>Unchanged</td></tr>
+<tr><td>Idempotent</td><td>Always</td><td>Depends on the patch (an "increment" patch is not)</td></tr>
+<tr><td>Common formats</td><td>application/json</td><td>JSON Merge Patch (RFC 7396), JSON Patch (RFC 6902)</td></tr>
+<tr><td>Typical use</td><td>Settings documents, file-like resources</td><td>Editing one or two fields from a form</td></tr>
+</tbody>
+</Table>
+
+In JSON Merge Patch, sending `"field": null` deletes that field, which surprises people who meant "set to null". If you need explicit operations (add, remove, replace, move, test), use JSON Patch instead.
+
+### Preventing lost updates
+
+If two people edit the same record, the second save silently overwrites the first. Use **optimistic concurrency**: return an `ETag` with GET, and require `If-Match` on PUT/PATCH. If the resource changed in the meantime, answer `412 Precondition Failed`.
+
+## Delete: DELETE
+
+```http
+DELETE /api/users/42 HTTP/1.1
+```
+
+```http
+HTTP/1.1 204 No Content
+```
+
+- Return `204` (no body) or `200` with a body.
+- A second DELETE of the same resource usually returns `404`. The method is still idempotent, because the server state (the user doesn't exist) is the same.
+- Many systems use a **soft delete**: set `deletedAt` instead of removing the row, so data can be restored and audit trails stay intact. The API should still behave as if the resource is gone.
+
+## A complete CRUD example in JavaScript
+
+```js
+const BASE = "https://api.example.com/users"
+const json = { "Content-Type": "application/json" }
+
+// Create
+let res = await fetch(BASE, { method: "POST", headers: json, body: JSON.stringify({ name: "Ada" }) })
+const user = await res.json()                                        // 201
+
+// Read
+res = await fetch(`${BASE}/${user.id}`)                               // 200
+
+// Update (partial)
+res = await fetch(`${BASE}/${user.id}`, { method: "PATCH", headers: json, body: JSON.stringify({ name: "Ada King" }) })
+
+// Delete
+res = await fetch(`${BASE}/${user.id}`, { method: "DELETE" })         // 204
+
+if (!res.ok) throw new Error(`Request failed with ${res.status}`)
+```
+
+## Status codes for CRUD at a glance
+
+<Table>
+<thead><tr><th>Situation</th><th>Code</th></tr></thead>
+<tbody>
+<tr><td>Read or update succeeded, body returned</td><td>200 OK</td></tr>
+<tr><td>Resource created</td><td>201 Created</td></tr>
+<tr><td>Accepted for background processing</td><td>202 Accepted</td></tr>
+<tr><td>Succeeded, nothing to return</td><td>204 No Content</td></tr>
+<tr><td>Malformed request (bad JSON)</td><td>400 Bad Request</td></tr>
+<tr><td>Not logged in / token invalid</td><td>401 Unauthorized</td></tr>
+<tr><td>Logged in but not allowed</td><td>403 Forbidden</td></tr>
+<tr><td>Resource doesn't exist</td><td>404 Not Found</td></tr>
+<tr><td>Duplicate or version conflict</td><td>409 Conflict</td></tr>
+<tr><td>If-Match didn't match</td><td>412 Precondition Failed</td></tr>
+<tr><td>Valid JSON, invalid values</td><td>422 Unprocessable Content</td></tr>
+</tbody>
+</Table>
+
+See the full list with explanations in our [HTTP status codes reference](/http-status-codes).
+
+<ToolCTA slug="json-validator">
+
+A "400 Bad Request" often just means the request body isn't valid JSON. Paste it into the validator to find the exact line and column of the problem.
+
+</ToolCTA>
+
+## Common CRUD mistakes
+
+1. **Verbs in URLs** such as `/getUsers` or `/deleteUser?id=42`. The method is already the verb.
+2. **Changing data with GET**, for example `GET /users/42/delete`. A link prefetcher can wipe your data.
+3. **Returning 200 for everything** and putting `"success": false` in the body. Clients and monitoring tools rely on status codes.
+4. **Using PUT for partial updates**, which silently erases fields that weren't sent.
+5. **Unbounded list endpoints** that return every row.
+
+Next, put these operations into a coherent design with [REST API design best practices](/learn/rest-api-design).

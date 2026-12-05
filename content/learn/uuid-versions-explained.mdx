@@ -1,0 +1,176 @@
+---
+title: "UUID Versions Explained: v1 vs v4 vs v7"
+description: "UUID versions explained (v1, v4, v5, v7) per RFC 9562: how each is generated, collision odds, UUIDv7 for database keys, and UUID vs auto-increment IDs."
+date: "2026-12-05"
+category: "Developer Basics"
+keywords: ["uuid versions", "uuid v4 vs v7", "what is a uuid", "uuidv7", "uuid collision probability", "uuid vs auto increment", "guid vs uuid", "rfc 9562"]
+tools: ["uuid-generator", "timestamp-converter"]
+faqs:
+  - q: "What is the difference between UUID v4 and v7?"
+    a: "UUIDv4 is 122 bits of randomness with no order. UUIDv7 starts with a 48-bit Unix timestamp in milliseconds followed by random bits, so values generated later sort after earlier ones. That makes v7 friendlier to database indexes while staying unique without coordination."
+  - q: "Can two UUIDs ever be the same?"
+    a: "In theory yes, in practice no, if they're generated with a good random source. For random v4 UUIDs you'd need to generate about 2.7 × 10^18 of them for a 50% chance of a single duplicate, roughly a billion per second for 86 years. Real duplicates come from bugs, such as a badly seeded random generator or copied VM images."
+  - q: "Is a GUID the same as a UUID?"
+    a: "Yes. GUID (Globally Unique Identifier) is Microsoft's name for the same 128-bit identifier format. Some Microsoft tools display GUIDs in uppercase or with braces, but they're interchangeable with UUIDs."
+  - q: "Are UUIDs secure enough to use as secret tokens?"
+    a: "Random v4 UUIDs from a cryptographic generator are hard to guess, but the UUID standard doesn't require that, and time-based versions (v1, v6, v7) are partly predictable. Use them as identifiers, not as secrets; generate password-reset and session tokens with a dedicated cryptographically secure token generator."
+---
+
+A **UUID (Universally Unique Identifier)** is a 128-bit identifier written as 32 hexadecimal digits in five groups, like `43e65020-341e-4a25-b44b-cd440e6b93b0`. It can be generated anywhere, by any machine, without coordination, and is still practically guaranteed to be unique. The current standard, **RFC 9562** (2024), defines several versions. Today you mostly need two: **v4** (random) and **v7** (time-ordered, best for database keys).
+
+<KeyTakeaways>
+
+- Format: `8-4-4-4-12` hex digits = 36 characters; 128 bits; the **13th digit is the version**.
+- **v4:** random. The default for general-purpose IDs.
+- **v7:** Unix-millisecond timestamp + random. **Sortable**, so it's the best choice for new database primary keys.
+- v1 and v6 leak time and (historically) the MAC address. v3 and v5 are deterministic hashes of a name.
+- RFC 9562 replaced RFC 4122 in May 2024.
+
+</KeyTakeaways>
+
+<ToolCTA slug="uuid-generator">
+
+Generate 1 to 1,000 random version 4 UUIDs with your browser's cryptographic random generator, one per line, ready to copy or download.
+
+</ToolCTA>
+
+## Anatomy of a UUID
+
+```text
+43e65020-341e-4a25-b44b-cd440e6b93b0
+│        │    │    │    └─ 12 hex digits
+│        │    │    └─ variant: first digit 8, 9, a or b
+│        │    └─ version: first digit 4 → UUIDv4
+│        └─ 4 hex digits
+└─ 8 hex digits
+```
+
+- **Version** (4 bits): the first digit of the third group says how the UUID was made.
+- **Variant** (2 bits): the first digit of the fourth group is `8`, `9`, `a` or `b` for standard RFC 9562 UUIDs.
+- Everything else carries the timestamp, random bits or hash, depending on the version.
+
+There are also two special values: the **Nil UUID** (`00000000-0000-0000-0000-000000000000`) and the **Max UUID** (`ffffffff-ffff-ffff-ffff-ffffffffffff`).
+
+## The UUID versions compared
+
+<Table>
+<thead><tr><th>Version</th><th>Built from</th><th>Sortable</th><th>Use today?</th></tr></thead>
+<tbody>
+<tr><td>v1</td><td>Timestamp (100 ns since 1582) + clock sequence + node ID (often the MAC address)</td><td>Not as text</td><td>Legacy only; reveals time and possibly hardware</td></tr>
+<tr><td>v2</td><td>DCE security variant of v1</td><td>No</td><td>Practically never</td></tr>
+<tr><td>v3</td><td>MD5 hash of namespace + name</td><td>No</td><td>Prefer v5</td></tr>
+<tr><td>v4</td><td>122 random bits</td><td>No</td><td><strong>Yes</strong>: general-purpose IDs</td></tr>
+<tr><td>v5</td><td>SHA-1 hash of namespace + name</td><td>No</td><td>Yes, when the same input must always give the same ID</td></tr>
+<tr><td>v6</td><td>v1 fields reordered so the time sorts</td><td>Yes</td><td>Only to migrate v1 systems</td></tr>
+<tr><td>v7</td><td>48-bit Unix time in ms + random bits</td><td>Yes</td><td><strong>Yes</strong>: database keys, event IDs</td></tr>
+<tr><td>v8</td><td>Custom, vendor-defined layout</td><td>Depends</td><td>Special cases</td></tr>
+</tbody>
+</Table>
+
+## UUIDv4: random
+
+A v4 UUID is 122 random bits plus the 6 fixed version and variant bits. In modern environments it's one call:
+
+```js
+crypto.randomUUID()   // "43e65020-341e-4a25-b44b-cd440e6b93b0" (browsers and Node.js)
+```
+
+```python
+import uuid
+uuid.uuid4()          # UUID('...')
+```
+
+```sql
+SELECT gen_random_uuid();   -- PostgreSQL 13+
+```
+
+**Collision odds:** with 122 random bits, you'd need about **2.7 × 10^18** UUIDs for a 50% chance of one duplicate, roughly one billion per second for 86 years. In practice, duplicates come from *bugs*, such as a non-cryptographic random generator, or cloned VMs and containers starting with identical random state.
+
+## UUIDv7: time-ordered, for databases
+
+A v7 UUID begins with the current Unix time in **milliseconds**, so newer IDs sort after older ones:
+
+```text
+01a24380-2000-7532-b3f3-41ef6bf5778d
+└──────┬─────┘ └ version 7
+  0x01a243802000 = 1796428800000 ms = 2026-12-05T00:00:00Z
+```
+
+<Figure caption="Random v4 keys are inserted all over the index; time-ordered v7 keys are appended at the end.">
+<Flow title="Why v7 is index-friendly">
+<Step title="v4 insert">lands at a random index page</Step>
+<Step title="Random page writes">more page splits, cache misses</Step>
+<Step title="v7 insert">lands at the end, like auto-increment</Step>
+<Step title="Result">smaller, faster B-tree indexes</Step>
+</Flow>
+</Figure>
+
+Why it matters: most databases store primary keys in a **B-tree index**. Random v4 keys scatter inserts across the whole index, so pages split and the working set no longer fits in memory as tables grow. Time-ordered v7 keys behave like an auto-increment sequence while keeping all of UUIDs' advantages.
+
+Support is arriving in standard libraries: PostgreSQL 18 added a built-in `uuidv7()` function, and Python 3.14 added `uuid.uuid7()`. Elsewhere, well-maintained libraries are available. Check your runtime's version.
+
+<Callout type="info" title="v7 reveals the creation time">
+
+Anyone can read the millisecond timestamp from a v7 UUID. That's usually harmless, and sometimes useful for debugging. If creation times are sensitive (for example, they reveal when an account was opened), use v4 for public-facing IDs.
+
+</Callout>
+
+<ToolCTA slug="timestamp-converter">
+
+Extracted a millisecond timestamp from a UUIDv7 or a log line? Convert it to a readable UTC and local date.
+
+</ToolCTA>
+
+## UUIDv5: the same input always gives the same ID
+
+v5 hashes a **namespace UUID** and a **name** with SHA-1. The same pair always produces the same UUID:
+
+```python
+import uuid
+uuid.uuid5(uuid.NAMESPACE_URL, "https://devutilitieslab.com/")
+# always the same UUID for this URL
+```
+
+Use it to derive stable IDs from natural keys (URLs, email addresses, file paths), for example to deduplicate imports. It is not a security hash. Anyone who knows the name can compute the UUID.
+
+## UUID vs auto-increment IDs
+
+<Table>
+<thead><tr><th></th><th>Auto-increment integer</th><th>UUID (v4 / v7)</th></tr></thead>
+<tbody>
+<tr><td>Size</td><td>4–8 bytes</td><td>16 bytes (native type)</td></tr>
+<tr><td>Generated by</td><td>The database, one at a time</td><td>Anyone: app, client, offline device</td></tr>
+<tr><td>Guessable / enumerable</td><td>Yes (/orders/1001, /orders/1002)</td><td>No</td></tr>
+<tr><td>Reveals volume</td><td>Yes (IDs show how many orders you have)</td><td>No (v7 shows time, not count)</td></tr>
+<tr><td>Merging databases, sharding</td><td>Collisions</td><td>No collisions</td></tr>
+<tr><td>Index locality</td><td>Excellent</td><td>v4 poor; v7 good</td></tr>
+<tr><td>Human-friendly</td><td>Yes</td><td>No</td></tr>
+</tbody>
+</Table>
+
+A common pattern is to use UUIDs for everything exposed in URLs and APIs, so IDs can't be enumerated. Note that unguessable IDs are **not** a substitute for authorisation checks. See [REST API design best practices](/learn/rest-api-design).
+
+## Storing UUIDs efficiently
+
+- Use the database's **native UUID type** (PostgreSQL `uuid`, SQL Server `uniqueidentifier`). It stores 16 bytes instead of 36 characters.
+- In MySQL, use `BINARY(16)` with `UUID_TO_BIN()` and `BIN_TO_UUID()` rather than `CHAR(36)`.
+- In JSON and APIs, send UUIDs as **lowercase strings**. RFC 9562 says to generate lowercase and to compare without regard to case.
+
+## Validating a UUID
+
+A regular expression for any RFC 9562 UUID (versions 1–8):
+
+```js
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
+UUID_RE.test("43e65020-341e-4a25-b44b-cd440e6b93b0")   // true
+```
+
+## Which UUID version should you use?
+
+- **New database primary keys or event IDs:** v7.
+- **General unique IDs (request IDs, file names, idempotency keys):** v4.
+- **Deterministic IDs from names:** v5.
+- **Secret tokens (password reset, sessions):** not a UUID. Use a dedicated secure random token of at least 128 bits.
+
+UUIDs are a good fit for idempotency keys in APIs. See how they prevent duplicate payments in [CRUD operations in REST APIs](/learn/crud-api).

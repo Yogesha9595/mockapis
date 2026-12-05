@@ -67,6 +67,8 @@ type ToolPanelProps = {
   title: ReactNode
   /** id of the control inside, so the title acts as its label */
   htmlFor?: string
+  /** Render the title as plain text: "div" when it holds controls, "label-text" when the control inside already carries the name */
+  titleAs?: "div" | "label-text"
   /** Panel-level actions (Copy, Clear, …) */
   actions?: ReactNode
   children: ReactNode
@@ -74,12 +76,12 @@ type ToolPanelProps = {
 }
 
 /** Bordered panel with a header bar; holds one editor/textarea/result. */
-export function ToolPanel({ title, htmlFor, actions, children, className }: ToolPanelProps) {
-  const Title = htmlFor ? "label" : "h2"
+export function ToolPanel({ title, htmlFor, titleAs, actions, children, className }: ToolPanelProps) {
+  const Title = htmlFor ? "label" : titleAs ? "div" : "h2"
   return (
     <section className={cn("flex min-w-0 flex-col overflow-hidden rounded-container border border-border bg-card shadow-card", className)}>
       <div className="flex min-h-11 items-center justify-between gap-2 border-b border-border bg-surface px-3 py-1.5">
-        <Title {...(htmlFor ? { htmlFor } : {})} className="min-w-0 truncate text-sm font-semibold text-foreground">
+        <Title {...(htmlFor ? { htmlFor } : {})} aria-hidden={titleAs === "label-text" || undefined} className="min-w-0 truncate text-sm font-semibold text-foreground">
           {title}
         </Title>
         {actions && <div className="flex flex-wrap items-center gap-1">{actions}</div>}

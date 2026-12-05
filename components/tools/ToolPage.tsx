@@ -67,6 +67,7 @@ export default function ToolPage({ slug, category, content }: ToolPageProps) {
         {/* grid-cols-1 = minmax(0,1fr): without it the implicit column grows to the widest example line on phones */}
         <div className="mt-14 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="min-w-0 space-y-12">
+            {content.about && <About paragraphs={content.about} />}
             <HowToUse steps={content.howTo} />
             {definition && (
               <Examples examples={content.examples} inputLabel={definition.inputLabel} outputLabel={definition.outputLabel} />
@@ -80,12 +81,27 @@ export default function ToolPage({ slug, category, content }: ToolPageProps) {
             <RelatedTools slug={slug} category={category} preferred={content.related} />
           </aside>
         </div>
+
+        <BrowseByCategory slug={slug} />
       </ToolLayout>
     </>
   )
 }
 
 /* ---------------- SECTIONS ---------------- */
+
+function About({ paragraphs }: { paragraphs: string[] }) {
+  return (
+    <section aria-labelledby="about-title">
+      <h2 id="about-title" className={sectionTitle}>What this tool does</h2>
+      <div className="mt-4 space-y-3">
+        {paragraphs.map((p) => (
+          <p key={p} className="leading-relaxed text-muted">{p}</p>
+        ))}
+      </div>
+    </section>
+  )
+}
 
 function HowToUse({ steps }: { steps: string[] }) {
   return (
@@ -248,5 +264,49 @@ function RelatedTools({ slug, category, preferred = [] }: { slug: string; catego
       </ul>
       <Link href="/tools" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">All tools →</Link>
     </Card>
+  )
+}
+
+/** Every live tool, grouped by category, at the end of each tool page (built from the registry). */
+function BrowseByCategory({ slug }: { slug: string }) {
+  const live = liveToolLinks()
+  const groups = toolCategories
+    .map((c) => ({ ...c, href: categoryHref(c.id), tools: live.filter((t) => t.category === c.id) }))
+    .filter((g) => g.tools.length > 0)
+
+  return (
+    <nav aria-labelledby="browse-title" className="mt-14 border-t border-border pt-10">
+      <h2 id="browse-title" className={sectionTitle}>Browse tools by category</h2>
+      <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {groups.map((g) => (
+          <div key={g.id} className="min-w-0">
+            <h3 className="text-sm font-semibold text-foreground">
+              {g.href ? (
+                <Link href={g.href} className="hover:text-primary hover:underline">
+                  {g.name}
+                </Link>
+              ) : (
+                g.name
+              )}
+            </h3>
+            <ul className="mt-2 space-y-1.5">
+              {g.tools.map((t) => (
+                <li key={t.slug}>
+                  {t.slug === slug ? (
+                    <span aria-current="page" className="text-sm font-medium text-foreground">
+                      {t.name}
+                    </span>
+                  ) : (
+                    <Link href={t.href} className="text-sm text-muted hover:text-primary hover:underline">
+                      {t.name}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </nav>
   )
 }

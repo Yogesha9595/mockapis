@@ -1,0 +1,254 @@
+---
+title: "Common JSON Errors and How to Fix Them"
+description: "Fix JSON parse errors fast: what 'Unexpected token', 'Expected double-quoted property name' and 'Unexpected end of JSON input' mean, with broken and fixed examples."
+date: "2026-12-05"
+category: "JSON"
+keywords: ["json error", "unexpected token in json", "unexpected end of json input", "expected double-quoted property name", "json trailing comma", "invalid json fix", "json parse error"]
+tools: ["json-validator", "json-formatter"]
+faqs:
+  - q: "What does 'Unexpected token < in JSON at position 0' mean?"
+    a: "The text you tried to parse starts with '<', which almost always means you received an HTML page (an error page, a login redirect or a 404 page) instead of JSON. Check the response status and Content-Type header, and log the raw response text before parsing it."
+  - q: "What causes 'Unexpected end of JSON input'?"
+    a: "The parser reached the end of the text before the JSON was complete. Common causes are an empty response body (for example a 204 No Content), a truncated download, or a missing closing bracket or quote. Check that the body isn't empty before calling JSON.parse or response.json()."
+  - q: "Are trailing commas allowed in JSON?"
+    a: "No. Standard JSON does not allow a comma after the last item in an object or array. JavaScript allows them in code, which is why they slip into JSON so often. Remove the final comma."
+  - q: "How do I find where my JSON is broken?"
+    a: "Use a validator that reports the line and column of the first error, then look at that spot and just before it. The real mistake, such as a missing comma or quote, is often on the line before the reported position."
+---
+
+Most JSON errors come from a handful of mistakes: **trailing commas, single quotes, unquoted keys, missing commas, comments, unescaped characters in strings,** and receiving **HTML or an empty body** instead of JSON. The parser's error message tells you which one, and the **position** (or line and column) tells you where. This guide shows each error message as Chrome and Node.js (the V8 engine) print it, the broken JSON that causes it, and the fix.
+
+<KeyTakeaways>
+
+- **"Expected double-quoted property name"** → trailing comma, or a key without double quotes.
+- **"Unexpected token '&lt;'"** → you got an HTML page, not JSON.
+- **"Unexpected end of JSON input"** → empty or truncated body.
+- **"Bad control character in string literal"** → a raw line break or tab inside a string; use `\n` and `\t`.
+- The real mistake is often **just before** the reported position.
+
+</KeyTakeaways>
+
+<ToolCTA slug="json-validator">
+
+Paste your JSON to get the exact line and column of the first error. Nothing is uploaded, so it's safe for API responses and config files containing secrets.
+
+</ToolCTA>
+
+## How to read a JSON error message
+
+Modern V8 versions (Chrome, Edge, Node.js 20+) report a character **position** and often a **line and column**:
+
+```text
+SyntaxError: Expected double-quoted property name in JSON at position 15 (line 1 column 16)
+```
+
+Positions count from 0, columns from 1. Firefox and Safari word the same problems differently (Firefox says, for example, "JSON.parse: expected double-quoted property name"), but the causes below are the same in every browser and language.
+
+<Figure caption="A systematic way to debug any JSON parse error.">
+<Flow title="Debugging a JSON parse error">
+<Step title="Log the raw text">before parsing it</Step>
+<Step title="Check the first character">'&lt;' means HTML; empty means no body</Step>
+<Step title="Go to the position">look at it and the token before</Step>
+<Step title="Fix and re-validate">repeat until it parses</Step>
+</Flow>
+</Figure>
+
+## 1. Trailing comma
+
+```json
+{"name": "Ada",}
+```
+
+```text
+Expected double-quoted property name in JSON at position 15 (line 1 column 16)
+```
+
+After a comma the parser expects another key, but finds `}`. In arrays the message is different:
+
+```json
+[1, 2, 3,]
+```
+
+```text
+Unexpected token ']', "[1, 2, 3,]" is not valid JSON
+```
+
+**Fix:** remove the comma after the last item. Trailing commas are legal in JavaScript code, which is why they leak into hand-edited JSON.
+
+## 2. Single quotes or unquoted keys
+
+```json
+{'name': 'Ada'}
+```
+
+```json
+{name: "Ada"}
+```
+
+Both produce:
+
+```text
+Expected property name or '}' in JSON at position 1 (line 1 column 2)
+```
+
+**Fix:** JSON only accepts **double quotes**, for keys and strings alike: `{"name": "Ada"}`. This usually happens when someone pastes a JavaScript object or a Python `dict` printout (Python prints `{'name': 'Ada'}`). In Python, use `json.dumps(data)` instead of `str(data)`.
+
+## 3. Missing comma between items
+
+```json
+{"a": 1 "b": 2}
+```
+
+```text
+Expected ',' or '}' after property value in JSON at position 8 (line 1 column 9)
+```
+
+**Fix:** add the comma: `{"a": 1, "b": 2}`. In multi-line JSON this error points to the *start of the next line*, while the missing comma is at the end of the previous one.
+
+## 4. Raw line breaks or tabs inside a string
+
+```text
+{"text": "line1
+line2"}
+```
+
+```text
+Bad control character in string literal in JSON at position 15 (line 1 column 16)
+```
+
+**Fix:** escape control characters: `{"text": "line1\nline2"}`. If you build JSON by concatenating strings, stop. Use `JSON.stringify()` (or your language's serialiser), which escapes everything correctly.
+
+## 5. Invalid values: undefined, NaN, comments
+
+```json
+{"a": undefined}
+```
+
+```text
+Unexpected token 'u', "{"a": undefined}" is not valid JSON
+```
+
+`NaN`, `Infinity` and comments (`// …` or `/* … */`) fail the same way: "Unexpected token 'N'" or "Unexpected token '/'".
+
+**Fix:** use `null` for missing values, and strings for special numbers if you really need them. Remove comments, or move them into a `"_comment"` field. (VS Code settings and `tsconfig.json` accept comments because they're parsed as JSONC, not strict JSON.)
+
+## 6. Leading zeros and other number mistakes
+
+```json
+{"a": 01}
+```
+
+```text
+Unexpected number in JSON at position 7 (line 1 column 8)
+```
+
+**Fix:** write `1`, or `"01"` if the leading zero matters (postcodes, phone numbers and IDs should be strings anyway). Hex (`0xFF`), a leading `+` and a trailing decimal point (`1.`) are invalid too.
+
+## 7. "Unexpected end of JSON input"
+
+```js
+JSON.parse("")
+```
+
+```text
+Unexpected end of JSON input
+```
+
+Causes:
+
+- **Empty response body**: a `204 No Content`, or an error handler that returns nothing. Calling `res.json()` on it throws.
+- **Truncated data**: a cut-off download, or a field length limit in a database or log.
+- **A missing closing bracket or quote**, such as `{"a": "x`, which gives "Unterminated string in JSON".
+
+**Fix:** check the status and that the body isn't empty before parsing:
+
+```js
+const res = await fetch(url)
+const text = await res.text()
+const data = text ? JSON.parse(text) : null
+```
+
+## 8. You received HTML instead of JSON
+
+```text
+SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+```
+
+The body starts with `<!DOCTYPE html>` or `<html>`. You got a web page instead of JSON, typically:
+
+- a **404 or 500 error page** from the server or a proxy,
+- a **login page** after a redirect (expired session),
+- a wrong URL that hit your frontend's `index.html` instead of the API.
+
+**Fix:** check `res.ok` and the `Content-Type` before parsing:
+
+```js
+const res = await fetch("/api/users")
+if (!res.ok) throw new Error(`HTTP ${res.status}`)
+if (!res.headers.get("content-type")?.includes("application/json")) {
+  throw new Error("Expected JSON, got " + res.headers.get("content-type"))
+}
+const users = await res.json()
+```
+
+The status code usually explains the problem. Look it up in our [HTTP status codes reference](/http-status-codes).
+
+## 9. Extra data after the JSON
+
+```json
+{"a": 1}}
+```
+
+```text
+Unexpected non-whitespace character after JSON at position 8 (line 1 column 9)
+```
+
+**Fix:** a document must contain exactly one value. Remove the extra bracket, or, if you have one JSON object per line (NDJSON / JSON Lines), parse it line by line:
+
+```js
+const records = text.trim().split("\n").map((line) => JSON.parse(line))
+```
+
+## 10. Invisible characters: BOM and smart quotes
+
+```text
+Unexpected token '﻿', "﻿{"a":1}" is not valid JSON
+```
+
+That token looks empty because it's a **byte order mark (U+FEFF)** that some Windows editors put at the start of UTF-8 files. Another invisible culprit is **curly "smart quotes"** (“ ”) pasted from a word processor or chat app.
+
+**Fix:** save the file as "UTF-8" without BOM, strip it in code (`text.replace(/^﻿/, "")`), and replace curly quotes with straight `"` quotes.
+
+## Quick reference
+
+<Table>
+<thead><tr><th>Error message (V8)</th><th>Most likely cause</th></tr></thead>
+<tbody>
+<tr><td>Expected double-quoted property name</td><td>Trailing comma in an object</td></tr>
+<tr><td>Expected property name or '&#125;'</td><td>Single quotes or unquoted key</td></tr>
+<tr><td>Expected ',' or '&#125;' after property value</td><td>Missing comma</td></tr>
+<tr><td>Expected ',' or ']' after array element</td><td>Missing comma in an array</td></tr>
+<tr><td>Unexpected token ']'</td><td>Trailing comma in an array</td></tr>
+<tr><td>Unexpected token '&lt;'</td><td>HTML response instead of JSON</td></tr>
+<tr><td>Unexpected token 'u' / 'N' / '/'</td><td>undefined, NaN, or a comment</td></tr>
+<tr><td>Bad control character in string literal</td><td>Raw newline or tab in a string</td></tr>
+<tr><td>Unterminated string</td><td>Missing closing quote</td></tr>
+<tr><td>Unexpected number</td><td>Leading zero (01)</td></tr>
+<tr><td>Unexpected end of JSON input</td><td>Empty or truncated body</td></tr>
+<tr><td>Unexpected non-whitespace character after JSON</td><td>Extra bracket, or several documents</td></tr>
+</tbody>
+</Table>
+
+## Preventing JSON errors
+
+1. **Never build JSON by string concatenation.** Use `JSON.stringify`, `json.dumps` or your framework's serialiser.
+2. **Validate config files in CI** with a JSON linter, so broken JSON never reaches production.
+3. **Check status and Content-Type** before parsing HTTP responses.
+4. **Use an editor with JSON syntax highlighting**, which shows most mistakes as you type.
+5. **Learn the rules once.** They're short; see [What is JSON?](/learn/what-is-json).
+
+<ToolCTA slug="json-formatter">
+
+Once your JSON parses, format it to make the structure obvious, and browse nested objects in the tree view.
+
+</ToolCTA>

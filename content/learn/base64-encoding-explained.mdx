@@ -1,0 +1,202 @@
+---
+title: "Base64 Encoding Explained (with UTF-8)"
+description: "How Base64 turns bytes into text step by step, why it ends in = padding, Base64 vs Base64URL, encoding UTF-8 and emoji in JavaScript, and why it isn't encryption."
+date: "2026-12-05"
+category: "Encoding"
+keywords: ["base64 encoding", "what is base64", "how base64 works", "base64 padding", "base64url", "base64 utf-8 javascript", "btoa unicode", "is base64 encryption"]
+tools: ["base64-encoder", "base64-decoder"]
+faqs:
+  - q: "Is Base64 encryption?"
+    a: "No. Base64 is an encoding, not encryption: there's no key, and anyone can decode it instantly. Use it to transport binary data as text, never to hide passwords, tokens or personal data."
+  - q: "Why does Base64 end with = or ==?"
+    a: "Base64 encodes 3 bytes as 4 characters. When the input length isn't a multiple of 3, the last group is padded: one leftover byte produces two characters plus ==, and two leftover bytes produce three characters plus =. Some variants, such as Base64URL in JWTs, omit the padding."
+  - q: "How much bigger does Base64 make data?"
+    a: "About 33% bigger: every 3 bytes become 4 characters, so the output is 4 × ceil(n / 3) characters. MIME email encoding adds line breaks every 76 characters, which adds a little more."
+  - q: "Why does btoa fail with 'characters outside of the Latin1 range'?"
+    a: "btoa works on strings where each character is a single byte (Latin-1). Characters like emoji or Hindi script need several bytes in UTF-8, so you must convert the text to UTF-8 bytes first, for example with TextEncoder, and then Base64-encode those bytes."
+---
+
+**Base64** is a way to represent any binary data (bytes) using only 64 safe text characters: `A–Z`, `a–z`, `0–9`, `+` and `/`, plus `=` for padding. It works by taking **3 bytes (24 bits)** at a time and splitting them into **four 6-bit groups**, each mapped to one character. That makes the output about **33% larger**, but safe to put in JSON, URLs, emails and HTML, which were designed for text.
+
+<KeyTakeaways>
+
+- Base64 is **encoding, not encryption**: anyone can decode it.
+- **3 bytes → 4 characters**; `=` padding fills the last group.
+- **Base64URL** swaps `+/` for `-_` and usually drops `=`. It's used in JWTs and URLs.
+- Text must be converted to **bytes (UTF-8)** first. Encoding "café" or 👋 correctly depends on it.
+- Typical uses: data URIs, email attachments, Basic auth headers, JWTs, binary data in JSON.
+
+</KeyTakeaways>
+
+<ToolCTA slug="base64-encoder">
+
+Encode any text, including accented letters, Hindi and emoji, to standard Base64 using UTF-8. The text never leaves your browser.
+
+</ToolCTA>
+
+## Why Base64 exists
+
+Many systems were built to carry *text*, not arbitrary bytes. Email (SMTP) was originally 7-bit ASCII. JSON strings can't contain raw binary. URLs reserve characters like `/`, `?` and `&`. If you push raw bytes through these channels, some get mangled or misinterpreted.
+
+Base64 solves this by using only characters that survive everywhere. The cost is size: 33% more data.
+
+## How Base64 works, step by step
+
+Let's encode the word **"Man"**:
+
+<Figure caption="Three bytes (24 bits) are regrouped into four 6-bit numbers, each mapped to a character.">
+<Flow title="Base64 encoding of Man">
+<Step title="Text → bytes">M=77, a=97, n=110</Step>
+<Step title="Bytes → 24 bits">01001101 01100001 01101110</Step>
+<Step title="Split into 6-bit groups">010011 010110 000101 101110</Step>
+<Step title="Groups → indexes">19, 22, 5, 46</Step>
+<Step title="Indexes → characters">T W F u</Step>
+</Flow>
+</Figure>
+
+So `Man` → `TWFu`. The 64-character alphabet maps index 0–25 to `A–Z`, 26–51 to `a–z`, 52–61 to `0–9`, 62 to `+` and 63 to `/`.
+
+<Table>
+<thead><tr><th>Index</th><th>Char</th><th>Index</th><th>Char</th><th>Index</th><th>Char</th><th>Index</th><th>Char</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>A</td><td>16</td><td>Q</td><td>32</td><td>g</td><td>48</td><td>w</td></tr>
+<tr><td>1</td><td>B</td><td>17</td><td>R</td><td>33</td><td>h</td><td>49</td><td>x</td></tr>
+<tr><td>5</td><td>F</td><td>19</td><td>T</td><td>46</td><td>u</td><td>52</td><td>0</td></tr>
+<tr><td>13</td><td>N</td><td>22</td><td>W</td><td>47</td><td>v</td><td>62 / 63</td><td>+ / /</td></tr>
+</tbody>
+</Table>
+
+## Padding: what the = signs mean
+
+Input rarely divides neatly into groups of 3 bytes. When it doesn't, the encoder pads the last group with zero bits and marks the missing bytes with `=`:
+
+<Table>
+<thead><tr><th>Input</th><th>Bytes</th><th>Base64</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Man</td><td>3</td><td>TWFu</td><td>Exact group: no padding</td></tr>
+<tr><td>Ma</td><td>2</td><td>TWE=</td><td>2 leftover bytes → 3 chars + =</td></tr>
+<tr><td>M</td><td>1</td><td>TQ==</td><td>1 leftover byte → 2 chars + ==</td></tr>
+<tr><td>Hi!</td><td>3</td><td>SGkh</td><td>Exact group</td></tr>
+<tr><td>hello world</td><td>11</td><td>aGVsbG8gd29ybGQ=</td><td>11 = 3×3 + 2 → one =</td></tr>
+</tbody>
+</Table>
+
+A Base64 string can never end with three `=` characters, and its length (with padding) is always a multiple of 4.
+
+## Base64 vs Base64URL
+
+The standard alphabet uses `+` and `/`, which have special meanings in URLs and file names. **Base64URL** (defined in RFC 4648, section 5) swaps them:
+
+<Table>
+<thead><tr><th></th><th>Standard Base64</th><th>Base64URL</th></tr></thead>
+<tbody>
+<tr><td>Characters 62 and 63</td><td>`+` and `/`</td><td>`-` and `_`</td></tr>
+<tr><td>Padding</td><td>= required</td><td>Usually omitted</td></tr>
+<tr><td>Bytes FB FF BF</td><td>`+/+/`</td><td>`-_-_`</td></tr>
+<tr><td>Used in</td><td>Email (MIME), data URIs, Basic auth, PEM keys</td><td>JWTs, URL parameters, file names</td></tr>
+</tbody>
+</Table>
+
+If a decoder rejects a token, check which alphabet it uses. [JWTs](/learn/jwt-explained) are always Base64URL without padding.
+
+<ToolCTA slug="base64-decoder">
+
+The decoder accepts both standard and URL-safe alphabets, missing padding and line breaks, and tells you when the data is binary rather than text.
+
+</ToolCTA>
+
+## Text, UTF-8 and emoji
+
+Base64 encodes **bytes**, not characters. Before encoding text, you must decide how to turn it into bytes, and the answer today is almost always **UTF-8**:
+
+<Table>
+<thead><tr><th>Text</th><th>UTF-8 bytes</th><th>Base64</th></tr></thead>
+<tbody>
+<tr><td>Hi</td><td>48 69</td><td>SGk=</td></tr>
+<tr><td>café</td><td>63 61 66 C3 A9</td><td>Y2Fmw6k=</td></tr>
+<tr><td>👋</td><td>F0 9F 91 8B</td><td>8J+Riw==</td></tr>
+</tbody>
+</Table>
+
+"é" takes 2 bytes in UTF-8, and the waving-hand emoji takes 4. If one side encodes with UTF-8 and the other decodes with Latin-1, you get mojibake like "cafÃ©".
+
+## Base64 in JavaScript (the right way)
+
+The built-in `btoa()` and `atob()` only handle "binary strings" where every character is one byte:
+
+```js
+btoa("café")   // "Y2Fm6Q==", which is Latin-1, not UTF-8!
+btoa("👋")     // throws InvalidCharacterError: characters outside of the Latin1 range
+```
+
+Convert to UTF-8 bytes first:
+
+```js
+function toBase64(text) {
+  const bytes = new TextEncoder().encode(text)            // UTF-8 bytes
+  let binary = ""
+  for (const b of bytes) binary += String.fromCharCode(b)
+  return btoa(binary)
+}
+
+function fromBase64(b64) {
+  const binary = atob(b64)
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
+  return new TextDecoder().decode(bytes)                  // back to text
+}
+
+toBase64("café")     // "Y2Fmw6k="
+toBase64("👋")       // "8J+Riw=="
+fromBase64("8J+Riw==") // "👋"
+```
+
+Newer runtimes also offer `Uint8Array.prototype.toBase64()` and `Uint8Array.fromBase64()`, which support the URL-safe alphabet. Check browser support before relying on them. In **Node.js**, use `Buffer`:
+
+```js
+Buffer.from("café", "utf8").toString("base64")       // "Y2Fmw6k="
+Buffer.from("Y2Fmw6k=", "base64").toString("utf8")   // "café"
+Buffer.from("café").toString("base64url")            // "Y2Fmw6k"
+```
+
+And in **Python**:
+
+```python
+import base64
+base64.b64encode("café".encode("utf-8"))         # b'Y2Fmw6k='
+base64.urlsafe_b64encode(b"\xfb\xff\xbf")        # b'-_-_'
+```
+
+## Common uses
+
+- **Data URIs:** embed small images directly in HTML or CSS: `src="data:image/png;base64,iVBORw0..."`.
+- **Email attachments:** MIME encodes attachments as Base64 with line breaks every 76 characters.
+- **HTTP Basic auth:** `Authorization: Basic dXNlcjpwYXNz` is just `user:pass` in Base64. See [API authentication](/learn/authentication-in-apis).
+- **JWTs:** header and payload are Base64URL-encoded JSON.
+- **Binary in JSON:** file contents or cryptographic keys inside an API payload.
+- **Opaque pagination cursors:** see [API pagination strategies](/learn/api-pagination-strategies).
+
+## When not to use Base64
+
+<Callout type="danger" title="Base64 hides nothing">
+
+Never use Base64 to "protect" passwords, API keys or personal data. It's reversible by anyone in milliseconds. For secrecy you need encryption (such as AES-GCM). For storing passwords you need a slow hash (such as Argon2 or bcrypt).
+
+</Callout>
+
+- **Large files over HTTP:** send them as binary (`multipart/form-data` or `application/octet-stream`) rather than inflating them by 33%.
+- **Large images in CSS or HTML:** data URIs can't be cached separately and block rendering. Keep them for tiny icons.
+
+## Troubleshooting Base64
+
+<Table>
+<thead><tr><th>Symptom</th><th>Likely cause</th></tr></thead>
+<tbody>
+<tr><td>"Invalid character" when decoding</td><td>URL-safe input (`-` `_`) given to a standard decoder, or stray whitespace or quotes</td></tr>
+<tr><td>"Incorrect padding" (Python)</td><td>Padding stripped; add = until the length is a multiple of 4</td></tr>
+<tr><td>Garbled accents (cafÃ©)</td><td>Encoded as UTF-8 but decoded as Latin-1, or the reverse</td></tr>
+<tr><td>Output is unreadable symbols</td><td>The data is binary (an image or compressed data), not text</td></tr>
+<tr><td>btoa throws on emoji</td><td>Convert to UTF-8 bytes with TextEncoder first</td></tr>
+</tbody>
+</Table>
+
+Base64 has a cousin for URLs: [percent-encoding](/learn/url-encoding-explained), which keeps text mostly readable instead of turning it into a new alphabet.

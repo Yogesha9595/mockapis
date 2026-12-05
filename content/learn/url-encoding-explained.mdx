@@ -1,0 +1,213 @@
+---
+title: "URL Encoding: encodeURI vs encodeURIComponent"
+description: "What URL (percent) encoding is, which characters must be encoded, %20 vs +, encodeURI vs encodeURIComponent, UTF-8 and emoji, and the double-encoding bug."
+date: "2026-12-05"
+category: "Encoding"
+keywords: ["url encoding", "percent encoding", "encodeuricomponent vs encodeuri", "url encode space %20 or +", "url encode special characters", "double encoding", "urlsearchparams"]
+tools: ["url-encoder", "url-decoder"]
+faqs:
+  - q: "What is URL encoding?"
+    a: "URL encoding, or percent-encoding, replaces characters that aren't allowed or have special meaning in a URL with a percent sign followed by two hexadecimal digits for each byte. For example, a space becomes %20 and 'é' becomes %C3%A9 (its two UTF-8 bytes)."
+  - q: "Should a space be encoded as %20 or +?"
+    a: "%20 is correct everywhere in a URL. The plus sign means a space only in application/x-www-form-urlencoded data, which is the format of HTML form submissions and what URLSearchParams produces for query strings. In a path, + is a literal plus sign."
+  - q: "What is the difference between encodeURI and encodeURIComponent?"
+    a: "encodeURI is for a complete URL and leaves structural characters such as : / ? # & = unencoded. encodeURIComponent is for a single piece, such as one query parameter value, and encodes those structural characters too. Use encodeURIComponent (or URLSearchParams) for values you insert into a URL."
+  - q: "What is double encoding?"
+    a: "Double encoding happens when already-encoded text is encoded again, so %20 becomes %2520 (the % itself is encoded as %25). The receiving side decodes once and sees the literal text '%20'. Encode each value exactly once, at the moment you build the URL."
+---
+
+**URL encoding** (officially **percent-encoding**, defined in RFC 3986) makes arbitrary text safe to put in a URL. Each byte that isn't allowed, or that has a special meaning (like `?`, `&`, `#` or a space), is replaced with `%` followed by its two-digit hexadecimal value. A space becomes `%20`, `&` becomes `%26`, and non-ASCII characters are first converted to UTF-8 bytes, so `é` becomes `%C3%A9`.
+
+<KeyTakeaways>
+
+- Encode **values**, not whole URLs: use `encodeURIComponent()` or `URLSearchParams` in JavaScript.
+- **Unreserved** characters never need encoding: `A–Z a–z 0–9 - . _ ~`.
+- A space is `%20` in a URL, but `+` in form data and query strings built by `URLSearchParams`.
+- Non-ASCII text is encoded as **UTF-8 bytes**: `café` → `caf%C3%A9`, `👋` → `%F0%9F%91%8B`.
+- Encode **exactly once**. `%2520` in a URL is the sign of double encoding.
+
+</KeyTakeaways>
+
+<ToolCTA slug="url-encoder">
+
+Percent-encode a single value, a whole URL, or form data (spaces as +). It's UTF-8 aware, so accented letters and emoji work, and it runs in your browser.
+
+</ToolCTA>
+
+## Why URLs need encoding
+
+A URL has structure, and certain characters mark its parts:
+
+<Figure caption="The parts of a URL. Characters like ? & = # separate parts, so they must be encoded when they appear inside a value.">
+<Flow title="Anatomy of a URL">
+<Step title="Scheme">https://</Step>
+<Step title="Host">example.com</Step>
+<Step title="Path">/search/results</Step>
+<Step title="Query">?q=rock%20%26%20roll&amp;lang=fr</Step>
+<Step title="Fragment">#top</Step>
+</Flow>
+</Figure>
+
+Suppose a user searches for **rock & roll**. If you build the URL naively:
+
+```text
+https://example.com/search?q=rock & roll&lang=fr
+```
+
+The server sees a parameter `q=rock ` (with a trailing space), then a parameter named ` roll` with no value, then `lang=fr`. The `&` inside the value was read as a separator. Encoding the value fixes it:
+
+```text
+https://example.com/search?q=rock%20%26%20roll&lang=fr
+```
+
+## Which characters must be encoded?
+
+<Table>
+<thead><tr><th>Group</th><th>Characters</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td>Unreserved</td><td>`A–Z a–z 0–9 - . _ ~`</td><td>Never need encoding</td></tr>
+<tr><td>Reserved (delimiters)</td><td>`: / ? # [ ] @ ! $ & ' ( ) * + , ; =`</td><td>Encode when used inside a value</td></tr>
+<tr><td>Space</td><td>(space)</td><td>Always: %20 (or + in form data)</td></tr>
+<tr><td>Unsafe / other ASCII</td><td>`" < > \ ^` plus the backtick, curly brace and pipe characters</td><td>Always encode</td></tr>
+<tr><td>Non-ASCII</td><td>é, ü, ñ, 中, 👋…</td><td>Encode each UTF-8 byte</td></tr>
+<tr><td>Percent sign</td><td>%</td><td>Always encode as %25</td></tr>
+</tbody>
+</Table>
+
+Common encodings to recognise:
+
+<Table>
+<thead><tr><th>Character</th><th>Encoded</th><th>Character</th><th>Encoded</th></tr></thead>
+<tbody>
+<tr><td>space</td><td>%20</td><td>#</td><td>%23</td></tr>
+<tr><td>&amp;</td><td>%26</td><td>%</td><td>%25</td></tr>
+<tr><td>=</td><td>%3D</td><td>+</td><td>%2B</td></tr>
+<tr><td>?</td><td>%3F</td><td>/</td><td>%2F</td></tr>
+<tr><td>é</td><td>%C3%A9</td><td>👋</td><td>%F0%9F%91%8B</td></tr>
+</tbody>
+</Table>
+
+## encodeURI vs encodeURIComponent
+
+JavaScript has two built-in functions, and choosing the wrong one is the most common URL bug:
+
+```js
+const value = "rock & roll / 50% off?"
+
+encodeURIComponent(value)
+// "rock%20%26%20roll%20%2F%2050%25%20off%3F"   ← safe to use as a query value
+
+encodeURI("https://example.com/search?q=rock & roll&lang=fr#top")
+// "https://example.com/search?q=rock%20&%20roll&lang=fr#top"   ← the & was NOT encoded!
+```
+
+<Table>
+<thead><tr><th></th><th>encodeURIComponent</th><th>encodeURI</th></tr></thead>
+<tbody>
+<tr><td>Meant for</td><td>One value (query value, path segment)</td><td>A complete URL</td></tr>
+<tr><td>Encodes `: / ? # & = +`</td><td>Yes</td><td>No</td></tr>
+<tr><td>Leaves unencoded</td><td>`A–Z a–z 0–9 - _ . ! ~ * ' ( )`</td><td>The same, plus the URL delimiters</td></tr>
+<tr><td>Typical mistake</td><td>Running it on a whole URL breaks "https://"</td><td>Using it on values lets &amp; and = through</td></tr>
+</tbody>
+</Table>
+
+**Rule of thumb:** almost always use `encodeURIComponent`, applied to each value separately. Use `encodeURI` only to clean up a full URL you received as a whole (for example, one containing spaces).
+
+### Even better: URLSearchParams and URL
+
+Let the platform build query strings for you:
+
+```js
+const url = new URL("https://example.com/search")
+url.searchParams.set("q", "rock & roll")
+url.searchParams.set("lang", "fr")
+url.toString()
+// "https://example.com/search?q=rock+%26+roll&lang=fr"
+```
+
+Notice `URLSearchParams` uses `+` for spaces. That's the form-encoding convention, and servers decode it correctly in query strings.
+
+## %20 vs +: the space question
+
+- In the **path** (`/files/my%20report.pdf`), a space must be `%20`. A `+` there is a literal plus sign.
+- In a **query string** or an **HTML form body** (`application/x-www-form-urlencoded`), a space is traditionally `+`, and `%20` is also accepted.
+- So a literal plus in a query value must be encoded as `%2B`, or the server will read it as a space. This is the classic "my phone number lost its +" bug: `a+b=c` encodes to `a%2Bb%3Dc`.
+
+<Callout type="tip" title="Decoding form data">
+
+`decodeURIComponent` does *not* turn `+` into a space. When decoding form-encoded data by hand, replace `+` with a space first, or simply use `URLSearchParams`, which handles it.
+
+</Callout>
+
+<ToolCTA slug="url-decoder">
+
+Paste a percent-encoded URL or query string to read it as plain text, with an option to treat + as a space and clear messages for broken escapes such as a lone %.
+
+</ToolCTA>
+
+## UTF-8: encoding non-English text and emoji
+
+Percent-encoding works on **bytes**. Modern URLs encode text as UTF-8 first, then percent-encode each byte:
+
+```js
+encodeURIComponent("café")   // "caf%C3%A9"      (é = 2 bytes: C3 A9)
+encodeURIComponent("👋")     // "%F0%9F%91%8B"   (4 bytes)
+```
+
+Browsers often *display* the decoded form in the address bar (`example.com/café`) but send the encoded bytes. Internationalised domain names are a separate system called Punycode (`xn--…`), not percent-encoding.
+
+## The double-encoding bug
+
+```text
+Original value:     my file.pdf
+Encoded once:       my%20file.pdf        ✓
+Encoded twice:      my%2520file.pdf      ✗  (% became %25)
+```
+
+It happens when a value is encoded, stored or passed on, then encoded again by a library or framework that also encodes. The server decodes once and gets `my%20file.pdf`, a file that doesn't exist.
+
+**Fix:** keep values raw in your code and encode once, at the moment you build the URL. Prefer APIs like `URL` and `URLSearchParams` that do it for you, and don't encode values you hand to an HTTP client library that encodes parameters itself.
+
+## URL encoding in other languages
+
+```python
+from urllib.parse import quote, quote_plus, urlencode
+
+quote("rock & roll/50%")          # 'rock%20%26%20roll/50%25'   (keeps / by default)
+quote("rock & roll/50%", safe="") # 'rock%20%26%20roll%2F50%25'
+quote_plus("rock & roll")         # 'rock+%26+roll'
+urlencode({"q": "rock & roll", "lang": "fr"})  # 'q=rock+%26+roll&lang=fr'
+```
+
+```bash
+# curl encodes a value for you with --data-urlencode
+curl -G https://example.com/search --data-urlencode "q=rock & roll"
+```
+
+## URL encoding vs Base64 vs HTML escaping
+
+<Table>
+<thead><tr><th></th><th>Percent-encoding</th><th>Base64 / Base64URL</th><th>HTML escaping</th></tr></thead>
+<tbody>
+<tr><td>Purpose</td><td>Put text safely in a URL</td><td>Represent binary data as text</td><td>Show text safely inside HTML</td></tr>
+<tr><td>Example (&amp;)</td><td>%26</td><td>Not character-based</td><td>&amp;amp;</td></tr>
+<tr><td>Readable result</td><td>Mostly</td><td>No</td><td>Mostly</td></tr>
+<tr><td>Size increase</td><td>Only for encoded characters</td><td>About 33%</td><td>Only for escaped characters</td></tr>
+</tbody>
+</Table>
+
+Learn more in [Base64 encoding explained](/learn/base64-encoding-explained).
+
+<Callout type="danger" title="Encoding is not sanitising">
+
+Percent-encoding a value makes it safe to *place in a URL*. It doesn't make the URL safe to *visit* or the value safe to *display*. Still validate redirects against an allow-list (to prevent open redirects) and escape output for HTML.
+
+</Callout>
+
+## Quick checklist
+
+1. Encode each **value** with `encodeURIComponent` or `URLSearchParams`, never the whole URL.
+2. Use UTF-8 (the default in every modern API).
+3. Encode a literal `+` as `%2B` in query values.
+4. Encode exactly once; look for `%25` as a symptom of double encoding.
+5. Don't put secrets in URLs at all. They end up in logs and browser history. See [API authentication](/learn/authentication-in-apis).

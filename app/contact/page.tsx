@@ -1,104 +1,79 @@
 import type { Metadata } from "next"
-import { pageMetadata } from "@/lib/site"
+import Link from "next/link"
+import { pageMetadata, SITE_NAME } from "@/lib/site"
 
 export const metadata: Metadata = pageMetadata({
   title: "Contact Us",
   description:
-    "Get in touch with the DevUtilities Lab team for questions, feedback, bug reports, or feature requests.",
+    "Contact the DevUtilities Lab team by email for bug reports, feature requests, corrections to our guides, privacy questions or feedback.",
   path: "/contact",
 })
 
+const CONTACT_EMAIL = "hello@devutilitieslab.com"
+
+const TOPICS = [
+  {
+    title: "Bug reports",
+    desc: "Tell us which tool, what you did and what you expected. Please don't send sensitive input; a small example that reproduces the problem is ideal.",
+  },
+  { title: "Feature requests", desc: "Suggest a new tool or an improvement to an existing one. Many of our tools started as requests." },
+  { title: "Corrections", desc: "Found a mistake in a guide or tool page? Send the page address and what should change, and we'll fix it." },
+  { title: "Privacy questions", desc: "Questions about your data or requests about your rights. See also our privacy policy." },
+]
+
+const link = "font-medium text-primary underline underline-offset-2 hover:text-primary-hover"
+
 export default function ContactPage() {
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 space-y-16">
+    <div className="mx-auto max-w-3xl space-y-10 py-8">
+      <header className="space-y-3">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Contact {SITE_NAME}</h1>
+        <p className="text-lg leading-relaxed text-muted">
+          We read every message. Email is the best way to reach us.
+        </p>
+      </header>
 
-      {/* HERO */}
-     <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground">
-  <span>Contact </span>
-  <span className="text-primary">
-    DevUtilities Lab
-  </span>
-  <span> 📬</span>
-</h1>
-      {/* EMAIL PRIMARY CARD */}
-      <div className="relative group">
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20 blur-xl opacity-40 group-hover:opacity-60 transition" />
-
-        <div className="relative bg-[#0f172a] border border-gray-800 rounded-2xl p-8 text-center shadow-lg">
-
-          <p className="text-gray-400 mb-2">
-            Reach us directly via email
-          </p>
-
-          <p className="text-white text-2xl font-semibold tracking-wide">
-            hello@devutilitieslab.com
-          </p>
-
-          <p className="text-gray-400 text-sm mt-3">
-            Response time: <span className="text-white">24–48 hours</span>
-          </p>
-
-        </div>
-      </div>
-
-      {/* GRID CARDS */}
-      <div className="grid sm:grid-cols-2 gap-6">
-
-        {[
-          {
-            title: "Technical Support",
-            icon: "🛠",
-            desc: "Facing issues with tools or APIs? We’ll help you fix them quickly.",
-          },
-          {
-            title: "Feature Requests",
-            icon: "💡",
-            desc: "Suggest new tools or features — we build based on user feedback.",
-          },
-          {
-            title: "Collaboration",
-            icon: "🤝",
-            desc: "Interested in partnerships or integrations? Let’s connect.",
-          },
-          {
-            title: "Bug Reports",
-            icon: "🐞",
-            desc: "Found a bug? Report it and help improve the platform.",
-          },
-        ].map((item, i) => (
-          <div
-            key={i}
-            className="group bg-[#0b1220] border border-gray-800 rounded-xl p-6 hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/10 transition-all"
-          >
-            <h3 className="text-white font-semibold mb-2 text-lg flex items-center gap-2">
-              <span className="text-xl">{item.icon}</span>
-              {item.title}
-            </h3>
-
-            <p className="text-gray-400 text-sm leading-relaxed">
-              {item.desc}
-            </p>
-          </div>
-        ))}
-
-      </div>
-
-      {/* CTA */}
-      <div className="text-center">
+      <section aria-labelledby="email" className="rounded-xl border border-border bg-card p-6 text-center shadow-card sm:p-8">
+        <h2 id="email" className="text-sm font-medium text-muted">Email</h2>
         <a
-          href="https://t.me/devutilities_lab"
-          target="_blank"
-          className="inline-block bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-90 text-white px-6 py-3 rounded-xl font-medium shadow-lg transition"
+          href={`mailto:${CONTACT_EMAIL}`}
+          className="mt-2 inline-block break-all text-2xl font-semibold text-foreground underline-offset-4 hover:underline"
         >
-          🚀 Join Telegram Community
+          {CONTACT_EMAIL}
         </a>
-      </div>
+        <p className="mt-3 text-sm text-muted">Response time: 24–48 hours.</p>
+      </section>
 
-      {/* TRUST */}
-      <div className="text-center text-sm text-gray-500 border-t border-gray-800 pt-6 max-w-2xl mx-auto">
-        We respect your privacy. Your information will only be used to respond to your inquiry.
-      </div>
+      <section aria-labelledby="topics" className="space-y-4">
+        <h2 id="topics" className="text-xl font-semibold tracking-tight text-foreground">What you can contact us about</h2>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {TOPICS.map((t) => (
+            <li key={t.title} className="rounded-xl border border-border bg-card p-5">
+              <h3 className="font-semibold text-foreground">{t.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{t.desc}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
+      <section aria-labelledby="community" className="space-y-3">
+        <h2 id="community" className="text-xl font-semibold tracking-tight text-foreground">Community</h2>
+        <p className="leading-relaxed text-muted">
+          You can also follow updates and talk to us on{" "}
+          <a href="https://t.me/devutilities_lab" target="_blank" rel="noopener noreferrer" className={link}>
+            Telegram<span className="sr-only"> (opens in a new tab)</span>
+          </a>{" "}
+          or{" "}
+          <a href="https://github.com/devutilitieslab" target="_blank" rel="noopener noreferrer" className={link}>
+            GitHub<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          .
+        </p>
+      </section>
+
+      <p className="border-t border-border pt-6 text-sm text-muted">
+        We use what you send only to reply to you. See our <Link href="/privacy-policy" className={link}>privacy policy</Link>.
+      </p>
     </div>
   )
 }

@@ -267,6 +267,27 @@ body {
   background: var(--border);
 }
 
+/* ---------------- PROSE: GUIDES (content/learn) ---------------- */
+/* Tailwind's preflight removes list markers; articles need them back. */
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; padding-left: 22px; margin-bottom: 18px; }
+.prose li::marker { color: var(--muted); }
+.prose li { color: var(--muted); font-size: 17px; }
+.prose li > p { margin-bottom: 6px; }
+.prose strong { color: var(--foreground); font-weight: 600; }
+.prose h3 { scroll-margin-top: 100px; }
+.prose hr { border: 0; border-top: 1px solid var(--border); margin: 36px 0; }
+/* --info is a blue that passes 4.5:1 in both themes (the default #2563eb is too dark on the dark background) */
+.prose a { color: var(--info); }
+/* Code inside a block keeps the block's colours, not the inline-code chip */
+.prose pre code { background: transparent; padding: 0; border-radius: 0; font-size: inherit; color: inherit; }
+.prose td { color: var(--muted); font-size: 15px; vertical-align: top; }
+.prose th { color: var(--foreground); font-size: 15px; }
+/* Paragraphs inside callouts, takeaways and tool cards */
+.prose .callout-body p, .prose .callout-body li { font-size: 15px; }
+.prose .callout-body > :last-child { margin-bottom: 0; }
+.prose .callout-body ul { margin-bottom: 0; }
+
 /* ---------------- TOC ---------------- */
 .toc {
   position: sticky;
@@ -354,3 +375,8 @@ body {
   border-radius: 10px;
   padding: 16px;
 }
+/* ---------------- ADS (components/ads/AdSlot.tsx) ---------------- */
+/* AdSense marks a unit it couldn't fill; collapse the whole block, label included */
+.ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
+/* Inside a guide, the "Advertisement" label must not pick up article paragraph styles */
+.prose .ad-slot p { font-size: 11px; line-height: 1.4; margin-bottom: 4px; color: var(--muted); }

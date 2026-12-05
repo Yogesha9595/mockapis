@@ -1,0 +1,200 @@
+---
+title: "What Is JSON? Syntax and Data Types"
+description: "Learn JSON syntax rules, its six data types, how to parse and stringify it in JavaScript and Python, and how JSON compares with XML and YAML."
+date: "2026-12-05"
+category: "JSON"
+keywords: ["what is json", "json syntax", "json data types", "json example", "json vs xml", "json vs yaml", "json.parse", "json.stringify"]
+tools: ["json-formatter", "json-validator", "json-minify"]
+faqs:
+  - q: "What does JSON stand for?"
+    a: "JavaScript Object Notation. It was derived from JavaScript's object literal syntax, but it's a language-independent text format with parsers in practically every programming language."
+  - q: "Can JSON have comments?"
+    a: "No. Standard JSON (RFC 8259) does not allow comments. Some tools accept variants such as JSONC or JSON5 that do, but a strict parser like JSON.parse will reject them. Put explanations in documentation or in a dedicated field instead."
+  - q: "Is JSON the same as a JavaScript object?"
+    a: "No. JSON is text that looks like a JavaScript object literal but follows stricter rules: keys must be double-quoted strings, strings use double quotes only, and there are no functions, undefined, comments or trailing commas. You convert between them with JSON.parse and JSON.stringify."
+  - q: "What is the file extension and MIME type for JSON?"
+    a: "Files use the .json extension, and the registered media type is application/json. JSON text should be encoded as UTF-8."
+---
+
+**JSON (JavaScript Object Notation)** is a lightweight text format for structured data. It's built from two structures: **objects** (key–value pairs in curly braces) and **arrays** (ordered lists in square brackets), holding six kinds of values: string, number, boolean, null, object and array. It's the default format for web APIs, configuration files and data exchange because it's easy for humans to read and for every programming language to parse.
+
+<KeyTakeaways>
+
+- Keys **must** be in double quotes: `{"name": "Ada"}`, not `{name: 'Ada'}`.
+- Six value types: **string, number, boolean, null, object, array**. No dates, no `undefined`, no functions.
+- **No comments and no trailing commas** in standard JSON.
+- Convert with `JSON.parse()` (text → value) and `JSON.stringify()` (value → text) in JavaScript, or `json.loads()` / `json.dumps()` in Python.
+- The standard is **RFC 8259** (also ECMA-404); use **UTF-8** and the media type `application/json`.
+
+</KeyTakeaways>
+
+## A JSON example
+
+```json
+{
+  "id": 42,
+  "name": "Ada Lovelace",
+  "email": "ada@example.com",
+  "active": true,
+  "score": 98.5,
+  "manager": null,
+  "roles": ["admin", "editor"],
+  "address": {
+    "city": "London",
+    "postcode": "W1"
+  }
+}
+```
+
+This one document uses all six types: numbers (`42`, `98.5`), strings, a boolean, `null`, an array (`roles`) and a nested object (`address`).
+
+<ToolCTA slug="json-formatter">
+
+Paste any JSON to pretty-print it with 2 or 4 spaces or tabs, see syntax errors with their line and column, and explore it as a collapsible tree. Everything stays in your browser.
+
+</ToolCTA>
+
+## JSON syntax rules
+
+1. Data is in **name/value pairs**: `"name": "Ada"`.
+2. Pairs are separated by **commas**, but there's no comma after the last one.
+3. **Objects** are wrapped in `{ }`, **arrays** in `[ ]`.
+4. **Keys are strings in double quotes.** Single quotes are not allowed anywhere.
+5. Whitespace (spaces, tabs, newlines) between tokens is ignored.
+6. A JSON document can be any value, not just an object: `"hello"`, `42` and `[1,2]` are all valid JSON texts.
+
+## The six JSON data types
+
+<Table>
+<thead><tr><th>Type</th><th>Example</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>String</td><td>"Ada", "café 👋"</td><td>Double quotes only. Escape quotes, backslashes and control characters.</td></tr>
+<tr><td>Number</td><td>42, -3.5, 1.2e10</td><td>No leading zeros (01), no NaN or Infinity, no hex. Integer and decimal are the same type.</td></tr>
+<tr><td>Boolean</td><td>true, false</td><td>Lowercase only.</td></tr>
+<tr><td>Null</td><td>null</td><td>Lowercase. Means "no value".</td></tr>
+<tr><td>Object</td><td>a pair of curly braces with "key": value pairs</td><td>Unordered set of keys. Keys should be unique.</td></tr>
+<tr><td>Array</td><td>[1, "two", false]</td><td>Ordered; items can be different types.</td></tr>
+</tbody>
+</Table>
+
+### String escapes
+
+Inside strings, these characters must be escaped with a backslash: `\"` (quote), `\\` (backslash), and control characters such as `\n` (newline), `\t` (tab) and `\r`. Any character can be written as `\uXXXX`, so `"é"` is "é". A literal line break inside a string is invalid. That's one of the [most common JSON errors](/learn/common-json-errors).
+
+### What JSON doesn't have
+
+- **Dates.** Send them as ISO 8601 strings (`"2026-12-05T09:30:00Z"`) or Unix timestamps, and document which. See [Unix timestamps explained](/learn/unix-timestamps-explained).
+- **`undefined`, functions, `NaN`, `Infinity`.** `JSON.stringify` drops undefined and function properties and turns `NaN` into `null`.
+- **Comments.** Not allowed in standard JSON.
+- **Binary data.** Encode it as a Base64 string. See [Base64 encoding explained](/learn/base64-encoding-explained).
+
+<Callout type="warning" title="Big numbers lose precision">
+
+JavaScript numbers are 64-bit floats, so integers above 9,007,199,254,740,991 (2^53 − 1) can't be represented exactly. `JSON.parse('{"id": 9007199254740993}')` gives you `9007199254740992`. Send large IDs as strings.
+
+</Callout>
+
+## JSON vs a JavaScript object
+
+<Table>
+<thead><tr><th></th><th>JSON text</th><th>JavaScript object literal</th></tr></thead>
+<tbody>
+<tr><td>Key quotes</td><td>Double quotes required</td><td>Optional; single or double</td></tr>
+<tr><td>String quotes</td><td>Double only</td><td>Single, double or backticks</td></tr>
+<tr><td>Trailing commas</td><td>Not allowed</td><td>Allowed</td></tr>
+<tr><td>Comments</td><td>Not allowed</td><td>Allowed</td></tr>
+<tr><td>Values</td><td>6 types only</td><td>Anything: functions, undefined, Date, Map…</td></tr>
+<tr><td>What it is</td><td>A string (text)</td><td>A live value in memory</td></tr>
+</tbody>
+</Table>
+
+## Parsing and creating JSON
+
+<Figure caption="Serialisation turns in-memory data into JSON text for sending or storing; parsing turns it back.">
+<Flow title="JSON serialisation round trip">
+<Step title="Object in memory">JS object, Python dict</Step>
+<Step title="stringify / dumps">serialise to text</Step>
+<Step title="JSON text">sent over HTTP, saved to a file</Step>
+<Step title="parse / loads">back to a native value</Step>
+</Flow>
+</Figure>
+
+### JavaScript
+
+```js
+const text = '{"name":"Ada","roles":["admin"]}'
+const user = JSON.parse(text)          // → object
+console.log(user.roles[0])             // "admin"
+
+JSON.stringify(user)                   // '{"name":"Ada","roles":["admin"]}'
+JSON.stringify(user, null, 2)          // pretty-printed with 2-space indent
+
+// Fetch API
+const res = await fetch("/api/users/42")
+const data = await res.json()          // parses the body as JSON
+```
+
+`JSON.parse` throws a `SyntaxError` on invalid input, so wrap untrusted input in `try...catch`.
+
+### Python
+
+```python
+import json
+
+user = json.loads('{"name": "Ada", "active": true}')
+print(user["active"])                  # True  (JSON true → Python True)
+
+json.dumps(user)                       # '{"name": "Ada", "active": true}'
+json.dumps(user, indent=2, ensure_ascii=False)  # pretty, keeps "é" instead of "é"
+```
+
+## Formatting vs minifying
+
+The same data can be written **pretty** (indented, for people) or **minified** (one line, for machines). Both parse to exactly the same value.
+
+```json
+{"id":42,"roles":["admin","editor"]}
+```
+
+Minified JSON is smaller to send and store. Pretty JSON is easier to read, review and diff. Most HTTP responses are also compressed with gzip or Brotli, which shrinks whitespace anyway, so minifying matters most for things like environment variables, URLs and storage.
+
+<ToolCTA slug="json-minify">
+
+Collapse formatted JSON into one compact line and see how many bytes you saved. Invalid input is reported with its line and column.
+
+</ToolCTA>
+
+## JSON vs XML vs YAML
+
+<Table>
+<thead><tr><th></th><th>JSON</th><th>XML</th><th>YAML</th></tr></thead>
+<tbody>
+<tr><td>Readability</td><td>Good</td><td>Verbose</td><td>Very readable</td></tr>
+<tr><td>Comments</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Data types</td><td>6 built-in</td><td>Everything is text (schemas add types)</td><td>Rich, with implicit typing</td></tr>
+<tr><td>Typical use</td><td>APIs, web apps, config</td><td>Documents, SOAP, RSS, office formats</td><td>Configuration (Kubernetes, CI pipelines)</td></tr>
+<tr><td>Parsing pitfalls</td><td>Strict and simple</td><td>Namespaces, entities</td><td>Indentation and implicit types ("no" can become false in older YAML)</td></tr>
+</tbody>
+</Table>
+
+## Where JSON is used
+
+- **Web APIs:** request and response bodies (see [What is an API?](/learn/what-is-api)).
+- **Configuration:** `package.json`, `tsconfig.json`, VS Code settings (which use JSONC, JSON with comments).
+- **Databases:** PostgreSQL `jsonb`, MongoDB documents (BSON), document stores.
+- **Tokens:** the header and payload of a [JWT](/learn/jwt-explained) are Base64URL-encoded JSON.
+- **Logs:** structured logging writes one JSON object per line (NDJSON/JSON Lines).
+
+## JSON Schema in one paragraph
+
+JSON itself has no way to say "`age` must be a number of at least 0". **JSON Schema** is a separate standard for describing the expected structure, so you can validate payloads automatically, generate documentation and power editor autocompletion. OpenAPI uses it to describe API request and response bodies.
+
+## Next steps
+
+Got a parse error? [Common JSON errors and how to fix them](/learn/common-json-errors) explains each error message and its fix. To check a document right now:
+
+<ToolCTA slug="json-validator">
+
+Find out whether your JSON is valid and get the exact line and column of the first error, without uploading anything.
+
+</ToolCTA>

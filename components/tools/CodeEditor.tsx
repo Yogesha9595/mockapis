@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic"
 import { useSyncExternalStore } from "react"
+import type { OnMount } from "@monaco-editor/react"
 
 /* Monaco is large; load it only when a code editor is actually rendered */
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
@@ -37,6 +38,10 @@ interface Props {
   theme?: "dark" | "auto"
   /** Render without its own border (when placed inside a bordered panel) */
   bare?: boolean
+  /** Tab leaves the editor instead of inserting a tab (no keyboard trap) */
+  tabMovesFocus?: boolean
+  /** Called with the code editor once it is ready */
+  onReady?: OnMount
 }
 
 const frame =
@@ -53,6 +58,8 @@ export default function CodeEditor({
   height = 420,
   theme = "dark",
   bare = false,
+  tabMovesFocus = false,
+  onReady,
 }: Props) {
   const dark = useSyncExternalStore(subscribeTheme, siteIsDark, () => false)
   const box = bare ? "bg-card" : frame
@@ -85,6 +92,7 @@ export default function CodeEditor({
         theme={theme === "auto" ? (dark ? "vs-dark" : "vs") : "vs-dark"}
         value={value}
         onChange={(v) => onChange?.(v ?? "")}
+        onMount={onReady}
         options={{
           readOnly,
           ariaLabel,
@@ -94,6 +102,7 @@ export default function CodeEditor({
           wordWrap: "on",
           automaticLayout: true,
           scrollBeyondLastLine: false,
+          tabFocusMode: tabMovesFocus,
         }}
       />
     </div>

@@ -34,6 +34,8 @@ type PageMetadataInput = {
   noindex?: boolean
   /** With noindex: also tell crawlers not to follow links: robots "noindex, nofollow" */
   nofollow?: boolean
+  /** With ogType "article": ISO dates and section for the Open Graph article tags */
+  article?: { publishedTime?: string; modifiedTime?: string; section?: string }
 }
 
 /**
@@ -48,6 +50,7 @@ export function pageMetadata({
   ogType = "website",
   noindex = false,
   nofollow = false,
+  article,
 }: PageMetadataInput): Metadata {
   return {
     title,
@@ -62,6 +65,7 @@ export function pageMetadata({
       title,
       description,
       images: [{ url: DEFAULT_OG_IMAGE, alt: SITE_NAME }],
+      ...(ogType === "article" && article ? article : {}),
     },
     twitter: {
       card: "summary_large_image",

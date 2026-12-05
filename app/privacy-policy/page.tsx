@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacy-policy",
 })
 
-const LAST_UPDATED = "16 November 2026"
+const LAST_UPDATED = "22 November 2026"
 const CONTACT_EMAIL = "hello@devutilitieslab.com"
 
 const h2 = "text-xl font-semibold tracking-tight text-foreground"
@@ -71,6 +71,18 @@ export default function PrivacyPolicy() {
           <li>
             When you preview HTML in the View Source tool, images, stylesheets and fonts referenced by that HTML are
             loaded from the websites it points to, which can see your IP address.
+          </li>
+          {/* TODO-REVIEW */}
+          <li>
+            If you use Load URL in a tool, your browser requests that address directly from the website you entered,
+            which sees your IP address and browser details. The request does not pass through our servers, and no
+            cookies are sent with it.
+          </li>
+          {/* TODO-REVIEW */}
+          <li>
+            A share link contains your input, compressed, in the part of the address after the # sign. Browsers do not
+            send that part to any server, and we do not store share links, but anyone you give the link to can read
+            the input.
           </li>
         </ul>
       </section>
@@ -157,8 +169,11 @@ export default function PrivacyPolicy() {
         </p>
         {/* TODO-REVIEW */}
         <p className={p}>
-          We store one setting in your browser&apos;s local storage: your light or dark theme choice. It never
-          leaves your device.
+          We store a few things in your browser&apos;s local storage: your light or dark theme choice, the options
+          you pick in each tool (such as the JSON indent), and each tool&apos;s last 10 inputs under
+          &ldquo;Recent&rdquo;. Recent inputs are off by default in the JWT decoder and the Base64 tools; elsewhere
+          you can turn them off per tool with &ldquo;Don&apos;t save on this tool&rdquo; or remove them with
+          &ldquo;Clear history&rdquo;. None of this leaves your device.
         </p>
       </section>
 

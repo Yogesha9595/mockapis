@@ -9,9 +9,9 @@ export const dynamic = "force-static"
 /* ---------------- SEO METADATA ---------------- */
 // Root layout template appends " | DevUtilities Lab" to the title
 export const metadata: Metadata = pageMetadata({
-  title: "API Learning Hub",
+  title: "Developer Guides: APIs, JSON, Encoding and Tokens",
   description:
-    "Learn APIs, HTTP requests, backend concepts, and real-world development with in-depth guides and tutorials.",
+    "Practical developer guides with tested examples: how APIs work, REST design, authentication, JSON errors, Base64, URL encoding, JWTs, UUIDs and Unix timestamps.",
   path: "/learn",
 })
 
@@ -41,10 +41,10 @@ export default function LearnPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "API Learning Hub",
+    name: "Developer Guides",
     url: absoluteUrl("/learn"),
     description:
-      "Learn APIs, backend concepts, and HTTP fundamentals step-by-step.",
+      "Practical developer guides on APIs, JSON, encoding, tokens and timestamps, with tested examples.",
     mainEntity: {
       "@type": "ItemList",
       itemListElement: articles.map((article, index) => ({
@@ -70,7 +70,7 @@ export default function LearnPage() {
       {
         "@type": "ListItem",
         position: 2,
-        name: "Learn",
+        name: "Guides",
         item: absoluteUrl("/learn"),
       },
     ],
@@ -91,16 +91,16 @@ export default function LearnPage() {
       {/* 🍞 BREADCRUMB UI */}
       <nav className="text-sm mb-6 text-gray-500 dark:text-gray-400">
         <Link href="/" className="hover:underline">Home</Link> /{" "}
-        <span className="text-gray-700 dark:text-gray-200">Learn</span>
+        <span className="text-gray-700 dark:text-gray-200">Guides</span>
       </nav>
 
       {/* 🧠 HEADER */}
       <div className="mb-10 text-center">
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
-          API Learning Hub
+          Developer Guides
         </h1>
         <p className="text-gray-600 dark:text-gray-400 mt-2 max-w-xl mx-auto">
-          Learn APIs, backend concepts, and real-world development step-by-step.
+          How APIs, JSON, encodings, tokens and timestamps really work, with examples you can run and free tools to try them.
         </p>
       </div>
 
@@ -178,7 +178,7 @@ export default function LearnPage() {
               Build Faster with DevUtilities 🚀
             </h3>
             <p className="text-sm opacity-90 mb-4">
-              Explore powerful developer tools and APIs.
+              Format JSON, decode JWTs, encode Base64 and more, right in your browser.
             </p>
             <Link
               href="/tools"

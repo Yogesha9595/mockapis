@@ -1,0 +1,192 @@
+---
+title: "Unix Timestamps: Seconds vs Milliseconds"
+description: "What a Unix timestamp is, how to tell seconds from milliseconds, converting epoch time in JavaScript, Python, SQL and the shell, time zones and the 2038 problem."
+date: "2026-12-05"
+category: "Developer Basics"
+keywords: ["unix timestamp", "epoch time", "unix time seconds or milliseconds", "convert unix timestamp", "year 2038 problem", "epoch converter", "date.now seconds"]
+tools: ["timestamp-converter", "jwt-decoder"]
+faqs:
+  - q: "What is a Unix timestamp?"
+    a: "A Unix timestamp is the number of seconds that have elapsed since the Unix epoch, 00:00:00 UTC on 1 January 1970, not counting leap seconds. For example, 1767225600 is 1 January 2026 at 00:00:00 UTC."
+  - q: "How do I know if a timestamp is in seconds or milliseconds?"
+    a: "Count the digits. Present-day timestamps in seconds have 10 digits (such as 1767225600), and in milliseconds they have 13 (such as 1767225600000). Microseconds have 16 digits and nanoseconds 19. If a date converts to January 1970, you probably treated milliseconds as seconds the wrong way round, or vice versa."
+  - q: "Does a Unix timestamp have a time zone?"
+    a: "No. A Unix timestamp identifies one instant, the same everywhere in the world. Time zones only matter when you display it as a calendar date and clock time, for example converting it to local time in Mumbai or New York."
+  - q: "What is the year 2038 problem?"
+    a: "Systems that store Unix time in a signed 32-bit integer can only count up to 2,147,483,647 seconds, which is 19 January 2038 at 03:14:07 UTC. One second later the value overflows and wraps to a date in December 1901. Using 64-bit integers fixes it."
+---
+
+A **Unix timestamp** (also called **epoch time** or **POSIX time**) is the number of **seconds since 00:00:00 UTC on 1 January 1970**, the "Unix epoch". For example, `1767225600` means 2026-01-01 00:00:00 UTC. It's a single number with no time zone, which makes it easy to store, compare and do arithmetic with. The most common bug is mixing up **seconds** (10 digits) and **milliseconds** (13 digits).
+
+<KeyTakeaways>
+
+- Unix time counts **seconds since 1970-01-01T00:00:00Z**, ignoring leap seconds.
+- **10 digits = seconds**, **13 = milliseconds**, 16 = microseconds, 19 = nanoseconds.
+- JavaScript's `Date.now()` returns **milliseconds**; most Unix tools, JWTs and many APIs use **seconds**.
+- A timestamp is the **same instant everywhere**. Time zones apply only when you display it.
+- Signed 32-bit timestamps overflow on **19 January 2038**. Use 64-bit.
+
+</KeyTakeaways>
+
+<ToolCTA slug="timestamp-converter">
+
+Paste a timestamp to see it as ISO 8601, UTC and local time, or turn a date back into epoch time. It detects seconds vs milliseconds automatically and runs in your browser.
+
+</ToolCTA>
+
+## Reference values
+
+<Table>
+<thead><tr><th>Timestamp (seconds)</th><th>UTC date and time</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>1970-01-01 00:00:00</td><td>The Unix epoch</td></tr>
+<tr><td>1700000000</td><td>2023-11-14 22:13:20</td><td>A round number many developers noticed</td></tr>
+<tr><td>1767225600</td><td>2026-01-01 00:00:00</td><td>Start of 2026</td></tr>
+<tr><td>1796428800</td><td>2026-12-05 00:00:00</td><td>The day this guide was published</td></tr>
+<tr><td>2147483647</td><td>2038-01-19 03:14:07</td><td>Largest signed 32-bit value</td></tr>
+</tbody>
+</Table>
+
+Useful durations: 1 minute = 60, 1 hour = 3,600, 1 day = 86,400, 1 week = 604,800 seconds.
+
+## Seconds, milliseconds, microseconds, nanoseconds
+
+<Table>
+<thead><tr><th>Unit</th><th>Digits today</th><th>Example (2026-01-01 00:00 UTC)</th><th>Who uses it</th></tr></thead>
+<tbody>
+<tr><td>Seconds</td><td>10</td><td>1767225600</td><td>Unix shell, JWT exp/iat, many REST APIs, PHP time()</td></tr>
+<tr><td>Milliseconds</td><td>13</td><td>1767225600000</td><td>JavaScript Date, Java System.currentTimeMillis()</td></tr>
+<tr><td>Microseconds</td><td>16</td><td>1767225600000000</td><td>PostgreSQL internals, some logging systems</td></tr>
+<tr><td>Nanoseconds</td><td>19</td><td>1767225600000000000</td><td>Go time.UnixNano(), Prometheus-style metrics</td></tr>
+</tbody>
+</Table>
+
+<Callout type="warning" title="The 1970 and year-58000 bugs">
+
+If a date shows as **January 1970**, you passed seconds to something expecting milliseconds (`new Date(1767225600)` is 21 January 1970). If it shows a year like **57971**, you did the opposite. Count the digits.
+
+</Callout>
+
+<Figure caption="Converting between a stored timestamp and what a user sees: the time zone only enters at display time.">
+<Flow title="Timestamp to display">
+<Step title="Stored instant">1767225600 (seconds)</Step>
+<Step title="Normalise unit">× 1000 if the API needs ms</Step>
+<Step title="UTC date">2026-01-01T00:00:00Z</Step>
+<Step title="Apply time zone">e.g. Asia/Kolkata → 05:30 local</Step>
+</Flow>
+</Figure>
+
+## Converting in JavaScript
+
+```js
+// Current time
+Date.now()                         // milliseconds, e.g. 1796428800000
+Math.floor(Date.now() / 1000)      // seconds
+
+// Timestamp → date
+new Date(1767225600 * 1000).toISOString()   // "2026-01-01T00:00:00.000Z"
+
+// Display in a time zone
+new Date(1767225600 * 1000).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+// "1/1/2026, 5:30:00 am"
+
+// Date → timestamp (seconds)
+Math.floor(Date.parse("2026-01-01T00:00:00Z") / 1000)   // 1767225600
+```
+
+<Callout type="tip" title="Always include a time zone when parsing">
+
+`Date.parse("2026-01-01T00:00:00")`, without a `Z` or an offset, is treated as **local time** by JavaScript, so the result depends on the machine. Always include `Z` or an offset like `+05:30`.
+
+</Callout>
+
+## Converting in Python
+
+```python
+import time
+from datetime import datetime, timezone
+
+time.time()                                            # float seconds, e.g. 1796428800.123
+int(time.time())                                       # whole seconds
+
+datetime.fromtimestamp(1767225600, tz=timezone.utc)    # 2026-01-01 00:00:00+00:00
+datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp()  # 1767225600.0
+```
+
+Avoid `datetime.utcfromtimestamp()`. It returns a "naive" datetime without time zone information and is deprecated since Python 3.12.
+
+## Converting in SQL and the shell
+
+```sql
+-- PostgreSQL
+SELECT to_timestamp(1767225600);                 -- 2026-01-01 00:00:00+00
+SELECT extract(epoch FROM now())::bigint;        -- current seconds
+
+-- MySQL
+SELECT FROM_UNIXTIME(1767225600);                -- shown in the session time zone
+SELECT UNIX_TIMESTAMP();                         -- current seconds
+```
+
+```bash
+date +%s                       # current timestamp (seconds)
+date -u -d @1767225600         # GNU/Linux: Thu Jan  1 00:00:00 UTC 2026
+date -u -r 1767225600          # macOS / BSD
+```
+
+## Time zones and daylight saving time
+
+A Unix timestamp is time-zone-free: `1767225600` is the same instant in London, Pune and San Francisco. Only its *display* differs:
+
+<Table>
+<thead><tr><th>Time zone</th><th>Local time for 1767225600</th></tr></thead>
+<tbody>
+<tr><td>UTC</td><td>2026-01-01 00:00</td></tr>
+<tr><td>Asia/Kolkata (UTC+05:30)</td><td>2026-01-01 05:30</td></tr>
+<tr><td>Europe/Berlin (UTC+01:00 in winter)</td><td>2026-01-01 01:00</td></tr>
+<tr><td>America/New_York (UTC−05:00 in winter)</td><td>2025-12-31 19:00</td></tr>
+</tbody>
+</Table>
+
+Best practices:
+
+1. **Store instants as UTC**: a timestamp, or ISO 8601 with `Z`.
+2. **Convert to local time only for display**, using IANA zone names (`Europe/Berlin`), not fixed offsets, so daylight saving time is handled.
+3. **For future local events** ("every day at 09:00 Berlin time"), store the local time *and* the zone. Offsets for future dates can change when governments change DST rules.
+
+## Leap seconds
+
+Unix time pretends every day has exactly 86,400 seconds. When a leap second is added, Unix time effectively repeats a second (or large providers "smear" it over many hours). This rarely matters for applications, but it means Unix time is not a precise count of elapsed physical seconds. International timekeeping bodies have decided to stop adding leap seconds by 2035.
+
+## The year 2038 problem
+
+Systems that store Unix time in a **signed 32-bit integer** can count only up to `2147483647`, which is **2038-01-19 03:14:07 UTC**. One second later the value wraps to a negative number, a date in December 1901.
+
+Modern 64-bit operating systems, languages and databases use 64-bit time and are safe for billions of years. Risks remain in **embedded devices, old file formats, database columns declared as 32-bit `INT`, and binary protocols** with fixed 32-bit fields. Audit those now, especially anything that stores dates in the future, such as 15-year certificates or loan end dates.
+
+## Timestamps vs ISO 8601 in APIs
+
+<Table>
+<thead><tr><th></th><th>Unix timestamp</th><th>ISO 8601 string</th></tr></thead>
+<tbody>
+<tr><td>Example</td><td>1767225600</td><td>"2026-01-01T00:00:00Z"</td></tr>
+<tr><td>Human-readable</td><td>No</td><td>Yes</td></tr>
+<tr><td>Ambiguity</td><td>Seconds or milliseconds?</td><td>Missing offset = ambiguous</td></tr>
+<tr><td>Sorting and arithmetic</td><td>Trivial</td><td>Needs parsing (sorts as text only in UTC)</td></tr>
+<tr><td>Typical use</td><td>JWT claims, metrics, logs</td><td>Most JSON APIs, user-facing data</td></tr>
+</tbody>
+</Table>
+
+For public JSON APIs, ISO 8601 in UTC is usually the friendlier choice. If you use numbers, name the unit in the field (`created_at_ms`) or document it clearly. More API conventions are in [REST API design best practices](/learn/rest-api-design).
+
+## Timestamps you'll meet in practice
+
+- **JWTs:** `exp`, `iat` and `nbf` are seconds. See [JWT explained](/learn/jwt-explained).
+- **UUIDv7:** the first 48 bits are a millisecond timestamp. See [UUID versions explained](/learn/uuid-versions-explained).
+- **HTTP headers** such as `Date` and `Last-Modified` use a text format (`Thu, 01 Jan 2026 00:00:00 GMT`), not epoch numbers.
+- **Logs and metrics** often use milliseconds or nanoseconds.
+
+<ToolCTA slug="jwt-decoder">
+
+Check when a token expires: the decoder shows exp, iat and nbf as readable dates and tells you whether the token has expired.
+
+</ToolCTA>
