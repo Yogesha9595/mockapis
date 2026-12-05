@@ -40,7 +40,8 @@ export const tools: Tool[] = [
 { slug:"json-to-tsv", name:"JSON to TSV Converter", description:"Convert JSON data into TSV format.", category:"json", status:"planned"},
 { slug:"json-to-xml", name:"JSON to XML Converter", description:"Convert JSON to XML, with @keys as attributes and arrays as repeated elements.", category:"converter", status:"live"},
 { slug:"xml-to-json", name:"XML to JSON Converter", description:"Convert XML to JSON, keeping attributes and turning repeated elements into arrays.", category:"converter", status:"live"},
-{ slug:"json-to-yaml", name:"JSON to YAML Converter", description:"Convert JSON into YAML format easily.", category:"json", status:"planned"},
+{ slug:"json-to-yaml", name:"JSON to YAML Converter", description:"Convert JSON to clean, readable YAML with 2- or 4-space indentation.", category:"converter", status:"live"},
+{ slug:"yaml-to-json", name:"YAML to JSON Converter", description:"Convert YAML, including anchors and multi-document files, to JSON.", category:"converter", status:"live"},
 
 /* ---------------- ENCODING TOOLS ---------------- */
 
@@ -110,7 +111,7 @@ export const tools: Tool[] = [
 // placeholder: engine returns the input unchanged
 { slug:"yaml-formatter", name:"YAML Formatter & Validator", description:"Format YAML with consistent indentation and check its syntax, with line numbers.", category:"yaml", status:"live"},
 { slug:"yaml-parser", name:"YAML Parser Tool", description:"Parse YAML data easily.", category:"yaml", status:"planned"},
-{ slug:"yaml-validator", name:"YAML Validator Online", description:"Validate YAML syntax.", category:"yaml", status:"planned"},
+{ slug:"yaml-validator", name:"YAML Validator", description:"Check YAML syntax and list every error with its line and column.", category:"yaml", status:"live"},
 { slug:"yaml-viewer", name:"YAML Viewer Tool", description:"View YAML data clearly.", category:"yaml", status:"planned"},
 
 /* ---------------- COLOR / EXTRA ---------------- */
@@ -140,14 +141,14 @@ export type ToolCategory = { id: string; name: string; description: string }
 /** Display order and copy for tool categories (shared by the homepage and /tools). */
 export const toolCategories: ToolCategory[] = [
   { id: "json", name: "JSON Tools", description: "Format, validate, minify and view JSON." },
-  { id: "converter", name: "Converters", description: "Convert between JSON, CSV and XML." },
+  { id: "converter", name: "Converters", description: "Convert between JSON, CSV, XML and YAML." },
   { id: "encoding", name: "Encoding Tools", description: "Base64 and URL percent-encoding, both directions." },
   { id: "escape", name: "Escapers", description: "Escape and unescape strings for HTML, JSON, JavaScript and SQL." },
   { id: "developer", name: "Developer Utilities", description: "UUIDs, JWT decoding and Unix timestamps." },
   { id: "text", name: "Text Tools", description: "Sort lines and count words, characters and sentences." },
   { id: "formatter", name: "Code Formatters", description: "Beautify JavaScript, TypeScript, CSS, Markdown and GraphQL, and minify HTML and CSS." },
   { id: "xml", name: "XML Tools", description: "Format and minify XML and check that it is well-formed." },
-  { id: "yaml", name: "YAML Tools", description: "Format YAML and check its syntax." },
+  { id: "yaml", name: "YAML Tools", description: "Format and validate YAML." },
 ]
 
 /* ---------------- WORKING-TOOL CATALOG ---------------- */

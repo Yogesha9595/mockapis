@@ -20,6 +20,7 @@ import { convertColor } from "./color"
 import { convertNumberBase, type Base } from "./numberBase"
 import { parseUrl } from "./urlParse"
 import { generateLorem, type LoremUnit } from "./lorem"
+import { jsonToYaml, validateYaml, yamlToJson } from "./yamlConvert"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
@@ -139,6 +140,35 @@ const baseOf = (o?: OptionValues): Base | "auto" => {
 }
 const loremUnitOf = (o?: OptionValues): LoremUnit =>
   o?.unit === "sentences" || o?.unit === "words" ? o.unit : "paragraphs"
+
+const yamlIndentOption: ToolOption = {
+  id: "indent",
+  label: "Indent",
+  type: "select",
+  choices: [
+    { value: "2", label: "2 spaces" },
+    { value: "4", label: "4 spaces" },
+  ],
+  default: "2",
+}
+const YAML_ACCEPT = ".yaml,.yml,application/yaml,text/yaml,text/plain"
+const YAML_SAMPLE = [
+  "# Deployment settings",
+  "service: checkout-api",
+  "replicas: 3",
+  "image:",
+  "  name: shop/checkout",
+  "  tag: \"2.4.1\"",
+  "env:",
+  "  - name: REGION",
+  "    value: eu-west-1",
+  "  - name: GREETING",
+  "    value: Grüße 👋",
+  "healthCheck: &probe",
+  "  path: /healthz",
+  "  intervalSeconds: 10",
+  "readiness: *probe",
+].join("\n")
 
 const textInput = { inputLanguage: "plaintext", outputLanguage: "plaintext", accept: ".txt,text/plain" } as const
 
@@ -391,6 +421,28 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     ].join("\n"),
     accept: ".xml,application/xml,text/xml,text/plain",
   },
+  "yaml-to-json": {
+    primary: { label: "Convert to JSON", run: (i, o) => yamlToJson(i, indentOf(o)) },
+    inputLabel: "YAML input",
+    outputLabel: "JSON",
+    inputLanguage: "yaml",
+    outputLanguage: "json",
+    inputPlaceholder: "name: value",
+    sample: YAML_SAMPLE,
+    accept: YAML_ACCEPT,
+    options: [indentOption],
+  },
+  "json-to-yaml": {
+    primary: { label: "Convert to YAML", run: (i, o) => jsonToYaml(i, o?.indent === "4" ? 4 : 2) },
+    inputLabel: "JSON input",
+    outputLabel: "YAML",
+    inputLanguage: "json",
+    outputLanguage: "yaml",
+    inputPlaceholder: '{"name": "value"}',
+    sample: '{"service":"checkout-api","replicas":3,"image":{"name":"shop/checkout","tag":"2.4.1"},"ports":[8080,8443],"debug":false,"owner":null,"description":"Handles carts & payments: EU only","greeting":"Grüße 👋"}',
+    accept: ".json,application/json,text/plain",
+    options: [yamlIndentOption],
+  },
   "json-to-xml": {
     primary: { label: "Convert", run: jsonToXml },
     inputLabel: "JSON input",
@@ -634,7 +686,17 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     sample:
       "version: '3.8'\nservices:\n    web:\n        image:   nginx:1.27\n        ports: [ \"8080:80\" ]\n        environment:\n            - GREETING=Hello 👋\n    db:\n        image: postgres:16",
     accept: ".yaml,.yml,text/yaml,text/plain",
+  },  "yaml-validator": {
+    primary: { label: "Validate YAML", run: validateYaml },
+    inputLabel: "YAML to check",
+    outputLabel: "Result",
+    inputLanguage: "yaml",
+    outputLanguage: "plaintext",
+    inputPlaceholder: "key: value",
+    sample: YAML_SAMPLE,
+    accept: YAML_ACCEPT,
   },
+
 }
 
 export function getToolDefinition(slug: string): ToolDefinition | undefined {

@@ -91,19 +91,21 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   converter: {
-    title: "Data Converters – JSON, CSV and XML Online",
-    h1: "JSON, CSV and XML Converters",
+    title: "Data Converters – JSON, CSV, XML and YAML Online",
+    h1: "JSON, CSV, XML and YAML Converters",
     metaDescription:
-      "Convert JSON to CSV, CSV to JSON, JSON to XML and XML to JSON in your browser. Nested objects, quoted fields, attributes and repeated elements handled.",
+      "Convert JSON to and from CSV, XML and YAML in your browser. Nested objects, quoted fields, XML attributes and YAML anchors handled, with clear errors.",
     intro: [
-      "Data rarely arrives in the format the next system wants: an API returns JSON but the report needs a spreadsheet, or a partner sends XML and your code speaks JSON. These converters move data between JSON, CSV and XML while keeping it intact.",
-      "Each converter states its mapping rules on its page: nested JSON becomes dotted CSV columns, XML attributes become @keys, repeated XML elements become arrays. Because the rules are explicit, you can predict the output before you paste anything.",
+      "Data rarely arrives in the format the next system wants: an API returns JSON but the report needs a spreadsheet, or a partner sends XML and your code speaks JSON. These converters move data between JSON, CSV, XML and YAML while keeping it intact.",
+      "Each converter states its mapping rules on its page: nested JSON becomes dotted CSV columns, XML attributes become @keys, repeated XML elements become arrays, YAML aliases are expanded. Because the rules are explicit, you can predict the output before you paste anything.",
     ],
     picks: [
       { slug: "json-to-csv", when: "You need an API response or export in Excel or Google Sheets, one row per object." },
       { slug: "csv-to-json", when: "You have a spreadsheet export and need an array of objects for code, fixtures or an import script." },
       { slug: "json-to-xml", when: "A legacy system, SOAP service or feed format requires XML and your data is in JSON." },
       { slug: "xml-to-json", when: "You received XML (a feed, a config or a SOAP response) and want to read or process it as JSON." },
+      { slug: "yaml-to-json", when: "A Kubernetes manifest, Compose file or CI config has to be fed to a JSON tool, API or schema validator." },
+      { slug: "json-to-yaml", when: "You have JSON settings or an API response and want a readable config file or Helm values file." },
     ],
     faq: [
       {
@@ -273,16 +275,17 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   yaml: {
-    title: "YAML Tools – Format and Validate YAML Online",
+    title: "YAML Tools – Format, Validate and Convert YAML Online",
     h1: "YAML Tools",
     metaDescription:
-      "Format YAML and check its syntax online: catch bad indentation, tabs and duplicate keys in Kubernetes, Docker Compose and CI files before they fail.",
+      "Format and validate YAML online: catch bad indentation, tabs and duplicate keys in Kubernetes, Docker Compose and CI files before they fail.",
     intro: [
       "YAML is the configuration language of Kubernetes, Docker Compose, GitHub Actions, GitLab CI, Ansible and countless app settings files. Its reliance on indentation makes it pleasant to read and easy to break, usually with an error that appears only at deploy time.",
-      "The YAML formatter parses your file and reports the first syntax problem with its line and column, then rewrites valid YAML with consistent 2-space indentation. Comments and anchors are kept, and the file never leaves your browser.",
+      "The YAML formatter parses your file and reports the first syntax problem with its line and column, then rewrites valid YAML with consistent 2-space indentation, keeping comments and anchors. The validator goes further and lists every error in the file at once. To move data between YAML and JSON, use the two converters in the Converters category. None of these tools upload the file.",
     ],
     picks: [
       { slug: "yaml-formatter", when: "A manifest, Compose file or CI pipeline fails to load, or its indentation has become inconsistent after edits." },
+      { slug: "yaml-validator", when: "A long file has more than one problem and you want the full list of errors, with duplicate keys and broken aliases, before you deploy." },
     ],
     faq: [
       {

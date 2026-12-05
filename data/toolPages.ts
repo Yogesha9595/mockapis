@@ -3133,6 +3133,257 @@ export const toolPages: Record<string, ToolPageContent> = {
     related: ["word-counter", "text-case-converter", "text-sort", "uuid-generator"],
   },
 
+  "yaml-to-json": {
+    title: "YAML to JSON Converter – Anchors, Multi-Document",
+    h1: "YAML to JSON Converter",
+    metaDescription:
+      "Convert YAML to formatted JSON in your browser. Resolves anchors and aliases, handles multi-document files and reports errors with line and column.",
+    intro:
+      "Turn a YAML config, manifest or CI file into JSON: anchors are expanded, comments are dropped and any syntax error is reported with its line.",
+    about: [
+      "YAML is pleasant to write by hand, but most APIs, schema validators and programming languages work with JSON. This converter parses YAML 1.2 with the same rules as modern tooling and writes the result as indented JSON, ready for jq, a request body or a test fixture.",
+      "Anchors (&name) and aliases (*name) are expanded into full copies, so the JSON shows exactly what a program reading the YAML receives. A file with several documents separated by --- becomes a JSON array with one item per document.",
+    ],
+    howTo: [
+      "Paste your YAML, drop in a .yml or .yaml file, or try the built-in example.",
+      "Pick 2 spaces, 4 spaces or tabs for the JSON indentation.",
+      "Press Convert to JSON.",
+      "Check the message above the editors for notes on multiple documents or values JSON can't hold.",
+    ],
+    formats: [
+      "Input: YAML 1.2 with block or flow style, comments, anchors, aliases, multi-line strings and several documents.",
+      "Output: JSON with the indentation you chose; keys keep their order from the YAML.",
+      "Plain scalars are typed by the YAML 1.2 core schema: true and false become booleans, numbers become numbers, null and ~ become null, and everything else stays a string.",
+    ],
+    limitations: [
+      "Comments have no JSON equivalent and are dropped.",
+      "Under YAML 1.2, yes, no, on and off are strings, not booleans; older YAML 1.1 tools read them differently.",
+      "Unquoted numbers lose formatting: 01234 becomes 1234 and 1.10 becomes 1.1, so quote version numbers and codes in the YAML.",
+      "Custom tags such as !Ref or !Sub from CloudFormation are kept as plain values without their tag.",
+    ],
+    examples: [
+      {
+        title: "Two documents in one file",
+        note: "The --- separator starts a second document, so the output is an array of both. JSON has no infinity, so .inf becomes null and the message says so.",
+        input: "- name: alpha\n  enabled: true\n---\n- name: beta\n  ratio: .inf",
+        output:
+          '[\n  [\n    {\n      "name": "alpha",\n      "enabled": true\n    }\n  ],\n  [\n    {\n      "name": "beta",\n      "ratio": null\n    }\n  ]\n]',
+      },
+      {
+        title: "How unquoted values are typed",
+        note: "Under YAML 1.2, 1.10 is a number and loses its trailing zero, 01234 loses its leading zero, while yes and the date stay strings.",
+        input: "version: 1.10\nenabled: yes\nzip: 01234\nwhen: 2024-05-01",
+        output: '{\n  "version": 1.1,\n  "enabled": "yes",\n  "zip": 1234,\n  "when": "2024-05-01"\n}',
+      },
+    ],
+    errors: [
+      {
+        message: "YAML error: Map keys must be unique at line 3, column 3",
+        cause: "The same key appears twice in one mapping. Some parsers silently keep the last one, which hides mistakes, so this one stops instead.",
+        fix: "Delete or rename one of the two keys on the reported line.",
+        verifyWith: "server:\n  port: 8080\n  port: 9090",
+      },
+      {
+        message: "YAML error: Tabs are not allowed as indentation at line 2, column 1",
+        cause: "YAML indentation must use spaces; a tab often sneaks in from an editor setting.",
+        fix: "Replace the tabs at the start of the line with spaces, and set your editor to insert spaces in YAML files.",
+        verifyWith: "a:\n\tb: 1",
+      },
+      {
+        message: "YAML error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 1, column 11",
+        cause: "A list written in square brackets is missing its closing ].",
+        fix: "Add the closing bracket, or write the list as indented lines starting with a dash.",
+        verifyWith: "key: [1, 2",
+      },
+    ],
+    faq: [
+      {
+        question: "Are YAML comments kept in the JSON?",
+        answer:
+          "They can't be, because JSON has no comment syntax. If you need the notes, keep the YAML as the source file and generate the JSON from it.",
+      },
+      {
+        question: "What happens to anchors and aliases?",
+        answer:
+          "Each alias is replaced by a full copy of the anchored value. The JSON can therefore be longer than the YAML, but it contains exactly the data a program would load.",
+      },
+      {
+        question: "Can it convert a Kubernetes file with several resources?",
+        answer:
+          "Multi-resource manifests work: a file with several resources separated by --- becomes a JSON array, one object per resource, in file order.",
+      },
+      {
+        question: "Is a large YAML file safe to paste?",
+        answer:
+          "It's converted on your device without an upload. Alias expansion is capped, so a malicious file that multiplies aliases can't freeze the tab.",
+      },
+    ],
+    related: ["json-to-yaml", "yaml-validator", "yaml-formatter", "json-formatter"],
+  },
+
+  "json-to-yaml": {
+    title: "JSON to YAML Converter – Clean, Readable YAML Output",
+    h1: "JSON to YAML Converter",
+    metaDescription:
+      "Convert JSON to readable YAML with 2- or 4-space indentation. Ambiguous strings like yes, on and 0123 are quoted so every YAML parser reads them right.",
+    intro:
+      "Paste JSON and get YAML you can drop into a config file, a Helm values file or a CI pipeline, with indentation you choose.",
+    about: [
+      "YAML is a superset of JSON, but block-style YAML without braces and quotes is far easier to read and review. This converter writes each object as indented key: value lines and each array as a dash list, and keeps the key order of the JSON.",
+      "Quotes are added only where they matter: around strings that contain characters like : or #, and around strings that older YAML 1.1 readers such as PyYAML would turn into booleans, numbers or dates. Multi-line strings become literal blocks with |-, so line breaks stay visible.",
+    ],
+    howTo: [
+      "Paste the JSON, open a .json file with Upload file, or start from the example.",
+      "Choose 2 or 4 spaces of indentation.",
+      "Press Convert to YAML.",
+      "Copy the YAML or download it as a .yaml file.",
+    ],
+    formats: [
+      "Input: one valid JSON value, usually an object or an array.",
+      "Output: block-style YAML; empty objects and arrays are written as {} and [].",
+      "Strings are left unquoted unless they would be misread: \"yes\", \"0123\", \"2024-01-01\", \"1:20\" and strings containing \": \" or \" #\" get double quotes.",
+    ],
+    limitations: [
+      "The JSON must be valid; comments and trailing commas are rejected with the position of the problem.",
+      "Repeated objects are written out in full rather than as YAML anchors.",
+      "Integers beyond 2^53 lose precision when the JSON is read, as in every JavaScript tool.",
+    ],
+    examples: [
+      {
+        title: "A service config",
+        note: "Objects become indented blocks and arrays become dash lists. The description is quoted because it contains a colon followed by a space.",
+        input:
+          '{"service":"checkout-api","replicas":3,"image":{"name":"shop/checkout","tag":"2.4.1"},"ports":[8080,8443],"debug":false,"owner":null,"description":"Handles carts & payments: EU only","greeting":"Grüße 👋"}',
+        output:
+          'service: checkout-api\nreplicas: 3\nimage:\n  name: shop/checkout\n  tag: 2.4.1\nports:\n  - 8080\n  - 8443\ndebug: false\nowner: null\ndescription: "Handles carts & payments: EU only"\ngreeting: Grüße 👋',
+      },
+      {
+        title: "Strings that need protecting",
+        note: "The line break turns into a |- block. The key and value yes, and the zip code with a leading zero, are quoted so no parser reads them as a boolean or a number.",
+        input: '{"bio":"Line one\\nLine two","yes":"yes","num":"0123","empty":""}',
+        output: 'bio: |-\n  Line one\n  Line two\n"yes": "yes"\nnum: "0123"\nempty: ""',
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON: Expected double-quoted property name in JSON at position 8 (line 1 column 9)",
+        cause: "A trailing comma after the last property; JSON does not allow it.",
+        fix: "Remove the comma before the closing brace, or run the input through the JSON validator to find every problem.",
+        verifyWith: '{"a": 1,}',
+      },
+      {
+        message: "Enter some JSON to convert to YAML first.",
+        cause: "The input box is empty.",
+        fix: "Paste JSON or load the example.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "Is every JSON file also valid YAML?",
+        answer:
+          "Nearly always: YAML 1.2 was designed as a superset of JSON. Converting is still worthwhile, because block-style YAML is much easier to read, diff and comment.",
+      },
+      {
+        question: "Why are some of my strings quoted?",
+        answer:
+          "Without quotes they would change type. Under YAML 1.1, which PyYAML and some Kubernetes tools still use, an unquoted yes is true and 0123 is a number, so the converter quotes them.",
+      },
+      {
+        question: "Should I use 2 or 4 spaces?",
+        answer:
+          "Two spaces is the convention for Kubernetes, Docker Compose, GitHub Actions and most other YAML. Pick four only if your team's style guide asks for it.",
+      },
+      {
+        question: "Can I convert the YAML back to JSON?",
+        answer:
+          "Yes, with the YAML to JSON converter. The round trip gives back the same data, though JSON formatting such as spacing is not preserved.",
+      },
+    ],
+    related: ["yaml-to-json", "yaml-formatter", "json-formatter", "json-to-xml"],
+  },
+
+  "yaml-validator": {
+    title: "YAML Validator – Check YAML Syntax and List Every Error",
+    h1: "YAML Validator",
+    metaDescription:
+      "Validate YAML online and see every syntax error with its line and column: bad indentation, tabs, duplicate keys, unclosed quotes and unknown aliases.",
+    intro:
+      "Check a YAML file before it breaks a deployment: every syntax error is listed with its line and column, not only the first one.",
+    about: [
+      "A YAML mistake usually surfaces late, as a failed pipeline or a pod that won't start. This validator parses the whole file with a strict YAML 1.2 parser and lists up to ten errors at once, so you can fix them in one pass.",
+      "Besides indentation and quoting problems it catches mistakes that lenient parsers let through: duplicate keys, where one value silently replaces the other, and aliases that point to an anchor that doesn't exist. A valid file gets a short summary of what each document contains.",
+    ],
+    howTo: [
+      "Paste YAML or upload a .yaml or .yml file.",
+      "Press Validate YAML.",
+      "Fix the errors from the top, since one early mistake can cause the ones after it, then validate again.",
+    ],
+    formats: [
+      "Input: one or more YAML documents, separated by ---.",
+      "Valid input: the number of documents and, for each, whether it is a mapping, a list or a single value, with its size.",
+      "Invalid input: up to ten errors, each with its line and column.",
+    ],
+    limitations: [
+      "This checks syntax, not meaning: a Kubernetes manifest with a misspelled field still passes. Use a schema-aware tool such as kubectl --dry-run for that.",
+      "Rules are YAML 1.2; files written for YAML 1.1 parsers are accepted, but some of their values are typed differently.",
+      "To fix indentation automatically, use the YAML formatter after the file validates.",
+    ],
+    examples: [
+      {
+        title: "A file with several documents",
+        note: "Each document between --- separators is summarised on its own line.",
+        input: "a: 1\n---\n- x\n- y\n---\njust text",
+        output: "Valid YAML: 3 documents.\nDocument 1: a mapping with 1 top-level key\nDocument 2: a list of 2 items\nDocument 3: a single string value",
+      },
+      {
+        title: "Several mistakes reported at once",
+        note: "A duplicate name key and a list item indented one space too little. The misplaced dash causes three errors on line 5, which disappear together when it is fixed.",
+        input: "name: app\nname: app2\nitems:\n  - a\n - b",
+        output:
+          "Invalid YAML (4 errors):\n- Map keys must be unique at line 2, column 1\n- A block sequence may not be used as an implicit map key at line 5, column 1\n- Implicit keys need to be on a single line at line 5, column 2\n- Implicit map keys need to be followed by map values at line 5, column 2",
+        error: true,
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid YAML (1 error):\n- Unresolved alias (the anchor must be set before the alias): missing",
+        cause: "An alias such as *missing refers to an anchor that is not defined, or is defined further down the file.",
+        fix: "Define the anchor (&missing) before the first place it is used, or correct the spelling.",
+        verifyWith: "a: &x [1]\nb: *x\nc: *missing",
+      },
+      {
+        message: "Invalid YAML (1 error):\n- Missing closing \"quote at line 2, column 1",
+        cause: "A double-quoted string has no closing quote, so the parser reads to the end of the file.",
+        fix: "Add the closing quote on the line where the string starts.",
+        verifyWith: 'title: "unclosed\n',
+      },
+    ],
+    faq: [
+      {
+        question: "Why does an error point to the line after my mistake?",
+        answer:
+          "The parser only notices a problem when the next line can't continue what came before, such as an unclosed bracket. Look at the reported line and the one above it.",
+      },
+      {
+        question: "Are duplicate keys really an error?",
+        answer:
+          "The YAML specification requires keys in a mapping to be unique. Many parsers quietly keep the last value instead, which is how a setting gets lost, so this validator reports them.",
+      },
+      {
+        question: "Can tabs be used in YAML?",
+        answer:
+          "Not for indentation. Tabs are allowed inside values and comments, but every indent must be made of spaces.",
+      },
+      {
+        question: "How is this different from the YAML formatter?",
+        answer:
+          "The formatter rewrites the file with consistent indentation and stops at the first error. The validator changes nothing and lists all the errors it finds.",
+      },
+    ],
+    related: ["yaml-formatter", "yaml-to-json", "json-to-yaml", "json-validator"],
+  },
+
   "text-case-converter": {
     title: "Case Converter – camelCase, snake_case, Title Case",
     h1: "Text Case Converter",

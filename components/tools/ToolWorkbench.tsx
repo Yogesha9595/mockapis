@@ -387,7 +387,8 @@ export default function ToolWorkbench({ slug, trackUsage = false }: { slug: stri
       title={feedback.location ? "Invalid JSON" : undefined}
       live={!editorLayout}
     >
-      {feedback.location ? errorDetail(feedback.message) : feedback.message}
+      {/* pre-line: multi-line messages, such as the YAML validator's error list, keep their line breaks */}
+      {feedback.location ? errorDetail(feedback.message) : <span className="whitespace-pre-line">{feedback.message}</span>}
     </Alert>
   )
 
