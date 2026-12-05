@@ -126,7 +126,7 @@ export const categoryPages: Record<string, CategoryPage> = {
           "No. Files are read by your browser and converted by the page's own JavaScript, so the data stays on your device.",
       },
     ],
-    guides: ["what-is-json", "common-json-errors", "rest-vs-graphql"],
+    guides: ["yaml-vs-json", "what-is-json", "common-json-errors"],
   },
 
   encoding: {
@@ -200,7 +200,7 @@ export const categoryPages: Record<string, CategoryPage> = {
           "Current dates are about 10 digits in seconds and 13 digits in milliseconds. The timestamp converter detects the unit from the size of the number and tells you which one it assumed.",
       },
     ],
-    guides: ["jwt-explained", "uuid-versions-explained", "unix-timestamps-explained"],
+    guides: ["regex-basics", "jwt-explained", "uuid-versions-explained", "unix-timestamps-explained"],
   },
 
   text: {
@@ -236,7 +236,7 @@ export const categoryPages: Record<string, CategoryPage> = {
           "Yes, the sorter, case converter and word counter work on any plain text, including lists of identifiers, CSV columns or lines from a log file.",
       },
     ],
-    guides: ["what-is-api", "api-testing-tools", "error-handling-in-apis"],
+    guides: ["how-to-read-a-diff", "regex-basics", "what-is-api"],
   },
 
   formatter: {
@@ -309,7 +309,7 @@ export const categoryPages: Record<string, CategoryPage> = {
           "Older YAML 1.1 loaders treat words like yes, no, on and off as booleans, which famously turned the country code NO into false. Quote such values, as in country: \"NO\", to keep them strings in every loader.",
       },
     ],
-    guides: ["what-is-json", "rest-api-design", "api-testing-tools"],
+    guides: ["yaml-vs-json", "what-is-json", "common-json-errors"],
   },
 
   xml: {

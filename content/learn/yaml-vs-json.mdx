@@ -1,0 +1,128 @@
+---
+title: "YAML vs JSON: Differences and When to Use"
+description: "YAML vs JSON compared: syntax, comments, data types, anchors, the Norway problem and parser safety, with advice on which to choose for APIs and config files."
+date: "2026-12-05"
+category: "Data Formats"
+keywords: ["yaml vs json", "difference between yaml and json", "is yaml a superset of json", "yaml norway problem", "yaml anchors", "convert yaml to json", "json or yaml for config"]
+tools: ["yaml-to-json", "json-to-yaml", "yaml-validator"]
+faqs:
+  - q: "Is YAML a superset of JSON?"
+    a: "Since YAML 1.2 (2009), almost every JSON document is also valid YAML, so a YAML 1.2 parser can read JSON files. The reverse is not true: comments, anchors and indentation-based blocks have no JSON equivalent."
+  - q: "Which is faster to parse, YAML or JSON?"
+    a: "JSON, by a wide margin. Its grammar is tiny and every language ships a fast native parser. YAML's grammar is far more complex, which is one reason APIs exchange JSON and keep YAML for files that humans edit."
+  - q: "Why did my YAML value NO turn into false?"
+    a: "YAML 1.1 parsers, including PyYAML, read unquoted yes, no, on and off as booleans, so the country code NO became false. YAML 1.2 dropped that rule, but to be safe in every parser, quote such values: country: \"NO\"."
+  - q: "Can JSON have comments?"
+    a: "Standard JSON can't. Some tools accept JSON with comments (often called JSONC, as in VS Code settings), but a strict parser such as JSON.parse rejects them. If a file needs comments, YAML is the usual choice."
+---
+
+**JSON** and **YAML** describe the same kinds of data: objects (mappings), arrays (lists), strings, numbers, booleans and null. The difference is who they are written for. JSON is a strict, minimal format that machines exchange; YAML is a looser, more readable format that people edit by hand. That is why APIs speak JSON, while Kubernetes manifests, Docker Compose files and CI pipelines are written in YAML.
+
+<KeyTakeaways>
+
+- Since **YAML 1.2**, almost any JSON document is also valid YAML.
+- YAML adds **comments**, **anchors and aliases**, **multi-line strings** and structure by **indentation**.
+- JSON is **faster, stricter and safer** to parse; use it for APIs and data exchange.
+- YAML's flexibility has traps: **unquoted values change type** (`NO`, `010`, `1.10`) and **tabs are forbidden** for indentation.
+- Converting is lossless for data but **drops comments**; anchors are expanded.
+
+</KeyTakeaways>
+
+<ToolCTA slug="yaml-to-json">
+
+Paste a manifest or config file to see it as JSON: anchors and merge keys expanded, multi-document files turned into an array, and syntax errors reported with their line.
+
+</ToolCTA>
+
+## The same data in both formats
+
+Here is a small service configuration in JSON:
+
+```json
+{
+  "service": "checkout-api",
+  "replicas": 3,
+  "ports": [8080, 8443],
+  "debug": false,
+  "owner": null
+}
+```
+
+And the same data in YAML:
+
+```yaml
+# Checkout service
+service: checkout-api
+replicas: 3
+ports:
+  - 8080
+  - 8443
+debug: false
+owner: null
+```
+
+YAML drops the braces, brackets and most quotes, and uses indentation to show nesting. It also allows the comment on the first line, which JSON has no syntax for. Both files load into exactly the same object in any programming language.
+
+## Syntax differences that matter
+
+**Structure.** JSON marks structure with `{}` and `[]`, so whitespace is irrelevant and a whole document can sit on one line. YAML marks structure with indentation: two spaces is the convention, and a child must be indented more than its parent. YAML also has a *flow style* that looks like JSON, which is why `ports: [8080, 8443]` is valid YAML too.
+
+**Tabs.** YAML forbids tab characters for indentation. A tab that slips in from an editor produces an error such as "Tabs are not allowed as indentation", and it is one of the most common reasons a pipeline file fails to load.
+
+**Strings.** JSON requires double quotes around every string and every key. YAML lets you leave most strings unquoted, and offers two block styles for long text: `|` keeps line breaks exactly (useful for scripts and certificates) and `>` folds lines into one paragraph.
+
+**Comments.** YAML comments start with `#` and run to the end of the line. JSON has none, which is the single biggest reason teams choose YAML for configuration.
+
+**Multiple documents.** A YAML file can hold several documents separated by `---`. Kubernetes relies on this to keep a Deployment and its Service in one file. JSON has exactly one value per document.
+
+## Types: where YAML surprises people
+
+In JSON, the type of a value is always visible: `"3"` is a string and `3` is a number. YAML infers the type of an unquoted value from how it looks, and that inference has caused real outages.
+
+The best-known case is the **Norway problem**. Under YAML 1.1, the unquoted words `yes`, `no`, `on` and `off` are booleans, so a list of country codes that includes `NO` silently turns Norway into `false`. YAML 1.2 limited booleans to `true` and `false`, but many widely used parsers, PyYAML among them, still follow 1.1 rules.
+
+Numbers have similar traps. `version: 1.10` is the number 1.1, so the trailing zero is lost. A ZIP code like `01234` is read as the number 1234 by a 1.2 parser, and as octal by some 1.1 parsers. Times such as `1:20` are sexagesimal numbers in YAML 1.1.
+
+The rule that avoids all of this is simple: **quote any value that must stay a string**, especially versions, codes, IDs and anything that starts with a zero. When you convert JSON to YAML with our [JSON to YAML converter](/tools/json-to-yaml), strings like `"yes"`, `"0123"` and `"2024-01-01"` are quoted automatically for exactly this reason.
+
+## Anchors, aliases and merge keys
+
+YAML can avoid repetition. An **anchor** (`&name`) labels a value and an **alias** (`*name`) reuses it:
+
+```yaml
+defaults: &defaults
+  timeout: 30
+  retries: 3
+
+production:
+  <<: *defaults
+  retries: 5
+```
+
+The `<<` **merge key** copies the anchored mapping into `production`, and keys written after it override the merged ones. Docker Compose files and GitLab CI pipelines use this pattern heavily. Strictly speaking, merge keys belong to YAML 1.1 and are not part of the YAML 1.2 core schema, but most tools support them.
+
+JSON has no equivalent, so converting to JSON expands every alias into a full copy. The resulting JSON can be longer than the YAML, but it shows exactly what a program receives. Our YAML to JSON converter applies merge keys and caps alias expansion, which protects you from "billion laughs" files that multiply aliases until the parser runs out of memory.
+
+## Parsing, speed and safety
+
+JSON's grammar fits on a single page, and every mainstream language has a fast, well-tested parser built in. YAML's specification is many times longer, parsers are slower, and different libraries disagree on edge cases such as the 1.1 versus 1.2 type rules.
+
+Safety matters too. Some YAML libraries can construct arbitrary objects from special tags, which has led to remote code execution bugs. In Python, always use `yaml.safe_load` rather than `yaml.load` on untrusted input. JSON parsers only ever produce plain data, so they don't have this class of problem.
+
+Before deploying a hand-edited file, run it through the [YAML validator](/tools/yaml-validator). It lists every syntax error at once, including duplicate keys, which many parsers accept silently by keeping the last value.
+
+## Which one should you use?
+
+Use **JSON** when machines are the main readers:
+
+- API requests and responses, webhooks and message queues.
+- Data files that programs generate and other programs read.
+- Anything where parsing speed or strictness matters, such as logs or caches.
+
+Use **YAML** when people are the main writers:
+
+- Configuration that needs comments explaining why a value is set.
+- Deployment manifests, CI pipelines and infrastructure definitions.
+- Files with repeated blocks that anchors can share.
+
+Many projects use both: an OpenAPI specification is often written in YAML for readability and served as JSON to tools. Converting between them is safe for the data itself; only comments and the choice of anchors are lost on the way to JSON. If you need to go the other way, [What is JSON?](/learn/what-is-json) covers the JSON side in depth, and [Common JSON errors](/learn/common-json-errors) helps when a converted file won't parse.

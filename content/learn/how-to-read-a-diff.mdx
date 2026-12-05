@@ -1,0 +1,118 @@
+---
+title: "How to Read a Diff (Unified Diff Format)"
+description: "Learn to read a unified diff line by line: the --- and +++ headers, @@ hunk markers, context lines, git diff extras and how to compare and apply patches."
+date: "2026-12-05"
+category: "Developer Basics"
+keywords: ["how to read a diff", "unified diff format", "git diff explained", "what does @@ mean in diff", "diff hunk header", "patch file format", "compare two texts"]
+tools: ["text-diff", "json-compare"]
+faqs:
+  - q: "What do the numbers in @@ -12,7 +12,9 @@ mean?"
+    a: "The block starts at line 12 of the old file and covers 7 lines there, and starts at line 12 of the new file and covers 9 lines there. The new version of this block is therefore two lines longer."
+  - q: "Why does a changed line show up as one removed and one added line?"
+    a: "The unified format only has three kinds of line: unchanged, removed and added. An edited line is represented as the old version removed and the new version added. Tools that highlight words inside the line do so on top of the format."
+  - q: "What does \"No newline at end of file\" mean?"
+    a: "The line above that marker is the last line of the file and has no line break after it. It usually appears when one version ends with a newline and the other doesn't, which counts as a change."
+  - q: "What is the difference between git diff and git diff --staged?"
+    a: "git diff shows changes in your working files that are not staged yet. git diff --staged (also called --cached) shows what is staged and will go into the next commit."
+---
+
+A **diff** shows how one version of a text became another. Almost every developer tool speaks the same format for it, the **unified diff**: `git diff`, pull request reviews, patch files and most compare tools. Once you can read its few markers, you can review any change quickly, whether it is code, configuration or a contract.
+
+<KeyTakeaways>
+
+- Lines starting with **`-`** were removed, **`+`** were added, and a **space** means unchanged context.
+- **`---` and `+++`** name the old and new versions.
+- **`@@ -a,b +c,d @@`** says where each block (hunk) sits: line `a`, `b` lines long in the old file; line `c`, `d` lines long in the new one.
+- An **edited line** appears as a removed line followed by an added line.
+- A unified diff is also a **patch**: `git apply` or `patch` can replay it on the original.
+
+</KeyTakeaways>
+
+<ToolCTA slug="text-diff">
+
+Paste two versions of a text to get a unified diff, with removed lines in red, added lines in green and the changed characters inside edited lines highlighted.
+
+</ToolCTA>
+
+## A complete example
+
+Suppose a release checklist changed. Comparing the old and new versions gives this diff:
+
+```diff
+--- Original
++++ Changed
+@@ -1,6 +1,7 @@
+ # Release checklist
+-1. Run the tests
++1. Run the tests and the linter
+ 2. Update the changelog
+ 3. Tag the release
+ 4. Publish to npm
+-5. Announce it
++5. Announce it on the blog
++6. Close the milestone
+```
+
+Read it from the top. The first two lines name the files being compared. The `@@` line says that the block below covers lines 1 to 6 of the old text and lines 1 to 7 of the new one. Then every line of the block follows, each with a one-character prefix: two lines were edited and one line was added at the end.
+
+## The file headers
+
+A diff starts with two header lines:
+
+```diff
+--- a/config/app.yaml
++++ b/config/app.yaml
+```
+
+`---` is the **old** version and `+++` the **new** one. In git the paths carry the prefixes `a/` and `b/`, which is why patches are applied with `-p1`: that strips one leading path component. When a file is created, the old side is `/dev/null`; when it is deleted, the new side is.
+
+`git diff` adds a few lines before the headers. `diff --git a/file b/file` starts the section for one file, and a line like `index 3f2a1c9..8b7d4e0 100644` gives the abbreviated object IDs of the two versions and the file mode. Renames and permission changes get their own lines, such as `rename from` and `new mode`.
+
+## Hunks and the @@ line
+
+A diff doesn't repeat the whole file. It shows only **hunks**: blocks of changed lines with a little unchanged context around them, three lines by default. Each hunk starts with a header:
+
+```diff
+@@ -12,7 +12,9 @@ function checkout(cart) {
+```
+
+Read it as two ranges. `-12,7` means the hunk starts at **line 12 of the old file** and spans **7 lines** there. `+12,9` means it starts at line 12 of the new file and spans 9 lines. The difference, two lines, is the net number of lines this hunk adds.
+
+Two shortcuts are common. When a range covers exactly one line, the count is left out: `@@ -3 +3 @@`. When a range is empty, its count is 0 and the line number points just before the insertion or deletion: `@@ -0,0 +1,4 @@` is a new file with four lines.
+
+Anything after the second `@@` is decoration. Git puts the nearest function or section heading there so you know where in the file the hunk is, but it is not part of the change.
+
+## Removed, added and context lines
+
+Inside a hunk, every line begins with one character:
+
+- A **space**: the line is unchanged and shown only as context.
+- **`-`**: the line exists in the old version only.
+- **`+`**: the line exists in the new version only.
+
+There is no marker for "changed". An edited line is shown as the old line removed followed by the new line added. Good tools pair them up and highlight the characters that differ, which is what our [Text Compare tool](/tools/text-diff) does, but the format itself only knows removals and additions.
+
+One special line can appear: `\ No newline at end of file`. It applies to the line just above it, meaning that line is the last one in the file and has no line break after it. If only one side has the marker, the final line break was added or removed.
+
+## How diffs are computed
+
+Finding the smallest set of removed and added lines that turns one text into another is a classic problem. Most tools, git included, use **Myers' algorithm** (published in 1986), which finds a minimal edit script efficiently when the two texts are mostly similar.
+
+A minimal diff isn't always the most readable one. When a function is moved, or many lines are identical, such as closing braces, the algorithm may pair the "wrong" lines. Git offers alternatives: `git diff --patience` and `git diff --histogram` anchor on lines that occur only once and often produce diffs that match what a human did.
+
+Whitespace is another source of noise. `git diff -w` ignores all whitespace, `git diff -b` ignores changes in the amount of whitespace, and our Text Compare tool has an equivalent Ignore whitespace switch. For structured data, a line diff is the wrong tool altogether: the [JSON Compare tool](/tools/json-compare) compares the parsed values, so reordered keys or different indentation don't count as changes.
+
+## Reviewing and applying patches
+
+A unified diff is also a **patch**: a set of instructions that can be replayed. Save it to a file and apply it to the original with:
+
+```bash
+git apply changes.diff      # inside a git repository
+patch -p1 < changes.diff    # anywhere, stripping the a/ and b/ prefixes
+```
+
+Both tools check the context lines around each hunk before changing anything. If the surrounding lines don't match, the hunk is rejected rather than applied in the wrong place.
+
+When reviewing someone else's change, a few habits help. Read the `@@` headers first to see which parts of the file were touched. Look at the context lines as well as the changes, since a correct-looking addition can be in the wrong function. And for large diffs, ignore whitespace first, so that reformatting doesn't hide the lines that really changed.
+
+If you work with APIs, the same skill applies to their payloads: compare two responses to see exactly which fields changed between versions, and read [Error handling in APIs](/learn/error-handling-in-apis) for how good APIs report those changes to clients.

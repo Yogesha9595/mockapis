@@ -3157,6 +3157,7 @@ export const toolPages: Record<string, ToolPageContent> = {
     formats: [
       "Input: YAML 1.2 with block or flow style, comments, anchors, aliases, multi-line strings and several documents.",
       "Output: JSON with the indentation you chose; keys keep their order from the YAML.",
+      "Merge keys such as <<: *defaults are applied, so the shared settings appear in each block that merges them.",
       "Plain scalars are typed by the YAML 1.2 core schema: true and false become booleans, numbers become numbers, null and ~ become null, and everything else stays a string.",
     ],
     limitations: [

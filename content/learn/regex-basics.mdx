@@ -1,0 +1,121 @@
+---
+title: "Regex Basics: A Practical Beginner's Guide"
+description: "Learn regular expressions step by step: literals, character classes, quantifiers, anchors, groups, flags and lookarounds, with tested patterns and common pitfalls."
+date: "2026-12-05"
+category: "Developer Basics"
+keywords: ["regex basics", "regular expressions tutorial", "regex cheat sheet", "regex for beginners", "regex groups", "greedy vs lazy regex", "javascript regex flags"]
+tools: ["regex-tester"]
+faqs:
+  - q: "What is the difference between .* and .*? in regex?"
+    a: "Both match any run of characters. The first is greedy and takes as much as it can before backing off; the second is lazy and takes as little as possible. On the text (one) and (two), the pattern \\(.*\\) matches everything from the first opening bracket to the last closing one, while \\(.*?\\) matches (one) and (two) separately."
+  - q: "Why does my regex match only the first occurrence?"
+    a: "In JavaScript, a regex without the g (global) flag stops after the first match. Add g to find every match, for example with matchAll or replaceAll."
+  - q: "Is regex the same in every programming language?"
+    a: "The core syntax (classes, quantifiers, anchors, groups) is shared by JavaScript, Python, Java, Go, PHP and most others. Details differ: named group syntax, lookbehind support, Unicode handling and flags. Always test a pattern with the engine your code will use."
+  - q: "Should I validate email addresses with a regex?"
+    a: "Only loosely. A simple pattern can catch obvious typos, but the full address grammar is too complex for a practical regex. The reliable check is sending a confirmation email."
+---
+
+A **regular expression** (regex) is a small pattern language for finding text. It describes what you are looking for, such as "three digits, a dash, four digits", and the regex engine finds every place in a text that fits. Regexes power search and replace in editors, input validation in forms, log filtering, routing rules and data cleanup scripts.
+
+The syntax looks dense at first, but it is built from a handful of pieces. This guide covers them in the order you need them, using JavaScript syntax, which most other languages share.
+
+<KeyTakeaways>
+
+- Most characters match **themselves**; a few, like `.`, `*`, `+`, `?` and brackets, have special meaning and need a backslash to be literal.
+- **Character classes** such as `[a-z]` and `\d` match one character from a set.
+- **Quantifiers** (`*`, `+`, `?`, `{n,m}`) say how many times the previous item repeats; they are **greedy** unless followed by `?`.
+- **Anchors** (`^`, `$`, `\b`) match positions, not characters.
+- **Groups** `( )` capture parts of a match for reuse in replacements.
+- Some patterns can take **exponential time**; test them on long inputs before shipping.
+
+</KeyTakeaways>
+
+<ToolCTA slug="regex-tester">
+
+Type a pattern and some text to see every match highlighted as you type, with positions and capture groups listed, and try a replacement before you put the pattern in code.
+
+</ToolCTA>
+
+## Literal characters and metacharacters
+
+The simplest regex is plain text: `cat` matches the three letters c, a, t wherever they appear, including inside "concatenate". Matching is case-sensitive by default, so `cat` does not match "Cat".
+
+Twelve or so characters are **metacharacters** with special meaning: `.`, `^`, `$`, `*`, `+`, `?`, `(`, `)`, `[`, `]`, `{`, `}`, `|` and the backslash itself. To match one of them literally, put a backslash before it. `3.14` matches "3.14" but also "3x14", because the dot means "any character"; `3\.14` matches only the real number.
+
+The dot matches any single character except a line break. The `|` operator means "or": `cat|dog` matches either word.
+
+## Character classes
+
+Square brackets match **one character from a set**. `[aeiou]` matches any vowel, `[0-9]` any digit and `[A-Za-z]` any ASCII letter. A caret right after the opening bracket negates the set: `[^0-9]` matches any character that is not a digit.
+
+Common sets have shorthand escapes:
+
+- `\d` matches a digit, the same as `[0-9]`; `\D` matches anything else.
+- `\w` matches a word character: a letter, digit or underscore. `\W` is the opposite.
+- `\s` matches whitespace: spaces, tabs and line breaks. `\S` is the opposite.
+
+Note that `\w` and `\d` cover only ASCII by default. To match letters in any language, such as "Grüße" or "мир", use a Unicode property escape like `\p{L}` together with the `u` flag.
+
+## Quantifiers: how many times
+
+A quantifier repeats the item just before it:
+
+- `*` means zero or more times.
+- `+` means one or more times.
+- `?` means zero or one time, which makes the item optional.
+- `{3}` means exactly three times, `{2,4}` between two and four, and `{2,}` two or more.
+
+So `colou?r` matches both "color" and "colour", and `\d{3}-\d{4}` matches "555-0199". To repeat more than one character, wrap them in a group first: `(ha)+` matches "ha", "haha" and "hahaha".
+
+Quantifiers are **greedy**: they take as many characters as possible and only give some back if the rest of the pattern fails. That is often surprising. On the text `"a" and "b"`, the pattern `".*"` matches the whole string from the first quote to the last, not just `"a"`. Adding `?` after a quantifier makes it **lazy**, so `".*?"` matches `"a"` and then `"b"` separately. A negated class, `"[^"]*"`, gives the same result and is often faster.
+
+## Anchors and boundaries
+
+Anchors match a **position** rather than a character. `^` matches the start of the text and `$` the end, so `^\d+$` matches only if the entire input is digits. That makes anchors essential for validation: without them, `\d+` would accept "abc123def" because it finds digits somewhere inside.
+
+With the `m` (multiline) flag, `^` and `$` match at the start and end of every line instead. That is what you want when filtering log files line by line.
+
+`\b` is a **word boundary**: the point between a word character and a non-word character. `\bcat\b` matches "cat" in "the cat sat" but not in "concatenate". It is the simplest way to search for whole words.
+
+## Groups, captures and replacements
+
+Parentheses do two jobs. They **group** items so a quantifier or `|` applies to all of them, and they **capture** the text they matched so you can use it later. In `(\d{4})-(\d{2})-(\d{2})`, matched against "2026-12-05", group 1 is "2026", group 2 is "12" and group 3 is "05".
+
+Captured groups are most useful in replacements. In JavaScript, `$1`, `$2` and so on insert a group's text, and `$&` inserts the whole match. Replacing that date pattern with `$3/$2/$1` turns "2026-12-05" into "05/12/2026".
+
+Numbered groups get hard to follow as a pattern grows, so give them names: `(?<year>\d{4})-(?<month>\d{2})` captures into `year` and `month`, and the replacement can use `$<month>/$<year>`. When you need grouping but not capturing, use `(?:...)`, which keeps group numbers stable.
+
+## Flags
+
+Flags change how the whole pattern behaves. In JavaScript they follow the closing slash, as in `/cat/gi`:
+
+- `g` (global) finds every match instead of stopping at the first.
+- `i` ignores case, so `/cat/i` matches "Cat" and "CAT".
+- `m` (multiline) makes `^` and `$` work per line.
+- `s` (dotAll) lets `.` match line breaks too.
+- `u` (unicode) enables `\p{...}` escapes and treats emoji and other astral characters as one character.
+- `y` (sticky) matches only at the exact current position, which is useful in tokenizers.
+
+Python uses different names for the same ideas, such as `re.IGNORECASE` and `re.MULTILINE`, and has no `g` flag because `re.findall` and `re.sub` already process every match.
+
+## Lookarounds
+
+A **lookaround** checks what comes before or after a position without including it in the match. `(?=...)` is a lookahead and `(?!...)` a negative lookahead; `(?<=...)` and `(?<!...)` are the lookbehind versions.
+
+For example, `\d+(?= USD)` matches "40" in "40 USD" but not in "40 EUR", and the match contains only the number. A classic use is password rules: `^(?=.*\d)(?=.*[a-z]).{8,}$` requires at least one digit, at least one lowercase letter and a length of eight or more, with each lookahead checking one rule from the start of the text.
+
+## Pitfalls and performance
+
+Most regex engines, including the ones in JavaScript, Python and Java, use **backtracking**. When part of a pattern fails, the engine goes back and tries the other ways the earlier parts could have matched. Usually that is fast, but nested quantifiers like `(a+)+` or overlapping alternatives like `(a|a)*` can produce an exponential number of attempts on input that almost matches. This is called **catastrophic backtracking**, and it has taken down production services; when an attacker can trigger it with crafted input, it is known as ReDoS.
+
+A few habits avoid it:
+
+- Avoid nesting quantifiers over the same characters, such as `(\w+)*`.
+- Prefer specific classes like `[^"]*` over `.*` when you know what should not appear.
+- Anchor patterns used for validation, so the engine doesn't retry from every position.
+- Limit input length before matching untrusted text.
+
+Test new patterns on long, nearly matching input. Our [Regex Tester](/tools/regex-tester) runs each pattern in a background worker and stops it after two seconds, so a runaway pattern is reported instead of freezing the page.
+
+Finally, remember that a regex is the wrong tool for nested formats. HTML, JSON and YAML can nest without limit, which regular expressions cannot track reliably. Parse them with a real parser instead: see [What is JSON?](/learn/what-is-json) or [YAML vs JSON](/learn/yaml-vs-json) for the structured side of the problem.

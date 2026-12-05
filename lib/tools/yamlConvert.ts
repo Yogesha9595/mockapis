@@ -22,7 +22,8 @@ const MAX_ALIASES = 1000 // stops "billion laughs" alias bombs from freezing the
 
 async function parseDocuments(input: string) {
   const YAML = await loadYaml()
-  const docs = YAML.parseAllDocuments(input)
+  // merge: apply <<: *anchor merge keys, as Docker Compose and GitLab CI files expect
+  const docs = YAML.parseAllDocuments(input, { merge: true })
   // parseAllDocuments returns an EmptyStream (no documents) for blank input
   const list = Array.isArray(docs) ? docs : []
   const errors = list.flatMap((d) => d.errors.map(issue))
