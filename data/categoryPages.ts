@@ -21,12 +21,12 @@ export type CategoryPage = {
 
 export const categoryPages: Record<string, CategoryPage> = {
   json: {
-    title: "JSON Tools – Format, Validate and Minify JSON Online",
+    title: "JSON Tools – Format, Validate, Compare and Minify JSON",
     h1: "JSON Tools",
     metaDescription:
-      "Free JSON tools that run in your browser: pretty-print JSON, find syntax errors by line and column, minify it and sort its keys. No upload, no sign-up.",
+      "Free JSON tools that run in your browser: pretty-print JSON, find syntax errors by line, compare two documents, minify and sort keys. No upload.",
     intro: [
-      "JSON is the format most APIs, config files and log pipelines use, and most problems with it fall into three jobs: reading it, finding what makes it invalid, making it smaller, and putting it in a stable order for comparison. These four tools cover exactly those jobs, and the formatter and validator add a collapsible tree view for exploring large documents.",
+      "JSON is the format most APIs, config files and log pipelines use, and most problems with it fall into five jobs: reading it, finding what makes it invalid, making it smaller, putting it in a stable order, and seeing what changed between two versions. These five tools cover exactly those jobs, and the formatter and validator add a collapsible tree view for exploring large documents.",
       "Everything is parsed by JavaScript in your browser tab. API responses, tokens and customer records you paste are not sent to a server, which matters when the JSON comes from production.",
     ],
     picks: [
@@ -34,6 +34,7 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "json-validator", when: "A parser rejects your JSON and you need the exact line, column and reason, such as a trailing comma or single quotes." },
       { slug: "json-minify", when: "You want the smallest valid JSON for a request body, an environment variable or a fixture file." },
       { slug: "json-sorter", when: "Two JSON files hold the same data with keys in a different order, and you want a diff that shows only real changes." },
+      { slug: "json-compare", when: "You have two API responses or config versions and need a list of exactly which values changed, by path." },
     ],
     faq: [
       {
@@ -202,15 +203,16 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   text: {
-    title: "Text Tools – Sort Lines, Change Case, Count Words, Lorem Ipsum",
+    title: "Text Tools – Compare, Sort, Change Case, Count Words",
     h1: "Text Tools",
     metaDescription:
-      "Sort lines, change text case, count words and characters, and generate lorem ipsum placeholder text. Free, Unicode-aware text tools that run in your browser.",
+      "Compare two texts, sort lines, change case, count words and generate lorem ipsum placeholder text. Free, Unicode-aware text tools that run in your browser.",
     intro: [
-      "Text tools handle the everyday chores of working with plain text: putting a list in natural order, changing the case of names and identifiers, checking whether a description, post or commit message fits a length limit, and filling a mock-up with placeholder text.",
+      "Text tools handle the everyday chores of working with plain text: spotting what changed between two versions, putting a list in natural order, changing the case of names and identifiers, checking whether a description, post or commit message fits a length limit, and filling a mock-up with placeholder text.",
       "Counting and sorting are Unicode-aware, so an emoji counts as one character and words in non-Latin scripts are counted correctly. The text you paste stays in your browser.",
     ],
     picks: [
+      { slug: "text-diff", when: "You have two versions of a document, config or list and need to see exactly which lines were added, removed or edited." },
       { slug: "text-sort", when: "You have a list of names, keys or file names to put in A–Z or Z–A order, with item2 before item10." },
       { slug: "word-counter", when: "You need word, character, sentence or paragraph counts, for example for a meta description or an essay limit." },
       { slug: "text-case-converter", when: "You need a list of labels as snake_case columns, camelCase variables or Title Case headings." },

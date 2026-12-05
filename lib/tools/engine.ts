@@ -22,6 +22,8 @@ import { parseUrl } from "./urlParse"
 import { generateLorem, type LoremUnit } from "./lorem"
 import { jsonToYaml, validateYaml, yamlToJson } from "./yamlConvert"
 import { validateXml } from "./xmlValidate"
+import { compareText } from "./diff"
+import { compareJson } from "./jsonDiff"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
@@ -33,7 +35,8 @@ export type ToolAction = {
   label: string
   /** Options are the tool's remembered settings; omitted = every option at its default */
   /** Most tools answer synchronously; the code formatters load a parser on first use and return a Promise */
-  run: (input: string, options?: OptionValues) => ToolResult | Promise<ToolResult>
+  /** `second` is the right-hand input of a compare tool (definitions with `second`) */
+  run: (input: string, options?: OptionValues, second?: string) => ToolResult | Promise<ToolResult>
 }
 
 /**
@@ -72,6 +75,12 @@ export type ToolDefinition = {
   verdict?: boolean
   /** Message after a successful run ("editor" layout) */
   successNote?: (input: string, output: string) => string
+  /**
+   * Compare tools: a second input shown next to the first (original left,
+   * changed right). The page then uses the compare workbench and shows the
+   * result as a coloured diff below both inputs.
+   */
+  second?: { label: string; placeholder: string; sample: string }
 }
 
 const jsonBase = {
@@ -170,6 +179,8 @@ const YAML_SAMPLE = [
   "  intervalSeconds: 10",
   "readiness: *probe",
 ].join("\n")
+
+const contextOf = (o?: OptionValues): number | "all" => (o?.context === "all" ? "all" : o?.context === "0" ? 0 : o?.context === "10" ? 10 : 3)
 
 const textInput = { inputLanguage: "plaintext", outputLanguage: "plaintext", accept: ".txt,text/plain" } as const
 
@@ -555,7 +566,23 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     outputLabel: "Sorted JSON",
     sample: '{"version":2,"name":"api","dependencies":{"zod":"^3.23","express":"^4.19","@types/node":"^20"},"author":{"name":"Zoë","email":"zoe@example.com"},"tags":["b","a"]}',
     options: [indentOption],
+  },  "json-compare": {
+    primary: { label: "Compare JSON", run: (a, o, b) => compareJson(a, b, { ignoreArrayOrder: o?.arrayOrder === true }) },
+    inputLabel: "Original JSON",
+    outputLabel: "Differences by path",
+    inputLanguage: "json",
+    outputLanguage: "plaintext",
+    inputPlaceholder: '{"name": "api", "version": 1}',
+    sample: '{\n  "name": "checkout-api",\n  "version": 1,\n  "replicas": 2,\n  "owner": { "team": "payments", "email": "pay@example.com" },\n  "tags": ["eu", "beta"]\n}',
+    second: {
+      label: "Changed JSON",
+      placeholder: '{"name": "api", "version": 2}',
+      sample: '{\n  "version": 2,\n  "name": "checkout-api",\n  "replicas": "3",\n  "owner": { "team": "payments" },\n  "tags": ["eu", "beta", "pci"],\n  "region": "eu-west-1"\n}',
+    },
+    accept: ".json,application/json,text/plain",
+    options: [{ id: "arrayOrder", label: "Ignore array order", type: "toggle", default: false }],
   },
+
   "hash-generator": {
     ...textInput,
     primary: { label: "Generate hashes", run: (i, o) => generateHashes(i, { uppercase: o?.uppercase === true }) },
@@ -655,7 +682,57 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
       },
       { id: "lorem", label: "Start with “Lorem ipsum”", type: "toggle", default: true },
     ],
+  },  "text-diff": {
+    primary: {
+      label: "Compare",
+      run: (a, o, b) =>
+        compareText(a, b, { ignoreWhitespace: o?.whitespace === true, ignoreCase: o?.case === true, context: contextOf(o) }),
+    },
+    inputLabel: "Original text",
+    outputLabel: "Differences (unified diff)",
+    inputLanguage: "plaintext",
+    outputLanguage: "plaintext",
+    inputPlaceholder: "Paste the original text",
+    sample: [
+      "# Release checklist",
+      "1. Run the tests",
+      "2. Update the changelog",
+      "3. Tag the release",
+      "4. Publish to npm",
+      "5. Announce it",
+    ].join("\n"),
+    second: {
+      label: "Changed text",
+      placeholder: "Paste the changed text",
+      sample: [
+        "# Release checklist",
+        "1. Run the tests and the linter",
+        "2. Update the changelog",
+        "3. Tag the release",
+        "4. Publish to npm",
+        "5. Announce it on the blog",
+        "6. Close the milestone",
+      ].join("\n"),
+    },
+    accept: ".txt,.md,.csv,.log,.json,.xml,.yaml,.yml,.js,.ts,.css,.html,text/plain",
+    options: [
+      {
+        id: "context",
+        label: "Context",
+        type: "select",
+        choices: [
+          { value: "3", label: "3 lines" },
+          { value: "0", label: "Changes only" },
+          { value: "10", label: "10 lines" },
+          { value: "all", label: "Whole text" },
+        ],
+        default: "3",
+      },
+      { id: "whitespace", label: "Ignore whitespace", type: "toggle", default: false },
+      { id: "case", label: "Ignore case", type: "toggle", default: false },
+    ],
   },
+
 
 
   /* ---------------- CODE FORMATTERS (Prettier) ---------------- */

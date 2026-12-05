@@ -4,6 +4,7 @@ import { ArrowRight, Check, Info } from "lucide-react"
 import Breadcrumb from "@/components/Breadcrumb"
 import { ToolLayout } from "@/components/tools/ToolLayout"
 import ToolWorkbench from "@/components/tools/ToolWorkbench"
+import CompareWorkbench from "@/components/tools/CompareWorkbench"
 import { Card } from "@/components/ui/Card"
 import Badge from "@/components/ui/Badge"
 import { liveToolLinks, toolCategories, categoryHref, type ToolLink } from "@/data/tools"
@@ -77,7 +78,11 @@ export default function ToolPage({ slug, category, content }: ToolPageProps) {
         description={content.intro}
         badges={<Badge variant="success">Runs in your browser</Badge>}
       >
-        <ToolWorkbench slug={slug} trackUsage={content.trackUsage === true} />
+        {definition?.second ? (
+          <CompareWorkbench slug={slug} trackUsage={content.trackUsage === true} />
+        ) : (
+          <ToolWorkbench slug={slug} trackUsage={content.trackUsage === true} />
+        )}
 
         {/* ---------------- CONTENT BELOW THE TOOL ---------------- */}
         {/* grid-cols-1 = minmax(0,1fr): without it the implicit column grows to the widest example line on phones */}
@@ -86,7 +91,12 @@ export default function ToolPage({ slug, category, content }: ToolPageProps) {
             {content.about && <About paragraphs={content.about} />}
             <HowToUse steps={content.howTo} />
             {definition && (
-              <Examples examples={content.examples} inputLabel={definition.inputLabel} outputLabel={definition.outputLabel} />
+              <Examples
+                examples={content.examples}
+                inputLabel={definition.inputLabel}
+                secondLabel={definition.second?.label}
+                outputLabel={definition.outputLabel}
+              />
             )}
             <CommonErrors errors={content.errors} />
             <FormatsAndLimits formats={content.formats} limitations={content.limitations} />
@@ -171,10 +181,13 @@ function FormatsAndLimits({ formats, limitations }: { formats: string[]; limitat
 function Examples({
   examples,
   inputLabel,
+  secondLabel,
   outputLabel,
 }: {
   examples: ToolExample[]
   inputLabel: string
+  /** Compare tools: label of the second input */
+  secondLabel?: string
   outputLabel: string
 }) {
   const pre = "max-h-72 overflow-auto rounded-control border border-border bg-surface p-3 font-mono text-xs leading-relaxed text-foreground sm:text-sm"
@@ -194,7 +207,13 @@ function Examples({
                 </figcaption>
                 <pre className={pre} tabIndex={0}><code>{ex.input}</code></pre>
               </figure>
-              <figure className="min-w-0">
+              {ex.input2 !== undefined && (
+                <figure className="min-w-0">
+                  <figcaption className="mb-1.5 text-sm font-medium text-foreground">{secondLabel}</figcaption>
+                  <pre className={pre} tabIndex={0}><code>{ex.input2}</code></pre>
+                </figure>
+              )}
+              <figure className={ex.input2 !== undefined ? "min-w-0 md:col-span-2" : "min-w-0"}>
                 <figcaption className="mb-1.5 text-sm font-medium text-foreground">{ex.error ? "Error message" : outputLabel}</figcaption>
                 <pre className={pre} tabIndex={0}><code>{ex.output}</code></pre>
               </figure>

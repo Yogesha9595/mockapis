@@ -18,6 +18,8 @@ export type ToolExample = {
   /** One or two sentences explaining what the example shows */
   note: string
   input: string
+  /** Compare tools: the second (changed) input */
+  input2?: string
   /** Exact output (or error message when `error` is true) of the action */
   output: string
   /** Label of the action used, when it is not the primary one */
@@ -41,6 +43,8 @@ export type ToolError = {
   fix: string
   /** Input that makes the primary action fail with exactly `message` (checked by tests) */
   verifyWith?: string
+  /** Compare tools: second input for `verifyWith` */
+  verifyWith2?: string
 }
 
 export type ToolPageContent = {
@@ -3642,6 +3646,175 @@ export const toolPages: Record<string, ToolPageContent> = {
       },
     ],
     related: ["html-minify", "css-formatter", "javascript-formatter", "html-escape"],
+  },
+
+  "text-diff": {
+    title: "Text Compare – Online Diff Checker for Two Texts",
+    h1: "Text Compare (Diff Checker)",
+    metaDescription:
+      "Compare two texts and see every added, removed and changed line, with the changed words highlighted. Ignore whitespace or case, download a unified diff.",
+    intro:
+      "Paste two versions of a text side by side and see exactly which lines were added, removed or changed, with the changed characters highlighted.",
+    about: [
+      "A diff checker answers the question \"what changed?\" for anything written in lines: config files, code, contracts, copy for a web page, or two exports that should match. This one uses the Myers algorithm, the same approach as git diff, so it finds the smallest set of added and removed lines that turns the original into the changed version.",
+      "Removed lines are shown in red with a minus sign, added lines in green with a plus sign, and when a line was edited the characters that differ are marked inside it. The result is a standard unified diff that you can copy or download as a .diff file and apply with patch or git apply.",
+    ],
+    howTo: [
+      "Paste the original on the left and the changed version on the right, or upload a file into either side.",
+      "Choose how much unchanged context to show, and whether whitespace or letter case should count.",
+      "Press Compare, or Ctrl+Enter, and read the highlighted differences below the two boxes.",
+      "Use Swap sides to see the change the other way round, or download the result as a .diff file.",
+    ],
+    formats: [
+      "Input: any plain text, up to 5 MB per file; Windows (CRLF) and Unix (LF) line endings compare as equal.",
+      "Output: a unified diff with --- and +++ headers, @@ markers giving the line numbers of each block, and lines prefixed with -, + or a space.",
+      "Context: 3 unchanged lines around each change by default, or none, 10, or the whole text.",
+    ],
+    limitations: [
+      "The comparison is line by line; a change inside a very long single line, such as minified code, shows as one removed and one added line.",
+      "Lines that moved are reported as removed in one place and added in another, as in git.",
+      "When two texts differ in thousands of places, the differing middle part is shown as replaced as a whole rather than matched line by line.",
+    ],
+    examples: [
+      {
+        title: "An edited checklist",
+        note: "Two lines were edited and one was added at the end. The edited lines appear as a removed and an added pair, with three lines of unchanged context around them.",
+        input: "# Release checklist\n1. Run the tests\n2. Update the changelog\n3. Tag the release\n4. Publish to npm\n5. Announce it",
+        input2:
+          "# Release checklist\n1. Run the tests and the linter\n2. Update the changelog\n3. Tag the release\n4. Publish to npm\n5. Announce it on the blog\n6. Close the milestone",
+        output:
+          "--- Original\n+++ Changed\n@@ -1,6 +1,7 @@\n # Release checklist\n-1. Run the tests\n+1. Run the tests and the linter\n 2. Update the changelog\n 3. Tag the release\n 4. Publish to npm\n-5. Announce it\n+5. Announce it on the blog\n+6. Close the milestone",
+      },
+      {
+        title: "Ignoring whitespace in a config file",
+        note: "With Ignore whitespace on and context set to changes only, the reformatted port line no longer counts, and only the real change to user remains.",
+        input: "host = db1\nport=5432\nuser = app",
+        input2: "host = db1\nport = 5432\nuser = admin",
+        options: { whitespace: true, context: "0" },
+        output: "--- Original\n+++ Changed\n@@ -3 +3 @@\n-user = app\n+user = admin",
+      },
+    ],
+    errors: [
+      {
+        message: "Paste the changed text in the right box to compare it with the original.",
+        cause: "Only the left box has text.",
+        fix: "Paste the second version on the right, or upload it with the Upload button above that box.",
+        verifyWith: "original only",
+      },
+      {
+        message: "Every line shows as changed",
+        cause: "The two texts differ in something invisible on every line, usually trailing spaces, tabs versus spaces, or text converted to another encoding.",
+        fix: "Turn on Ignore whitespace. If that doesn't help, check that both files were saved with the same encoding.",
+      },
+    ],
+    faq: [
+      {
+        question: "How do I read the @@ lines?",
+        answer:
+          "They mark where each block of changes sits. @@ -3,2 +3,4 @@ means the block covers 2 lines starting at line 3 of the original and 4 lines starting at line 3 of the changed text.",
+      },
+      {
+        question: "Can I apply the result as a patch?",
+        answer:
+          "The download is a standard unified diff, so git apply or patch -p0 can apply it to the original file once the --- and +++ lines name the real file paths.",
+      },
+      {
+        question: "Does Ignore whitespace remove spaces from my text?",
+        answer:
+          "Nothing is removed from the output. The setting only decides whether two lines count as equal, like git diff -w, and the lines are shown as you wrote them.",
+      },
+      {
+        question: "Are the texts uploaded to compare them?",
+        answer:
+          "They stay in your browser. The diff is computed by the page's JavaScript, so confidential contracts or configuration never leave your device.",
+      },
+    ],
+    related: ["json-compare", "text-sort", "word-counter", "text-case-converter"],
+  },
+
+  "json-compare": {
+    title: "JSON Compare – Diff Two JSON Documents by Path",
+    h1: "JSON Compare",
+    metaDescription:
+      "Compare two JSON documents and list every changed, added and removed value by path, such as $.owner.email. Key order and formatting are ignored.",
+    intro:
+      "Find out how two JSON documents really differ: each changed, added or removed value is listed with its path, while key order and formatting are ignored.",
+    about: [
+      "A line-by-line diff of JSON is noisy: reordered keys, different indentation or a reformatted file make everything look changed. This tool parses both documents and compares the data itself, so the result lists only real differences, each with a path like $.owner.email or $.tags[2].",
+      "Changed values show the old and new value, and a type change, such as the number 2 becoming the string \"3\", is called out because it often breaks clients. Arrays are compared position by position, or, with Ignore array order, as unordered lists where only added and removed items count.",
+    ],
+    howTo: [
+      "Paste the original JSON on the left and the changed JSON on the right, or upload two .json files.",
+      "Turn on Ignore array order if the order of list items doesn't matter, such as for tags or roles.",
+      "Press Compare JSON and read the list of differences.",
+      "Copy or download the list to put in a ticket or code review.",
+    ],
+    formats: [
+      "Input: two valid JSON documents of any shape, including arrays at the top level.",
+      "Output: one line per difference: ~ for a changed value, - for a value only in the original, + for a value only in the changed document.",
+      "Paths start at $ for the root; object keys follow a dot, or sit in brackets and quotes when they contain spaces or symbols, and array items use [index].",
+    ],
+    limitations: [
+      "With array order respected, inserting one item at the start of an array reports every following item as changed.",
+      "Ignore array order works on whole items, so an object in a list that changed one field shows as one removed and one added item.",
+      "Numbers beyond 2^53 are compared after JavaScript has rounded them, so tiny differences in very large integers can go unnoticed.",
+    ],
+    examples: [
+      {
+        title: "A service config after a release",
+        note: "Key order differs but doesn't count. The replicas value changed type from number to string, one field was removed and two values were added.",
+        input: '{\n  "name": "checkout-api",\n  "version": 1,\n  "replicas": 2,\n  "owner": { "team": "payments", "email": "pay@example.com" },\n  "tags": ["eu", "beta"]\n}',
+        input2: '{\n  "version": 2,\n  "name": "checkout-api",\n  "replicas": "3",\n  "owner": { "team": "payments" },\n  "tags": ["eu", "beta", "pci"],\n  "region": "eu-west-1"\n}',
+        output:
+          '~ $.version: 1 → 2\n~ $.replicas: 2 → "3" (number → string)\n- $.owner.email: "pay@example.com"\n+ $.tags[2]: "pci"\n+ $.region: "eu-west-1"',
+      },
+      {
+        title: "Roles compared as an unordered list",
+        note: "With Ignore array order on, the reordered roles don't matter; only dev, which disappeared, and qa, which is new, are reported. [*] marks a list item without a fixed position.",
+        input: '{"roles":["admin","dev","ops"],"active":true}',
+        input2: '{"active":true,"roles":["ops","admin","qa"]}',
+        options: { arrayOrder: true },
+        output: '- $.roles[*]: "dev"\n+ $.roles[*]: "qa"',
+      },
+    ],
+    errors: [
+      {
+        message: "Original (left): Invalid JSON: Expected double-quoted property name in JSON at position 7 (line 1 column 8)",
+        cause: "The left document has a syntax error, here a comma after the last property; the prefix tells you which side to fix.",
+        fix: "Remove the trailing comma, or format the document with the JSON formatter to locate the problem.",
+        verifyWith: '{"a":1,}',
+        verifyWith2: '{"a":2}',
+      },
+      {
+        message: "Paste the changed JSON in the right box to compare it with the original.",
+        cause: "The right box is empty.",
+        fix: "Paste the second document, or use Upload above the right box.",
+        verifyWith: '{"a":1}',
+      },
+    ],
+    faq: [
+      {
+        question: "Why doesn't a different key order count as a change?",
+        answer:
+          "JSON objects are unordered by definition, and parsers don't promise to keep key order. Two objects with the same keys and values are the same data, so only real value changes are listed.",
+      },
+      {
+        question: "What does the $ at the start of each path mean?",
+        answer:
+          "It stands for the root of the document, as in JSONPath. $.owner.email is the email field inside the owner object, and $.tags[2] is the third item of the tags array.",
+      },
+      {
+        question: "When should I ignore array order?",
+        answer:
+          "Turn it on for lists that behave like sets, such as tags, roles or permissions. Leave it off for lists where position matters, like steps, rows or a sorted ranking.",
+      },
+      {
+        question: "Can I compare two API responses?",
+        answer:
+          "Paste one response on each side. Volatile fields such as timestamps or request IDs will show up as changed, which tells you exactly which fields to ignore in a test.",
+      },
+    ],
+    related: ["text-diff", "json-formatter", "json-sorter", "json-validator"],
   },
 
   "text-case-converter": {

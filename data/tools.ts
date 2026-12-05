@@ -33,7 +33,7 @@ export const tools: Tool[] = [
 { slug:"json-minify", name:"JSON Minifier", description:"Minify JSON data to reduce file size.", category:"json", status:"live"},
 { slug:"json-sorter", name:"JSON Sorter", description:"Sort JSON object keys alphabetically at every level, A to Z or Z to A.", category:"json", status:"live"},
 // placeholder: "coming soon"
-{ slug:"json-compare", name:"JSON Compare Tool", description:"Compare two JSON objects and find differences.", category:"json", status:"planned"},
+{ slug:"json-compare", name:"JSON Compare (Diff)", description:"Compare two JSON documents and list every changed, added and removed value by path.", category:"json", status:"live"},
 // placeholder: engine returns "Conversion ... initiated (Library required)"
 { slug:"json-to-csv", name:"JSON to CSV Converter", description:"Turn a JSON array of objects into CSV, with nested fields flattened into columns.", category:"converter", status:"live"},
 { slug:"csv-to-json", name:"CSV to JSON Converter", description:"Convert CSV with a header row into a JSON array of objects.", category:"converter", status:"live"},
@@ -89,7 +89,7 @@ export const tools: Tool[] = [
 
 /* ---------------- TEXT TOOLS ---------------- */
 
-{ slug:"text-diff", name:"Text Compare Tool", description:"Compare two texts and highlight differences.", category:"text", status:"planned"},
+{ slug:"text-diff", name:"Text Compare (Diff Checker)", description:"Compare two texts line by line and see what was added, removed or changed.", category:"text", status:"live"},
 { slug:"text-sort", name:"Text Sort Tool", description:"Sort text lines alphabetically.", category:"text", status:"live"},
 // partial: only converts to UPPERCASE
 { slug:"lorem-ipsum-generator", name:"Lorem Ipsum Generator", description:"Generate lorem ipsum placeholder paragraphs, sentences or words.", category:"text", status:"live"},

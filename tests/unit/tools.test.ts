@@ -15,7 +15,7 @@ test("every live generic tool has a definition whose example works", async () =>
   for (const tool of tools.filter(isLive)) {
     const def = getToolDefinition(tool.slug)
     assert.ok(def, `${tool.slug} is live but has no definition`)
-    const result = await def.primary.run(def.sample)
+    const result = await def.primary.run(def.sample, undefined, def.second?.sample)
     assert.ok(result.ok, `${tool.slug} example failed: ${!result.ok && result.error}`)
     assert.ok(result.output.length > 0, `${tool.slug} example produced empty output`)
   }
@@ -37,7 +37,7 @@ test("liveToolLinks returns only working tools with real routes", () => {
     assert.match(link.href, /^\/tools\/[a-z0-9-]+$/)
   }
   // Partial/planned tools never appear, standalone hrefs are used as-is
-  assert.ok(!links.some((l) => l.slug === "json-compare" || l.slug === "schema-validator"))
+  assert.ok(!links.some((l) => l.slug === "regex-tester" || l.slug === "schema-validator"))
   assert.equal(links.find((l) => l.slug === "view-source")?.href, "/tools/view-source")
   // Category pages are only linked when they contain a working generic tool
   assert.equal(categoryHref("json"), "/tools/category/json")
