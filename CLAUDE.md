@@ -95,7 +95,8 @@ tests/e2e/               Browser tests (Playwright) and the static server they u
   `public/ads.txt`. An ad with an empty slot ID renders nothing; `npm run dev` or `NEXT_PUBLIC_AD_PREVIEW=1`
   shows placeholders. GA4 only loads in production builds with `NEXT_PUBLIC_GA_ID` set. Per-tool events are
   enabled with `trackUsage: true` in `data/toolPages.ts` and send only the slug and action, never input.
-- **Navigation:** `components/nav/navData.ts`. Header, footer, homepage and search are all built from
+- **Navigation:** `components/nav/navData.ts`. Header, footer (including the categorised tool directory above it,
+  `components/nav/ToolDirectory.tsx`), homepage and search are all built from
   `liveToolLinks()` in `data/tools.ts`, so only `status: "live"` tools are ever linked.
 
 ## How a new tool is added today (generic /tools/[slug] route)

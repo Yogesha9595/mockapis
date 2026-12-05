@@ -29,7 +29,7 @@ const FEATURED = [
   "jwt-decoder",
   "uuid-generator",
   "timestamp-converter",
-  "view-source",
+  "json-to-csv",
 ]
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
@@ -90,8 +90,8 @@ export default function Home() {
             Online tools for everyday developer tasks
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-            Format and validate JSON, encode and decode Base64 or URLs, inspect JWTs, generate UUIDs and convert
-            timestamps. Fast, free and private: your data stays on your device.
+            Format and validate JSON, convert between JSON, CSV and XML, encode and decode Base64 or URLs, inspect
+            JWTs, generate UUIDs and convert timestamps. Fast, free and private: your data stays on your device.
           </p>
         </div>
 

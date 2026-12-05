@@ -10,7 +10,7 @@ import { getAllArticles } from "@/lib/blog/getAllArticles"
  */
 
 export const metadata: Metadata = pageMetadata({
-  title: "About DevUtilities Lab",
+  title: "About Us",
   description:
     "DevUtilities Lab makes free developer tools that run entirely in your browser, plus practical guides with tested examples. How we work, how we're funded, and how to reach us.",
   path: "/about",

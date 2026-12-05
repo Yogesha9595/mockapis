@@ -6,7 +6,7 @@ import ToolsHub from "./ToolsHub"
 export const metadata: Metadata = pageMetadata({
   title: "All Developer Tools",
   description:
-    "Browse every free tool on DevUtilities Lab: JSON formatter and validator, Base64 and URL encoders, JWT decoder, UUID generator, timestamp converter, text tools and HTML, CSS and XML minifiers.",
+    "Every free tool on DevUtilities Lab: JSON formatter and validator, JSON/CSV/XML converters, Base64, URL and HTML encoders, JWT decoder, UUIDs and minifiers.",
   path: "/tools",
 })
 

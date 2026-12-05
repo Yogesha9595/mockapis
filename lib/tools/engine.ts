@@ -8,6 +8,9 @@ import { countWords, sortLines } from "./text"
 import { convertTimestamp } from "./timestamp"
 import { urlDecode, urlEncode } from "./url"
 import { generateUuids } from "./uuid"
+import { csvToJson, jsonToCsv } from "./csv"
+import { formatXml, jsonToXml, xmlToJson } from "./xml"
+import { htmlEscape, htmlUnescape } from "./htmlEscape"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
@@ -269,6 +272,103 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
       "</catalog>",
     ].join("\n"),
     accept: ".xml,.svg,.rss,.atom,application/xml,text/xml,text/plain",
+  },
+
+  /* ---------------- CONVERTERS ---------------- */
+  "json-to-csv": {
+    primary: { label: "Convert", run: (i, o) => jsonToCsv(i, o?.delimiter === "semicolon" ? ";" : o?.delimiter === "tab" ? "\t" : ",") },
+    inputLabel: "JSON input",
+    outputLabel: "CSV",
+    inputLanguage: "json",
+    outputLanguage: "plaintext",
+    inputPlaceholder: '[{"id": 1, "name": "Ada"}]',
+    sample:
+      '[{"id":1,"name":"Ada Lovelace","email":"ada@example.com","address":{"city":"London","country":"UK"},"tags":["admin","author"]},' +
+      '{"id":2,"name":"Grace Hopper, Rear Adm.","email":null,"address":{"city":"Arlington","country":"US"},"tags":[]}]',
+    accept: ".json,application/json,text/plain",
+    options: [
+      {
+        id: "delimiter",
+        label: "Delimiter",
+        type: "select",
+        choices: [
+          { value: "comma", label: "Comma" },
+          { value: "semicolon", label: "Semicolon" },
+          { value: "tab", label: "Tab" },
+        ],
+        default: "comma",
+      },
+    ],
+  },
+  "csv-to-json": {
+    primary: { label: "Convert", run: (i) => csvToJson(i) },
+    extra: [{ label: "Convert (keep all values as text)", run: (i) => csvToJson(i, { inferTypes: false }) }],
+    inputLabel: "CSV input (first row = column names)",
+    outputLabel: "JSON",
+    inputLanguage: "plaintext",
+    outputLanguage: "json",
+    inputPlaceholder: "name,age\nAda,36",
+    sample: 'id,name,city,active,zip\n1,Ada Lovelace,"London, UK",true,007\n2,"Grace ""Amazing"" Hopper",Arlington,false,22201',
+    accept: ".csv,.tsv,text/csv,text/tab-separated-values,text/plain",
+  },
+  "xml-to-json": {
+    primary: { label: "Convert", run: (i) => xmlToJson(i) },
+    inputLabel: "XML input",
+    outputLabel: "JSON",
+    inputLanguage: "xml",
+    outputLanguage: "json",
+    inputPlaceholder: "<catalog>…</catalog>",
+    sample: [
+      "<catalog>",
+      "  <book id=\"bk101\" lang=\"en\">",
+      "    <title>XML Developer's Guide</title>",
+      "    <price currency=\"USD\">44.95</price>",
+      "  </book>",
+      "  <book id=\"bk102\" lang=\"hi\">",
+      "    <title>हिंदी पुस्तक</title>",
+      "    <price currency=\"INR\">499</price>",
+      "  </book>",
+      "</catalog>",
+    ].join("\n"),
+    accept: ".xml,application/xml,text/xml,text/plain",
+  },
+  "json-to-xml": {
+    primary: { label: "Convert", run: jsonToXml },
+    inputLabel: "JSON input",
+    outputLabel: "XML",
+    inputLanguage: "json",
+    outputLanguage: "xml",
+    inputPlaceholder: '{"order": {"@id": "A-1", "item": "Tea"}}',
+    sample: '{"order":{"@id":"A-1001","customer":"Ada & Co","items":[{"sku":"TEA-01","qty":2},{"sku":"MUG-07","qty":1}],"gift":true,"note":null}}',
+    accept: ".json,application/json,text/plain",
+  },
+
+  /* ---------------- XML ---------------- */
+  "xml-formatter": {
+    primary: { label: "Format", run: (i, o) => formatXml(i, indentOf(o)) },
+    extra: [{ label: "Minify", run: minifyXml }],
+    inputLabel: "XML input",
+    outputLabel: "Formatted XML",
+    inputLanguage: "xml",
+    outputLanguage: "xml",
+    inputPlaceholder: "<?xml version=\"1.0\"?> …",
+    sample:
+      '<?xml version="1.0" encoding="UTF-8"?><!-- Store --><store><book id="bk101" lang="en"><title>XML Developer\'s Guide</title><price currency="USD">44.95</price></book>' +
+      '<book id="bk102"><title>Fish &amp; Chips</title><description>A <b>quick</b> guide.</description></book></store>',
+    accept: ".xml,.svg,.rss,.atom,application/xml,text/xml,text/plain",
+    options: [indentOption],
+  },
+
+  /* ---------------- ESCAPERS ---------------- */
+  "html-escape": {
+    ...textInput,
+    primary: { label: "Escape", run: htmlEscape },
+    extra: [{ label: "Unescape", run: htmlUnescape }],
+    inputLabel: "Text or HTML",
+    outputLabel: "Result",
+    inputPlaceholder: `<a href="/?q=1&page=2">Tom's page</a>`,
+    sample: `<p class="note">Fish & chips < £5 — "Tom's" café</p>`,
+    accept: ".html,.htm,.txt,text/html,text/plain",
   },
 
   /* ---------------- TEXT ---------------- */

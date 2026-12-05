@@ -1337,6 +1337,525 @@ export const toolPages: Record<string, ToolPageContent> = {
     ],
     related: ["html-minify", "css-minify", "json-minify", "json-formatter"],
   },
+
+  /* ======================================================================
+     CONVERTERS
+     ====================================================================== */
+
+  "json-to-csv": {
+    title: "JSON to CSV Converter – Flatten JSON to a Spreadsheet",
+    h1: "JSON to CSV Converter",
+    metaDescription:
+      "Convert a JSON array of objects to CSV online. Nested objects become dotted columns, values are quoted per RFC 4180. Comma, semicolon or tab. Converted locally in your browser.",
+    intro:
+      "Turn a JSON array of objects into CSV with a header row, ready for Excel, Google Sheets or a database import.",
+    about: [
+      "A JSON to CSV converter turns each object in a JSON array into one CSV row and each distinct key into a column. This tool collects the columns from every object (not just the first), so rows with extra or missing keys still line up; a missing value becomes an empty cell.",
+      "Nested objects are flattened into dotted column names such as address.city, and arrays are written into a single cell as JSON text. The conversion happens in your browser tab, so the data you paste is never uploaded.",
+    ],
+    howTo: [
+      "Paste a JSON array of objects, upload a .json file, or press Load example.",
+      "Pick the delimiter: comma for most tools, semicolon for spreadsheets in locales that use a decimal comma, or tab for TSV.",
+      "Press Convert; the note under the result shows how many rows and columns were written.",
+      "Copy the CSV or download it and open it in your spreadsheet app.",
+    ],
+    formats: [
+      "Input: a JSON array of objects, or a single object (converted to one row).",
+      "Output: CSV with a header row. Fields that contain the delimiter, a double quote, a line break or leading or trailing spaces are wrapped in double quotes, and inner quotes are doubled (RFC 4180).",
+      "Column order follows the order in which keys first appear across all objects.",
+    ],
+    limitations: [
+      "Arrays are not expanded into extra rows or columns; a tags array is written as JSON text such as [\"admin\",\"author\"] inside one cell.",
+      "null becomes an empty cell, so null and an empty string look the same in the CSV.",
+      "Top-level arrays of numbers or strings are rejected, because there are no column names to use.",
+      "No byte order mark is added. If Excel shows accented letters wrongly, use its Data > From Text/CSV import and choose UTF-8.",
+    ],
+    examples: [
+      {
+        title: "Nested address flattened",
+        note: "The address object turns into two columns, address.city and address.zip, so each user fits on one row.",
+        input: '[{"id":1,"name":"Ada","address":{"city":"London","zip":"W1"}},{"id":2,"name":"Grace","address":{"city":"Arlington","zip":"22201"}}]',
+        output: "id,name,address.city,address.zip\n1,Ada,London,W1\n2,Grace,Arlington,22201",
+      },
+      {
+        title: "Commas and quotes inside values",
+        note: "A comma inside a product name and quotes inside a note force those fields into double quotes. The null note becomes an empty last field.",
+        input: '[{"product":"Mug, large","note":"Say \\"hi\\""},{"product":"Tea","note":null}]',
+        output: 'product,note\n"Mug, large","Say ""hi"""\nTea,',
+      },
+    ],
+    errors: [
+      {
+        message: 'Item 1 of the array is not an object. Each row must be an object such as {"name": "Ada"}.',
+        cause: "The array holds plain values such as numbers or strings, so there are no keys to turn into columns.",
+        fix: 'Wrap each value in an object, for example [{"value": 1}, {"value": 2}].',
+        verifyWith: "[1, 2, 3]",
+      },
+      {
+        message: "The JSON array is empty, so there are no rows to convert.",
+        cause: "The input is [] (often an API response with no results).",
+        fix: "Check the request or filter that produced the data, then paste a response that has at least one object.",
+        verifyWith: "[]",
+      },
+      {
+        message: "A JSON syntax error with a line and column",
+        cause: "The input is not valid JSON: a trailing comma, single quotes or an unquoted key are the usual culprits.",
+        fix: "Run the input through the JSON Validator to find and fix the error, then convert again.",
+      },
+    ],
+    faq: [
+      {
+        question: "How are nested JSON objects converted to CSV columns?",
+        answer:
+          "Each nested key path becomes one column joined with dots, so {\"address\": {\"city\": \"Pune\"}} becomes a column named address.city. Nesting of any depth is flattened the same way.",
+      },
+      {
+        question: "What happens when objects have different keys?",
+        answer:
+          "Every key found in any object becomes a column. Objects that lack a key get an empty cell in that column, so no data is dropped and no row shifts.",
+      },
+      {
+        question: "Which delimiter should I choose for Excel?",
+        answer:
+          "Comma works for Excel in English locales. In locales where the decimal separator is a comma (much of Europe and South America), Excel expects semicolons, so pick Semicolon there.",
+      },
+      {
+        question: "Can I convert the CSV back to JSON?",
+        answer:
+          "Yes, the CSV to JSON converter reads the header row back as keys. Dotted column names stay flat keys such as \"address.city\" rather than becoming nested objects again.",
+      },
+    ],
+    related: ["csv-to-json", "json-formatter", "json-validator", "json-to-xml"],
+  },
+
+  "csv-to-json": {
+    title: "CSV to JSON Converter – Header Row to JSON Objects",
+    h1: "CSV to JSON Converter",
+    metaDescription:
+      "Convert CSV to a JSON array of objects online. Detects comma, semicolon, tab or pipe, handles quoted fields and line breaks, and types numbers. Nothing is uploaded.",
+    intro:
+      "Turn CSV or TSV with a header row into a JSON array of objects, with numbers and booleans typed or every value kept as text.",
+    about: [
+      "A CSV to JSON converter reads the first row as column names and turns every following row into a JSON object with those names as keys. This tool follows RFC 4180, so quoted fields may contain the delimiter, doubled quotes and even line breaks.",
+      "The delimiter is detected from the header row (comma, semicolon, tab or pipe). By default 12 becomes a number and true becomes a boolean; values that would lose information, such as 007 or a 19-digit ID, stay strings.",
+    ],
+    howTo: [
+      "Paste CSV whose first row holds the column names, upload a .csv or .tsv file, or press Load example.",
+      "Press Convert to get typed values, or Convert (keep all values as text) when every value must stay a string.",
+      "Read the note under the output to confirm the row count, column count and detected delimiter.",
+      "Copy the JSON or download it as a .json file.",
+    ],
+    formats: [
+      "Input: CSV or TSV with a header row, separated by comma, semicolon, tab or pipe. A leading byte order mark is ignored, and both Windows (CRLF) and Unix (LF) line endings work.",
+      "Output: a JSON array with one object per data row, indented with 2 spaces.",
+      "Typing: whole numbers within JavaScript's safe range, decimals, true, false and null are converted; everything else, including empty cells, stays a string.",
+    ],
+    limitations: [
+      "The first row is always treated as the header. Duplicate column names get a suffix (name, name_2) and blank ones become column1, column2 and so on.",
+      "Rows with fewer fields than the header get empty strings for the missing columns; rows with more fields are an error.",
+      "Dotted headers such as address.city are not turned back into nested objects.",
+      "The delimiter is guessed from the first line only, so a header with a single column always counts as comma-separated.",
+    ],
+    examples: [
+      {
+        title: "Numbers and booleans typed",
+        note: "price becomes a JSON number and in_stock a boolean, while the SKU codes stay strings.",
+        input: "sku,price,in_stock\nTEA-01,4.5,true\nMUG-07,12,false",
+        output:
+          '[\n  {\n    "sku": "TEA-01",\n    "price": 4.5,\n    "in_stock": true\n  },\n  {\n    "sku": "MUG-07",\n    "price": 12,\n    "in_stock": false\n  }\n]',
+      },
+      {
+        title: "Keeping ZIP codes as text",
+        note: "With every value kept as text, the ID is the string \"1\" and the ZIP code keeps its leading zero.",
+        action: "Convert (keep all values as text)",
+        input: "id,zip\n1,02134\n2,10001",
+        output: '[\n  {\n    "id": "1",\n    "zip": "02134"\n  },\n  {\n    "id": "2",\n    "zip": "10001"\n  }\n]',
+      },
+    ],
+    errors: [
+      {
+        message: "Row 2 has 3 fields but the header has 2. Check for an unquoted comma inside a value.",
+        cause: "A value contains the delimiter but is not wrapped in double quotes, so it was split into two fields.",
+        fix: "Quote that value (\"Smith, Jr.\") or export the file again with quoting turned on.",
+        verifyWith: "a,b\n1,2,3",
+      },
+      {
+        message: 'A quoted field that starts on line 2 is never closed with ".',
+        cause: "A field opens with a double quote but the closing quote is missing, so the rest of the file looks like one value.",
+        fix: "Add the closing quote on the line named in the error. A literal quote inside a quoted field must be written twice (\"\").",
+        verifyWith: 'name,quote\nAda,"Hello',
+      },
+      {
+        message: "Enter CSV with a header row first.",
+        cause: "The input box is empty or contains only spaces and blank lines.",
+        fix: "Paste the CSV text or upload the file before converting.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "Why did my ZIP code or phone number lose its leading zero?",
+        answer:
+          "It didn't here: values with a leading zero such as 007 stay strings even with typing on. If you want every column as a string, press Convert (keep all values as text).",
+      },
+      {
+        question: "Does it handle semicolon-separated files from Excel?",
+        answer:
+          "Yes. The header row is checked for commas, semicolons, tabs and pipes, and the most frequent one is used; the note under the result tells you which. A value like 7,500,000 in a semicolon file is kept as one string.",
+      },
+      {
+        question: "Can a CSV field contain a line break?",
+        answer:
+          "Yes, when the field is wrapped in double quotes. The line break is kept inside the JSON string as \\n, and the row still counts as one record.",
+      },
+      {
+        question: "Is my CSV file uploaded anywhere?",
+        answer:
+          "Nothing leaves your device. Choosing a file reads it with your browser's File API, and the conversion is plain JavaScript in the page; nothing is sent to our server or any other.",
+      },
+    ],
+    related: ["json-to-csv", "json-formatter", "json-validator", "xml-to-json"],
+  },
+
+  "xml-to-json": {
+    title: "XML to JSON Converter – Attributes, Lists and Text",
+    h1: "XML to JSON Converter",
+    metaDescription:
+      "Convert XML to JSON online: attributes become @keys, repeated elements become arrays, mixed text becomes #text. Checks the XML first and shows the line of any error.",
+    intro:
+      "Convert an XML document to readable JSON, keeping attributes, repeated elements and text values.",
+    about: [
+      "An XML to JSON converter maps elements to object keys and their content to values. XML has attributes and repeated elements, which JSON does not, so this tool follows a common convention: attributes become keys starting with @, an element that appears more than once under the same parent becomes an array, and text next to attributes or child elements goes under #text.",
+      "The XML is checked for well-formedness first, so a mismatched tag is reported with its line number instead of producing half-converted JSON.",
+    ],
+    howTo: [
+      "Paste XML, upload an .xml file, or press Load example.",
+      "Press Convert to check the XML and turn it into JSON.",
+      "Fix any reported tag or line if the XML is not well-formed, then convert again.",
+      "Copy the JSON or download it.",
+    ],
+    formats: [
+      "Input: a well-formed XML document with one root element. The declaration, comments and DOCTYPE are allowed and skipped.",
+      "Output: a JSON object with the root element's name as its only key, indented with 2 spaces.",
+      "Values: every text and attribute value is a JSON string; &lt;, &gt;, &amp;, &quot;, &apos; and numeric character references are decoded, and CDATA content is copied as is.",
+    ],
+    limitations: [
+      "Numbers and booleans are not detected: <qty>2</qty> becomes \"qty\": \"2\".",
+      "An element that appears only once is an object or string, not an array, so the shape can change between documents with one item and documents with several.",
+      "In mixed content such as <p>Hi <b>there</b></p>, the text pieces are joined into #text and their position relative to child elements is lost.",
+      "Namespace prefixes are kept in key names (soap:Body) and not resolved. Entities defined in a DTD are left as written.",
+    ],
+    examples: [
+      {
+        title: "Repeated elements become an array",
+        note: "The two book elements become a two-item array, and each id attribute becomes an @id key.",
+        input: '<library>\n  <book id="1"><title>Dune</title></book>\n  <book id="2"><title>Emma</title></book>\n</library>',
+        output:
+          '{\n  "library": {\n    "book": [\n      {\n        "@id": "1",\n        "title": "Dune"\n      },\n      {\n        "@id": "2",\n        "title": "Emma"\n      }\n    ]\n  }\n}',
+      },
+      {
+        title: "Text next to an attribute",
+        note: "Because price has an attribute, its text can't be the plain value, so it is stored under #text.",
+        input: '<price currency="USD">44.95</price>',
+        output: '{\n  "price": {\n    "@currency": "USD",\n    "#text": "44.95"\n  }\n}',
+      },
+    ],
+    errors: [
+      {
+        message: "Closing tag </iten> does not match <item> opened on line 2 (line 2).",
+        cause: "The closing tag is misspelled or closes a different element than the one opened last.",
+        fix: "Make the closing tag match the element opened on the line the error names.",
+        verifyWith: "<shop>\n  <item>Tea</iten>\n</shop>",
+      },
+      {
+        message: "A document can only have one root element; <y> is a second one (line 2).",
+        cause: "Several top-level elements were pasted, for example records copied from a larger file.",
+        fix: "Wrap the elements in one parent element such as <items>…</items>.",
+        verifyWith: "<x/>\n<y/>",
+      },
+    ],
+    faq: [
+      {
+        question: "How are XML attributes represented in JSON?",
+        answer:
+          "Each attribute becomes a key with an @ in front of its name, next to the element's child keys. <book id=\"7\"> becomes \"book\": {\"@id\": \"7\"}.",
+      },
+      {
+        question: "Why is a single item not an array?",
+        answer:
+          "Without a schema, a lone <item> can't be told apart from a field that only ever appears once, so it becomes a plain value. Code reading the JSON should accept both shapes, or wrap the value in an array when it isn't one.",
+      },
+      {
+        question: "Are numbers converted to JSON numbers?",
+        answer:
+          "No, XML has no data types without a schema, so all values stay strings. That also protects values such as 007 or long account numbers from being changed.",
+      },
+      {
+        question: "Can I turn the JSON back into XML?",
+        answer:
+          "Yes, the JSON to XML converter understands the same @attribute and #text convention, so a simple document makes the round trip. Comments, the declaration and the original whitespace are not kept.",
+      },
+    ],
+    related: ["json-to-xml", "xml-formatter", "xml-minify", "json-formatter"],
+  },
+
+  "json-to-xml": {
+    title: "JSON to XML Converter – Objects to Elements Online",
+    h1: "JSON to XML Converter",
+    metaDescription:
+      "Convert JSON to XML online. Keys become elements, @keys become attributes, arrays repeat the element, and invalid names are fixed. Indented output, in your browser.",
+    intro:
+      "Turn JSON into an indented XML document with an XML declaration, attributes and repeated elements.",
+    about: [
+      "A JSON to XML converter writes each object key as an element and its value as the element's content. This tool adds an XML declaration, uses a single top-level key as the root element and otherwise wraps the result in <root>, and repeats an element once per array item.",
+      "Keys that start with @ become attributes and a #text key becomes the element's text, the same convention the XML to JSON converter produces. Keys that are not legal XML names, such as \"first name\" or \"2fa\", are renamed and listed in a note.",
+    ],
+    howTo: [
+      "Paste JSON, upload a .json file, or press Load example.",
+      "Use @name keys for values that should be attributes and #text for an element's text, if you need them.",
+      "Press Convert and check the note for any keys that had to be renamed.",
+      "Copy the XML or download it as a file.",
+    ],
+    formats: [
+      "Input: any valid JSON value: an object, an array or a single value.",
+      "Output: XML 1.0 with the declaration <?xml version=\"1.0\" encoding=\"UTF-8\"?>, indented with 2 spaces. &, < and > in text are escaped, and attribute values also escape double quotes.",
+      "A top-level array becomes <root> with one <item> element per entry; null becomes an empty self-closing element.",
+    ],
+    limitations: [
+      "Numbers and booleans are written as text: 2 becomes <qty>2</qty>, and the JSON type is not recorded.",
+      "Characters that are not allowed in XML names are replaced with an underscore, and a name starting with a digit gets an underscore in front.",
+      "Names beginning with xml and colons are not checked against namespace rules.",
+      "An empty array produces no element at all, so it disappears from the output.",
+    ],
+    examples: [
+      {
+        title: "An order with attributes and repeated items",
+        note: "The @id key becomes an attribute on order, and the items array writes two item elements.",
+        input: '{"order":{"@id":"A-1","item":[{"sku":"TEA","qty":2},{"sku":"MUG","qty":1}]}}',
+        output:
+          '<?xml version="1.0" encoding="UTF-8"?>\n<order id="A-1">\n  <item>\n    <sku>TEA</sku>\n    <qty>2</qty>\n  </item>\n  <item>\n    <sku>MUG</sku>\n    <qty>1</qty>\n  </item>\n</order>',
+      },
+      {
+        title: "A top-level array and a key with a space",
+        note: "The array is wrapped in root and item elements, and \"first name\" is renamed first_name because XML names can't contain spaces.",
+        input: '[{"first name":"Ada"},{"first name":"Grace"}]',
+        output:
+          '<?xml version="1.0" encoding="UTF-8"?>\n<root>\n  <item>\n    <first_name>Ada</first_name>\n  </item>\n  <item>\n    <first_name>Grace</first_name>\n  </item>\n</root>',
+      },
+    ],
+    errors: [
+      {
+        message: "Element names differ from the JSON keys",
+        cause: "Keys with spaces, symbols or a leading digit are not legal XML names, so they were renamed (\"first name\" to first_name, \"2fa\" to _2fa). The note under the result lists them.",
+        fix: "Rename those keys in the JSON before converting if the receiving system expects particular element names.",
+      },
+      {
+        message: "A JSON syntax error with its position",
+        cause: "The JSON can't be parsed, often because of a trailing comma, comments or single-quoted strings.",
+        fix: "Check it in the JSON Validator, correct the reported spot and convert again.",
+      },
+    ],
+    faq: [
+      {
+        question: "How do I create XML attributes from JSON?",
+        answer:
+          "Prefix the key with @. {\"book\": {\"@id\": \"7\", \"title\": \"Dune\"}} produces <book id=\"7\"> with a <title> child element.",
+      },
+      {
+        question: "What is the root element when my JSON has several keys?",
+        answer:
+          "XML allows only one root, so JSON with several top-level keys, or a top-level array, is wrapped in a <root> element. A JSON object with exactly one key uses that key as the root instead.",
+      },
+      {
+        question: "What happens to JSON arrays?",
+        answer:
+          "The element is repeated once for each array item, using the array's key as the tag name. Arrays nested directly inside arrays use <item> as the tag.",
+      },
+      {
+        question: "Is the XML output valid against a schema?",
+        answer:
+          "The output is well-formed XML, but no XSD or DTD is involved. If a system expects a specific schema, shape the JSON keys to match its element names and order.",
+      },
+    ],
+    related: ["xml-to-json", "xml-formatter", "json-formatter", "json-to-csv"],
+  },
+
+  /* ======================================================================
+     XML
+     ====================================================================== */
+
+  "xml-formatter": {
+    title: "XML Formatter – Pretty Print and Indent XML Online",
+    h1: "XML Formatter and Beautifier",
+    metaDescription:
+      "Format and indent XML online with 2 spaces, 4 spaces or tabs. Checks well-formedness, keeps text, CDATA and mixed content exactly, and can minify too. Private.",
+    intro:
+      "Pretty-print XML with consistent indentation, or minify it, after checking that it is well-formed.",
+    about: [
+      "An XML formatter (or beautifier) puts each element on its own line and indents it by its depth, so the structure of a config file, API response, SOAP envelope or sitemap is easy to read. This tool checks the document first and reports a mismatched tag, a second root or an unescaped & with its line number.",
+      "Text is never re-wrapped. An element that holds only text, mixed text and markup, or xml:space=\"preserve\" is written on one line exactly as it was, so formatting does not change what the document means.",
+    ],
+    howTo: [
+      "Paste XML, upload a file (.xml, .svg, .rss or .atom), or press Load example.",
+      "Choose the indentation: 2 spaces, 4 spaces or a tab.",
+      "Press Format to pretty-print, or Minify to strip comments and indentation instead.",
+      "Copy the result or download it.",
+    ],
+    formats: [
+      "Input: one XML document with a single root element. Declarations, DOCTYPE, comments, CDATA and processing instructions are allowed.",
+      "Output: one element per line, indented by depth. Attributes stay on the element's line, in their original order and with their original quote characters.",
+      "Empty elements written as <a></a> stay in that form, and self-closing ones such as <br/> stay self-closing.",
+    ],
+    limitations: [
+      "Long lines and long attribute lists are not wrapped.",
+      "Whitespace between attributes is normalised to a single space.",
+      "Formatting checks well-formedness only; the document is not validated against an XSD or DTD.",
+      "Comments are kept by Format but removed by Minify.",
+    ],
+    examples: [
+      {
+        title: "A one-line document indented",
+        note: "Each nested element moves to its own line, two spaces deeper than its parent, and the declaration stays at the top.",
+        input: '<?xml version="1.0"?><store><book id="b1"><title>Dune</title><price>9.99</price></book></store>',
+        output:
+          '<?xml version="1.0"?>\n<store>\n  <book id="b1">\n    <title>Dune</title>\n    <price>9.99</price>\n  </book>\n</store>',
+      },
+      {
+        title: "Mixed content stays on one line",
+        note: "The first paragraph mixes text with a link, so it is kept exactly as written and the spaces around the link survive.",
+        input: '<doc><p>Read the <a href="/docs">docs</a> first.</p><p>Then build.</p></doc>',
+        output: '<doc>\n  <p>Read the <a href="/docs">docs</a> first.</p>\n  <p>Then build.</p>\n</doc>',
+      },
+    ],
+    errors: [
+      {
+        message: "Closing tag </lo> does not match <li> opened on line 2 (line 2).",
+        cause: "The element opened on line 2 is closed with a different name.",
+        fix: "Correct the closing tag, or add the missing closing tag for the inner element.",
+        verifyWith: "<list>\n  <li>One</lo>\n</list>",
+      },
+      {
+        message: "A document can only have one root element; <body> is a second one (line 2).",
+        cause: "The input contains two sibling elements at the top level.",
+        fix: "Put them inside one wrapper element, or format each fragment separately.",
+        verifyWith: "<head/>\n<body/>",
+      },
+      {
+        message: "Enter some XML first.",
+        cause: "Nothing was pasted or the upload was empty.",
+        fix: "Paste the document or choose a file, then press Format.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "Will formatting change the meaning of my XML?",
+        answer:
+          "It only adds or removes whitespace between elements. Elements that contain text keep that text exactly, which is why mixed content and xml:space=\"preserve\" elements are left on one line.",
+      },
+      {
+        question: "Can I use tabs instead of spaces?",
+        answer:
+          "Yes, pick Tab in the indentation option before pressing Format. Two spaces and four spaces are also available.",
+      },
+      {
+        question: "Does the formatter work for SVG, RSS and sitemaps?",
+        answer:
+          "Yes, they are all XML, so they are indented the same way. Upload accepts .svg, .rss and .atom files as well as .xml.",
+      },
+      {
+        question: "What is the difference between formatting and validating XML?",
+        answer:
+          "Formatting here includes a well-formedness check: tags must match, there must be one root, and & and < must be escaped. Validation against a schema (XSD) or DTD checks element names and types, which this tool does not do.",
+      },
+    ],
+    related: ["xml-minify", "xml-to-json", "json-to-xml", "html-minify"],
+  },
+
+  /* ======================================================================
+     ESCAPERS
+     ====================================================================== */
+
+  "html-escape": {
+    title: "HTML Escape and Unescape – Encode HTML Entities",
+    h1: "HTML Escape / Unescape",
+    metaDescription:
+      "Escape HTML special characters (& < > \" ') to entities, or decode entities like &eacute; and &#128075; back to text. Free, instant and private.",
+    intro:
+      "Escape text so it shows literally inside HTML, or unescape HTML entities back to readable characters.",
+    about: [
+      "HTML escaping replaces the five characters that HTML treats as markup with entities: & becomes &amp;, < becomes &lt;, > becomes &gt;, \" becomes &quot; and ' becomes &#39;. The browser then shows them as text instead of interpreting them, which is what you need to display code samples or put user text inside an attribute.",
+      "Unescape does the reverse: it decodes numeric references such as &#233; and &#x1F44B; and about 70 common named entities such as &eacute;, &mdash; and &euro;. Entities it does not know are left untouched and listed in the note.",
+    ],
+    howTo: [
+      "Paste text or HTML, upload an .html or .txt file, or press Load example.",
+      "Press Escape to turn special characters into entities, or Unescape to decode entities.",
+      "Check the note: it counts the characters escaped or the entities decoded.",
+      "Copy the converted text, or download it as a file.",
+    ],
+    formats: [
+      "Escape input: any text. Only & < > \" and ' are changed; letters with accents, emoji and other Unicode stay as they are.",
+      "Unescape input: text containing named entities (&amp;, &nbsp;, &copy; and others), decimal references (&#169;) or hexadecimal references (&#xA9;).",
+      "Output: plain text. Line breaks and spacing are kept.",
+    ],
+    limitations: [
+      "Escaping is for HTML text and quoted attribute values. Text placed inside a <script> block, a URL or CSS needs a different kind of escaping.",
+      "Running Escape twice escapes the ampersands again, so &amp; becomes &amp;amp;.",
+      "Unescape knows about 70 named entities, not the full list of more than 2,000 in the HTML standard. Unknown names are left as written.",
+      "Entities without the final semicolon, such as &copy written alone, are not decoded.",
+    ],
+    examples: [
+      {
+        title: "Escaping a link for a code sample",
+        note: "Every <, >, & and double quote becomes an entity, so the browser shows the tag as text instead of creating a link.",
+        input: '<a href="/search?q=tea&lang=en">Tea & "biscuits"</a>',
+        output: "&lt;a href=&quot;/search?q=tea&amp;lang=en&quot;&gt;Tea &amp; &quot;biscuits&quot;&lt;/a&gt;",
+      },
+      {
+        title: "Decoding named and numeric entities",
+        note: "Named entities for é, the em dash and the euro sign, plus a decimal reference for an emoji, all become real characters.",
+        action: "Unescape",
+        input: "&lt;p&gt;Caf&eacute; &mdash; 5 &euro; &#128075;&lt;/p&gt;",
+        output: "<p>Café — 5 € 👋</p>",
+      },
+    ],
+    errors: [
+      {
+        message: "Enter some text or HTML to escape first.",
+        cause: "Escape was pressed with an empty input.",
+        fix: "Paste the text you want to show literally in a page.",
+        verifyWith: "",
+      },
+      {
+        message: "Text shows &amp; or &lt; on the page",
+        cause: "The text was escaped twice, for example by this tool and again by a template engine that escapes automatically.",
+        fix: "Escape only once. Most frameworks (React, Vue, Jinja, Blade) already escape text you output, so pass them the raw text.",
+      },
+    ],
+    faq: [
+      {
+        question: "Which characters need to be escaped in HTML?",
+        answer:
+          "In text, & and < must be escaped, and > is escaped for safety. Inside an attribute value, the quote character that wraps the value must be escaped too, which is why this tool also converts \" and '.",
+      },
+      {
+        question: "Does HTML escaping prevent XSS?",
+        answer:
+          "Escaping untrusted text before inserting it into HTML text or a quoted attribute is the main defence against cross-site scripting in those places. It is not enough inside script blocks, event handler attributes or URLs, which need context-specific encoding.",
+      },
+      {
+        question: "Why is the apostrophe escaped as &#39; and not &apos;?",
+        answer:
+          "&apos; was not part of HTML 4, so some older parsers and email clients don't recognise it. The numeric form &#39; works everywhere.",
+      },
+      {
+        question: "Are emoji and accented letters escaped?",
+        answer:
+          "No, because pages served as UTF-8 can contain them directly. Unescape does decode numeric references such as &#128075; back into the emoji.",
+      },
+    ],
+    related: ["html-minify", "url-encoder", "base64-encoder", "xml-formatter"],
+  },
 }
 
 export function getToolPage(slug: string): ToolPageContent | undefined {

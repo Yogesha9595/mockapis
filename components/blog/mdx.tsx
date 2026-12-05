@@ -214,7 +214,7 @@ function ToolCTA({ slug, children }: { slug: string; children?: ReactNode }) {
       </div>
       <Link
         href={tool.href}
-        className="inline-flex shrink-0 items-center justify-center rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-foreground no-underline! hover:bg-primary-hover"
+        className="inline-flex shrink-0 items-center justify-center rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-foreground! no-underline! hover:bg-primary-hover hover:text-primary-foreground!"
       >
         Open the tool
       </Link>

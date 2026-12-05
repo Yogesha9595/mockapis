@@ -2,6 +2,7 @@ import Link from "next/link"
 import { FaGithub, FaTelegramPlane } from "react-icons/fa"
 import { navCategories, COMPANY_LINKS, LEGAL_LINKS, RESOURCE_LINKS } from "./nav/navData"
 import { SITE_NAME } from "@/lib/site"
+import ToolDirectory from "./nav/ToolDirectory"
 
 /* Server component: no client JavaScript. Every link points to a real page. */
 
@@ -46,6 +47,7 @@ export default function Footer() {
 
   return (
     <footer className="mt-20 border-t border-border bg-card">
+      <ToolDirectory />
       <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
 
@@ -53,7 +55,7 @@ export default function Footer() {
           <div className="sm:col-span-2">
             <Link href="/" className="text-lg font-bold tracking-tight text-foreground">{SITE_NAME}</Link>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
-              Free, fast developer tools for working with JSON, encodings, tokens, timestamps and text. They run in
+              Free, fast developer tools for JSON, CSV and XML, encodings, tokens, timestamps and text. They run in
               your browser, with no sign-up.
             </p>
             <ul className="mt-4 flex gap-2" aria-label="Social media">

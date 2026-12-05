@@ -38,12 +38,28 @@ export default function ToolPage({ slug, category, content }: ToolPageProps) {
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Any (runs in the browser)",
     isAccessibleForFree: true,
+    abstract: content.intro,
+    inLanguage: "en",
+    browserRequirements: "Requires JavaScript. Input is processed in the browser and never uploaded.",
+    // What the page really offers: the tool's own actions (no invented ratings or reviews)
+    ...(definition && { featureList: [definition.primary, ...(definition.extra ?? [])].map((a) => a.label) }),
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/") },
     publisher: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+  }
+
+  // The "How to use" steps as HowTo data, for answer engines that read step lists
+  const howToJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: `How to use the ${content.h1}`,
+    step: content.howTo.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
   }
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }} />
 
       <div className="mx-auto w-full max-w-6xl">
         <Breadcrumb
@@ -82,7 +98,6 @@ export default function ToolPage({ slug, category, content }: ToolPageProps) {
           </aside>
         </div>
 
-        <BrowseByCategory slug={slug} />
       </ToolLayout>
     </>
   )
@@ -264,49 +279,5 @@ function RelatedTools({ slug, category, preferred = [] }: { slug: string; catego
       </ul>
       <Link href="/tools" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">All tools →</Link>
     </Card>
-  )
-}
-
-/** Every live tool, grouped by category, at the end of each tool page (built from the registry). */
-function BrowseByCategory({ slug }: { slug: string }) {
-  const live = liveToolLinks()
-  const groups = toolCategories
-    .map((c) => ({ ...c, href: categoryHref(c.id), tools: live.filter((t) => t.category === c.id) }))
-    .filter((g) => g.tools.length > 0)
-
-  return (
-    <nav aria-labelledby="browse-title" className="mt-14 border-t border-border pt-10">
-      <h2 id="browse-title" className={sectionTitle}>Browse tools by category</h2>
-      <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {groups.map((g) => (
-          <div key={g.id} className="min-w-0">
-            <h3 className="text-sm font-semibold text-foreground">
-              {g.href ? (
-                <Link href={g.href} className="hover:text-primary hover:underline">
-                  {g.name}
-                </Link>
-              ) : (
-                g.name
-              )}
-            </h3>
-            <ul className="mt-2 space-y-1.5">
-              {g.tools.map((t) => (
-                <li key={t.slug}>
-                  {t.slug === slug ? (
-                    <span aria-current="page" className="text-sm font-medium text-foreground">
-                      {t.name}
-                    </span>
-                  ) : (
-                    <Link href={t.href} className="text-sm text-muted hover:text-primary hover:underline">
-                      {t.name}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </nav>
   )
 }

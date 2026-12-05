@@ -34,9 +34,11 @@ export const tools: Tool[] = [
 // placeholder: "coming soon"
 { slug:"json-compare", name:"JSON Compare Tool", description:"Compare two JSON objects and find differences.", category:"json", status:"planned"},
 // placeholder: engine returns "Conversion ... initiated (Library required)"
-{ slug:"json-to-csv", name:"JSON to CSV Converter", description:"Convert JSON data into CSV format instantly.", category:"json", status:"planned"},
+{ slug:"json-to-csv", name:"JSON to CSV Converter", description:"Turn a JSON array of objects into CSV, with nested fields flattened into columns.", category:"converter", status:"live"},
+{ slug:"csv-to-json", name:"CSV to JSON Converter", description:"Convert CSV with a header row into a JSON array of objects.", category:"converter", status:"live"},
 { slug:"json-to-tsv", name:"JSON to TSV Converter", description:"Convert JSON data into TSV format.", category:"json", status:"planned"},
-{ slug:"json-to-xml", name:"JSON to XML Converter", description:"Convert JSON data into XML format.", category:"json", status:"planned"},
+{ slug:"json-to-xml", name:"JSON to XML Converter", description:"Convert JSON to XML, with @keys as attributes and arrays as repeated elements.", category:"converter", status:"live"},
+{ slug:"xml-to-json", name:"XML to JSON Converter", description:"Convert XML to JSON, keeping attributes and turning repeated elements into arrays.", category:"converter", status:"live"},
 { slug:"json-to-yaml", name:"JSON to YAML Converter", description:"Convert JSON into YAML format easily.", category:"json", status:"planned"},
 
 /* ---------------- ENCODING TOOLS ---------------- */
@@ -46,6 +48,7 @@ export const tools: Tool[] = [
 { slug:"base64-decoder", name:"Base64 Decoder Online", description:"Decode Base64 encoded strings easily.", category:"encoding", status:"live"},
 { slug:"url-encoder", name:"URL Encoder Tool", description:"Encode URLs safely for web usage.", category:"encoding", status:"live"},
 { slug:"url-decoder", name:"URL Decoder Tool", description:"Decode encoded URLs instantly.", category:"encoding", status:"live"},
+{ slug:"html-escape", name:"HTML Escape & Unescape", description:"Escape < > & and quotes as HTML entities, or decode entities back to text.", category:"encoding", status:"live"},
 
 /* ---------------- DEVELOPER UTILITIES ---------------- */
 
@@ -86,7 +89,7 @@ export const tools: Tool[] = [
 /* ---------------- XML TOOLS ---------------- */
 
 // placeholder: engine returns the input unchanged
-{ slug:"xml-formatter", name:"XML Formatter & Beautifier", description:"Format XML data instantly.", category:"xml", status:"planned"},
+{ slug:"xml-formatter", name:"XML Formatter & Beautifier", description:"Pretty-print XML with your choice of indent and check that it is well-formed.", category:"xml", status:"live"},
 // live: lib/tools/xmlMinify.ts — unit-tested; browser-verified same parsed document, same rejections
 { slug:"xml-minify", name:"XML Minifier Tool", description:"Remove comments and indentation from XML and check it is well-formed.", category:"xml", status:"live"},
 { slug:"xml-parser", name:"XML Parser Tool", description:"Parse XML data into readable structure.", category:"xml", status:"planned"},
@@ -128,11 +131,12 @@ export type ToolCategory = { id: string; name: string; description: string }
 /** Display order and copy for tool categories (shared by the homepage and /tools). */
 export const toolCategories: ToolCategory[] = [
   { id: "json", name: "JSON Tools", description: "Format, validate, minify and view JSON." },
-  { id: "encoding", name: "Encoding Tools", description: "Base64 and URL percent-encoding, both directions." },
+  { id: "converter", name: "Converters", description: "Convert between JSON, CSV and XML." },
+  { id: "encoding", name: "Encoding Tools", description: "Base64, URL percent-encoding and HTML entities, both directions." },
   { id: "developer", name: "Developer Utilities", description: "UUIDs, JWT decoding and Unix timestamps." },
   { id: "text", name: "Text Tools", description: "Sort lines and count words, characters and sentences." },
   { id: "formatter", name: "Formatter Tools", description: "Minify HTML and CSS, and beautify or inspect HTML source." },
-  { id: "xml", name: "XML Tools", description: "Minify XML and check that it is well-formed." },
+  { id: "xml", name: "XML Tools", description: "Format and minify XML and check that it is well-formed." },
   { id: "yaml", name: "YAML Tools", description: "Format, validate and view YAML." },
 ]
 

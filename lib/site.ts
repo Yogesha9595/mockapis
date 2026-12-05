@@ -16,7 +16,7 @@ export const DEFAULT_OG_IMAGE = "/og-image.png"
  */
 export const HOME_TITLE = `${SITE_NAME} – Free Developer Tools & Utilities`
 export const SITE_DESCRIPTION =
-  "Free developer tools that run in your browser: format and validate JSON, encode Base64 and URLs, decode JWTs, generate UUIDs, convert timestamps and minify HTML, CSS and XML."
+  "Free browser-based developer tools: format and validate JSON, convert JSON, CSV and XML, encode Base64 and URLs, decode JWTs, generate UUIDs and minify code."
 
 /** Absolute URL for a site path, e.g. absoluteUrl("/learn") */
 export function absoluteUrl(path = "/"): string {
