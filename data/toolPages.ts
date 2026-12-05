@@ -3817,6 +3817,98 @@ export const toolPages: Record<string, ToolPageContent> = {
     related: ["text-diff", "json-formatter", "json-sorter", "json-validator"],
   },
 
+  "regex-tester": {
+    title: "Regex Tester – Test JavaScript Regular Expressions Live",
+    h1: "Regex Tester",
+    metaDescription:
+      "Test JavaScript regular expressions live: matches highlighted as you type, capture groups and named groups listed, and a replace preview with $1 and $<name>.",
+    intro:
+      "Type a regular expression and some text: every match is highlighted as you type, with its position and capture groups, and you can preview a replacement.",
+    about: [
+      "Regular expressions are compact but hard to read, and the quickest way to get one right is to try it on real text. This tester uses your browser's own JavaScript engine, so a pattern behaves exactly as it will in JavaScript or TypeScript code, Node.js included.",
+      "Each match is marked in the text and listed with its start and end position and the value of every capture group, by name when the group has one. Fill in Replace with to see the text after String.replace, using $1, $<name> or $& for the whole match. The pattern runs in a background worker and is stopped after 2 seconds, so a pattern with runaway backtracking can't freeze the page.",
+    ],
+    howTo: [
+      "Type the pattern without slashes, or paste a full literal such as /\\d+/gi to take its flags too.",
+      "Switch flags on or off: g for every match, i to ignore case, m for line-by-line ^ and $, s for a dot that also matches line breaks, u for Unicode.",
+      "Paste or upload the text to search; matches update as you type.",
+      "Optionally enter a replacement to preview and copy the rewritten text.",
+    ],
+    formats: [
+      "Pattern: JavaScript (ECMAScript) syntax, including lookbehind, named groups (?<name>…) and Unicode property escapes such as \\p{L} with the u flag.",
+      "Details: one block per match with its text, its start–end position counted in UTF-16 code units, and each capture group; unmatched groups show (no match).",
+      "Replacement: the special patterns of String.replace: $1 to $99, $<name>, $& (whole match), $` (text before) and $' (text after).",
+    ],
+    limitations: [
+      "This is JavaScript's regex flavour; PCRE-only features such as possessive quantifiers, atomic groups or recursion are syntax errors here.",
+      "Error messages come from the browser, so their wording differs slightly between Chrome, Firefox and Safari.",
+      "The details list the first 500 matches and the highlighted view shows the first 200,000 characters of the text.",
+    ],
+    examples: [
+      {
+        title: "Dates with named groups",
+        note: "Each ISO date is found with the g flag, and the named groups year, month and day are listed for every match. Positions count characters from 0.",
+        input: "(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})",
+        input2: "Release 2.4 shipped on 2024-05-01.\nThe hotfix followed on 2024-05-14, and 2.5 is planned for 2024-06-30.",
+        output:
+          '1. "2024-05-01" at 23–33\n   year: "2024"\n   month: "05"\n   day: "01"\n2. "2024-05-14" at 58–68\n   year: "2024"\n   month: "05"\n   day: "14"\n3. "2024-06-30" at 93–103\n   year: "2024"\n   month: "06"\n   day: "30"',
+      },
+      {
+        title: "Swapping parts with a replacement",
+        note: "With the replacement $2: $1, each email address is rewritten as its domain followed by its user name; numbered groups are counted by their opening bracket.",
+        input: "(\\w+)@(\\w+)\\.com",
+        input2: "ada@example.com, bob@test.com",
+        action: "Replace",
+        options: { replacement: "$2: $1" },
+        output: "example: ada, test: bob",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid regular expression: /(unclosed/g: Unterminated group",
+        cause: "An opening bracket has no closing bracket. This is the Chrome and Edge wording; Firefox says unterminated parenthetical.",
+        fix: "Add the missing ), or escape the bracket as \\( if you meant a literal one.",
+        verifyWith: "(unclosed",
+        verifyWith2: "text",
+      },
+      {
+        message: "Invalid regular expression: /[z-a]/g: Range out of order in character class",
+        cause: "A range inside square brackets runs backwards; ranges must go from the lower to the higher character.",
+        fix: "Swap the ends, as in [a-z], or put the hyphen first or last, as in [-za], to mean a literal hyphen.",
+        verifyWith: "[z-a]",
+        verifyWith2: "text",
+      },
+      {
+        message: "The pattern ran for more than 2 seconds and was stopped",
+        cause: "Catastrophic backtracking: a nested or overlapping quantifier, such as (a+)+$ or (.*,)*, tries an exponential number of ways to match text that almost fits.",
+        fix: "Make the repeated part unambiguous, for example [^,]* instead of .*, and avoid quantifiers inside quantified groups.",
+      },
+    ],
+    faq: [
+      {
+        question: "Why does my pattern find only one match?",
+        answer:
+          "Without the g (global) flag, JavaScript stops at the first match, as RegExp.exec and String.match do. Switch on Global (g) to find them all.",
+      },
+      {
+        question: "Do I need to escape backslashes?",
+        answer:
+          "Not here: type the pattern as you would between slashes in a regex literal. In a JavaScript string passed to new RegExp(), each backslash must be doubled, so \\d becomes \"\\\\d\".",
+      },
+      {
+        question: "Will a pattern tested here work in Python or PHP?",
+        answer:
+          "Simple patterns usually do, but the flavours differ in details such as lookbehind rules, named group syntax and Unicode classes. Check advanced features against your language's documentation.",
+      },
+      {
+        question: "Is the text I test sent anywhere?",
+        answer:
+          "Matching happens in a worker inside your browser tab. Log files, customer data and tokens you test against are never transmitted.",
+      },
+    ],
+    related: ["text-diff", "url-parser", "javascript-escape", "text-case-converter"],
+  },
+
   "text-case-converter": {
     title: "Case Converter – camelCase, snake_case, Title Case",
     h1: "Text Case Converter",

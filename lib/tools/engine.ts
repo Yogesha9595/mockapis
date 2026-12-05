@@ -24,6 +24,7 @@ import { jsonToYaml, validateYaml, yamlToJson } from "./yamlConvert"
 import { validateXml } from "./xmlValidate"
 import { compareText } from "./diff"
 import { compareJson } from "./jsonDiff"
+import { REGEX_FLAGS, replaceRegex, testRegex } from "./regex"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
@@ -68,7 +69,7 @@ export type ToolDefinition = {
    * "editor" = the JSON tool layout: one labelled main button, secondary actions
    * set apart, results and errors with line and column. Omitted = the standard layout.
    */
-  layout?: "editor"
+  layout?: "editor" | "regex"
   /** Text of the main button, when it differs from the primary action's label ("editor" layout) */
   buttonLabel?: string
   /** Show a valid/invalid verdict instead of an output editor ("editor" layout) */
@@ -81,6 +82,8 @@ export type ToolDefinition = {
    * result as a coloured diff below both inputs.
    */
   second?: { label: string; placeholder: string; sample: string }
+  /** "regex" layout: replacement loaded with the example */
+  replacementSample?: string
 }
 
 const jsonBase = {
@@ -181,6 +184,16 @@ const YAML_SAMPLE = [
 ].join("\n")
 
 const contextOf = (o?: OptionValues): number | "all" => (o?.context === "all" ? "all" : o?.context === "0" ? 0 : o?.context === "10" ? 10 : 3)
+
+/** Regex flags from the toggles; g is on unless switched off */
+const flagsOf = (o?: OptionValues) => REGEX_FLAGS.filter((f) => (o?.[f] === undefined ? f === "g" : o[f] === true)).join("")
+const FLAG_LABELS: Record<(typeof REGEX_FLAGS)[number], string> = {
+  g: "Global (g)",
+  i: "Ignore case (i)",
+  m: "Multiline (m)",
+  s: "Dot matches newline (s)",
+  u: "Unicode (u)",
+}
 
 const textInput = { inputLanguage: "plaintext", outputLanguage: "plaintext", accept: ".txt,text/plain" } as const
 
@@ -640,7 +653,31 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
         default: "auto",
       },
     ],
+  },  "regex-tester": {
+    primary: { label: "Test", run: (pattern, o, text) => testRegex(pattern, text, flagsOf(o)) },
+    extra: [
+      {
+        label: "Replace",
+        run: (pattern, o, text) => replaceRegex(pattern, text, flagsOf(o), typeof o?.replacement === "string" ? o.replacement : ""),
+      },
+    ],
+    inputLabel: "Regular expression",
+    outputLabel: "Match details",
+    inputLanguage: "plaintext",
+    outputLanguage: "plaintext",
+    inputPlaceholder: String.raw`\b\d{4}-\d{2}-\d{2}\b`,
+    sample: String.raw`(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})`,
+    second: {
+      label: "Test text",
+      placeholder: "Paste the text to search",
+      sample: "Release 2.4 shipped on 2024-05-01.\nThe hotfix followed on 2024-05-14, and 2.5 is planned for 2024-06-30.",
+    },
+    replacementSample: "$<day>.$<month>.$<year>",
+    layout: "regex",
+    accept: ".txt,.log,.csv,.md,.json,.xml,.html,text/plain",
+    options: REGEX_FLAGS.map((f) => ({ id: f, label: FLAG_LABELS[f], type: "toggle" as const, default: f === "g" })),
   },
+
 
   /* ---------------- TEXT ---------------- */
   "text-sort": {

@@ -5,6 +5,7 @@ import Breadcrumb from "@/components/Breadcrumb"
 import { ToolLayout } from "@/components/tools/ToolLayout"
 import ToolWorkbench from "@/components/tools/ToolWorkbench"
 import CompareWorkbench from "@/components/tools/CompareWorkbench"
+import RegexWorkbench from "@/components/tools/RegexWorkbench"
 import { Card } from "@/components/ui/Card"
 import Badge from "@/components/ui/Badge"
 import { liveToolLinks, toolCategories, categoryHref, type ToolLink } from "@/data/tools"
@@ -78,7 +79,9 @@ export default function ToolPage({ slug, category, content }: ToolPageProps) {
         description={content.intro}
         badges={<Badge variant="success">Runs in your browser</Badge>}
       >
-        {definition?.second ? (
+        {definition?.layout === "regex" ? (
+          <RegexWorkbench slug={slug} trackUsage={content.trackUsage === true} />
+        ) : definition?.second ? (
           <CompareWorkbench slug={slug} trackUsage={content.trackUsage === true} />
         ) : (
           <ToolWorkbench slug={slug} trackUsage={content.trackUsage === true} />

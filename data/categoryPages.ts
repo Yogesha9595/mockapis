@@ -166,15 +166,16 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   developer: {
-    title: "Developer Utilities – UUID, JWT, Hashes, Colours, Number Bases",
+    title: "Developer Utilities – Regex, UUID, JWT, Hashes, Colours",
     h1: "Developer Utilities",
     metaDescription:
-      "Generate UUIDs, decode JWTs, convert timestamps, colours and number bases, and create MD5 or SHA-256 hashes. Small developer utilities for your browser.",
+      "Test regular expressions, generate UUIDs, decode JWTs, convert timestamps, colours and number bases, and create MD5 or SHA-256 hashes, in your browser.",
     intro: [
-      "These are the small utilities that come up during API work and debugging: creating unique IDs for test data, checking what a login token actually contains, translating the epoch numbers in logs and databases into dates, computing checksums, converting colour codes and switching numbers between hex, binary and decimal.",
+      "These are the small utilities that come up during API work and debugging: trying out a regular expression on real text, creating unique IDs for test data, checking what a login token actually contains, translating the epoch numbers in logs and databases into dates, computing checksums, converting colour codes and switching numbers between hex, binary and decimal.",
       "The JWT decoder only decodes; it never sends the token anywhere, which is important because a JWT is a credential. UUIDs come from the browser's cryptographically secure random generator.",
     ],
     picks: [
+      { slug: "regex-tester", when: "You are writing a regular expression for validation, search or a log filter and want to see what it matches before it goes into code." },
       { slug: "uuid-generator", when: "You need one or up to 1,000 random version 4 UUIDs for database rows, test fixtures or request IDs." },
       { slug: "jwt-decoder", when: "A request is rejected and you want to read a token's claims, such as exp, iss and aud, and see when it expires." },
       { slug: "timestamp-converter", when: "A log or database shows 1735689600 or 1735689600000 and you need the date in UTC and your time zone." },
