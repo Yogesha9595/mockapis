@@ -129,9 +129,9 @@ export const categoryPages: Record<string, CategoryPage> = {
     title: "Encoding Tools – Base64 and URL Encoding Online",
     h1: "Encoding and Decoding Tools",
     metaDescription:
-      "Encode and decode Base64 and percent-encode or decode URLs in your browser. UTF-8 and emoji safe, with clear errors when input can't be decoded.",
+      "Encode and decode Base64, percent-encode or decode URLs and split a URL into its parts, in your browser. UTF-8 and emoji safe, with clear errors.",
     intro: [
-      "Encoding changes how text is represented so it can travel safely through a channel that would otherwise break it: Base64 for binary data in text formats, and percent-encoding for URLs. Neither is encryption, and both are reversible. To escape text for HTML, JSON, JavaScript or SQL, see the Escapers category.",
+      "Encoding changes how text is represented so it can travel safely through a channel that would otherwise break it: Base64 for binary data in text formats, and percent-encoding for URLs. Neither is encryption, and both are reversible. The URL parser shows how a browser splits a link into host, path and query parameters. To escape text for HTML, JSON, JavaScript or SQL, see the Escapers category.",
       "All of these tools treat text as UTF-8, so accented letters, non-Latin scripts and emoji survive both directions. When input can't be decoded, the error says why instead of returning garbled text.",
     ],
     picks: [
@@ -139,6 +139,7 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "base64-decoder", when: "You found a Base64 string in a token, a config or an email and want to see what it contains." },
       { slug: "url-encoder", when: "A query parameter contains spaces, &, = or non-ASCII characters and must be made safe for a URL." },
       { slug: "url-decoder", when: "A URL or log line is full of %20 and %C3%A9 sequences and you want the readable text." },
+      { slug: "url-parser", when: "A long link or API call needs checking: which host and port it targets, and what each query parameter holds." },
     ],
     faq: [
       {
@@ -161,12 +162,12 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   developer: {
-    title: "Developer Utilities – UUID, JWT, Timestamps and Hashes",
+    title: "Developer Utilities – UUID, JWT, Hashes, Colours, Number Bases",
     h1: "Developer Utilities",
     metaDescription:
-      "Generate UUIDs, decode JWTs, convert Unix timestamps and create MD5 or SHA-256 hashes. Small developer utilities that run in your browser.",
+      "Generate UUIDs, decode JWTs, convert timestamps, colours and number bases, and create MD5 or SHA-256 hashes. Small developer utilities for your browser.",
     intro: [
-      "These are the small utilities that come up during API work and debugging: creating unique IDs for test data, checking what a login token actually contains, translating the epoch numbers in logs and databases into dates, and computing checksums.",
+      "These are the small utilities that come up during API work and debugging: creating unique IDs for test data, checking what a login token actually contains, translating the epoch numbers in logs and databases into dates, computing checksums, converting colour codes and switching numbers between hex, binary and decimal.",
       "The JWT decoder only decodes; it never sends the token anywhere, which is important because a JWT is a credential. UUIDs come from the browser's cryptographically secure random generator.",
     ],
     picks: [
@@ -174,6 +175,8 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "jwt-decoder", when: "A request is rejected and you want to read a token's claims, such as exp, iss and aud, and see when it expires." },
       { slug: "timestamp-converter", when: "A log or database shows 1735689600 or 1735689600000 and you need the date in UTC and your time zone." },
       { slug: "hash-generator", when: "You need the MD5 or SHA-256 checksum of a string, or want to check one against a value you were given." },
+      { slug: "color-converter", when: "A design hands you a hex code and the stylesheet needs rgb() or hsl(), or you want to know if text on it is readable." },
+      { slug: "number-base-converter", when: "A bit mask, memory address or permission value is written in hex, binary or octal and you want it in decimal." },
     ],
     faq: [
       {
@@ -196,18 +199,19 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   text: {
-    title: "Text Tools – Sort Lines, Change Case and Count Words",
+    title: "Text Tools – Sort Lines, Change Case, Count Words, Lorem Ipsum",
     h1: "Text Tools",
     metaDescription:
-      "Sort lines, change text case (camelCase, snake_case, Title Case) and count words and characters. Free, Unicode-aware text tools that run in your browser.",
+      "Sort lines, change text case, count words and characters, and generate lorem ipsum placeholder text. Free, Unicode-aware text tools that run in your browser.",
     intro: [
-      "Text tools handle the everyday chores of working with plain text: putting a list in natural order, changing the case of names and identifiers, and checking whether a description, post or commit message fits a length limit.",
+      "Text tools handle the everyday chores of working with plain text: putting a list in natural order, changing the case of names and identifiers, checking whether a description, post or commit message fits a length limit, and filling a mock-up with placeholder text.",
       "Counting and sorting are Unicode-aware, so an emoji counts as one character and words in non-Latin scripts are counted correctly. The text you paste stays in your browser.",
     ],
     picks: [
       { slug: "text-sort", when: "You have a list of names, keys or file names to put in A–Z or Z–A order, with item2 before item10." },
       { slug: "word-counter", when: "You need word, character, sentence or paragraph counts, for example for a meta description or an essay limit." },
       { slug: "text-case-converter", when: "You need a list of labels as snake_case columns, camelCase variables or Title Case headings." },
+      { slug: "lorem-ipsum-generator", when: "A wireframe, mock-up or test fixture needs a few paragraphs, sentences or words of filler text." },
     ],
     faq: [
       {
@@ -223,7 +227,7 @@ export const categoryPages: Record<string, CategoryPage> = {
       {
         question: "Can I use these tools for code?",
         answer:
-          "Yes, both work on any plain text, including lists of identifiers, CSV columns or lines from a log file.",
+          "Yes, the sorter, case converter and word counter work on any plain text, including lists of identifiers, CSV columns or lines from a log file.",
       },
     ],
     guides: ["what-is-api", "api-testing-tools", "error-handling-in-apis"],

@@ -16,6 +16,10 @@ import { jsEscape, jsUnescape, jsonEscape, jsonUnescape, sqlEscape, sqlUnescape 
 import { sortJsonKeys } from "./jsonSort"
 import { generateHashes } from "./hash"
 import { CASES, convertCase, type CaseId } from "./caseConvert"
+import { convertColor } from "./color"
+import { convertNumberBase, type Base } from "./numberBase"
+import { parseUrl } from "./urlParse"
+import { generateLorem, type LoremUnit } from "./lorem"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
@@ -129,6 +133,13 @@ const cssDialect = (o?: OptionValues): CodeLanguage => (o?.dialect === "scss" ? 
 
 const caseOf = (o?: OptionValues): CaseId => CASES.find((c) => c.id === o?.case)?.id ?? "title"
 
+const baseOf = (o?: OptionValues): Base | "auto" => {
+  const b = Number(o?.base)
+  return b === 2 || b === 8 || b === 10 || b === 16 ? b : "auto"
+}
+const loremUnitOf = (o?: OptionValues): LoremUnit =>
+  o?.unit === "sentences" || o?.unit === "words" ? o.unit : "paragraphs"
+
 const textInput = { inputLanguage: "plaintext", outputLanguage: "plaintext", accept: ".txt,text/plain" } as const
 
 export const toolDefinitions: Record<string, ToolDefinition> = {
@@ -197,7 +208,15 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     outputLabel: "Decoded text",
     inputPlaceholder: "e.g. caf%C3%A9%20%26%20co",
     sample: "search%20query%3Dcaf%C3%A9%20%26%20co%2F2024%3F",
+  },  "url-parser": {
+    ...textInput,
+    primary: { label: "Parse URL", run: parseUrl },
+    inputLabel: "URL",
+    outputLabel: "URL parts",
+    inputPlaceholder: "https://example.com/path?q=1#top",
+    sample: "https://user@shop.example.com:8443/search/caf%C3%A9?q=red+shoes&size=42&tag=sale&tag=new#results",
   },
+
 
   /* ---------------- DEVELOPER ---------------- */
   "uuid-generator": {
@@ -476,6 +495,38 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     ],
   },
 
+  "color-converter": {
+    ...textInput,
+    primary: { label: "Convert colour", run: convertColor },
+    inputLabel: "Colour (hex, rgb(), hsl() or a CSS name)",
+    outputLabel: "Colour in every format",
+    inputPlaceholder: "#15803d",
+    sample: "#15803d",
+  },
+  "number-base-converter": {
+    ...textInput,
+    primary: { label: "Convert number", run: (i, o) => convertNumberBase(i, baseOf(o)) },
+    inputLabel: "Number (prefix 0x, 0o or 0b, or choose the input base)",
+    outputLabel: "Decimal, hex, octal and binary",
+    inputPlaceholder: "255 or 0xff",
+    sample: "0xFF_FF",
+    options: [
+      {
+        id: "base",
+        label: "Input base",
+        type: "select",
+        choices: [
+          { value: "auto", label: "Auto (prefix, else decimal)" },
+          { value: "2", label: "Binary (2)" },
+          { value: "8", label: "Octal (8)" },
+          { value: "10", label: "Decimal (10)" },
+          { value: "16", label: "Hexadecimal (16)" },
+        ],
+        default: "auto",
+      },
+    ],
+  },
+
   /* ---------------- TEXT ---------------- */
   "text-sort": {
     ...textInput,
@@ -493,7 +544,31 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     outputLabel: "Statistics",
     inputPlaceholder: "Paste or type text",
     sample: "DevUtilities Lab provides free developer tools. Everything runs in your browser!\n\nNo sign-up needed.",
+  },  "lorem-ipsum-generator": {
+    primary: { label: "Generate", run: (i, o) => generateLorem(i, loremUnitOf(o), o?.lorem !== false) },
+    inputLabel: "How many? (empty = 3)",
+    outputLabel: "Placeholder text",
+    inputLanguage: "plaintext",
+    outputLanguage: "plaintext",
+    inputPlaceholder: "3",
+    sample: "2",
+    inputKind: "count",
+    options: [
+      {
+        id: "unit",
+        label: "Generate",
+        type: "select",
+        choices: [
+          { value: "paragraphs", label: "Paragraphs (up to 50)" },
+          { value: "sentences", label: "Sentences (up to 200)" },
+          { value: "words", label: "Words (up to 2,000)" },
+        ],
+        default: "paragraphs",
+      },
+      { id: "lorem", label: "Start with “Lorem ipsum”", type: "toggle", default: true },
+    ],
   },
+
 
   /* ---------------- CODE FORMATTERS (Prettier) ---------------- */
   "javascript-formatter": {

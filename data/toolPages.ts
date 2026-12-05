@@ -2793,6 +2793,346 @@ export const toolPages: Record<string, ToolPageContent> = {
     related: ["base64-encoder", "uuid-generator", "jwt-decoder", "url-encoder"],
   },
 
+  "color-converter": {
+    title: "Color Converter – HEX to RGB, HSL, HSV and CMYK",
+    h1: "Color Converter",
+    metaDescription:
+      "Convert any CSS colour between HEX, RGB, HSL, HSV and CMYK, find its CSS name and check WCAG contrast against white and black, all on your device.",
+    intro:
+      "Paste one colour in any CSS notation and get it back as HEX, RGB, HSL, HSV and CMYK, with its WCAG contrast ratio against white and black text.",
+    about: [
+      "Design tools, CSS and print each describe colour in their own notation. This converter reads hex codes (3, 4, 6 or 8 digits), rgb() and rgba(), hsl() and hsla() in both the comma and the modern space syntax, and the 148 named CSS colours such as rebeccapurple.",
+      "Next to the conversions it reports the WCAG 2 contrast ratio of the colour against pure white and pure black, rated AAA, AA, AA for large text only, or failing. That tells you at a glance whether the colour works for text or as a background behind text.",
+    ],
+    howTo: [
+      "Enter a colour, for example #15803d, rgb(21 128 61) or seagreen.",
+      "Press Convert colour.",
+      "Read each notation on its own line and copy the one your stylesheet or design file needs.",
+      "Check the two contrast lines before using the colour for text.",
+    ],
+    formats: [
+      "Hex: #rgb, #rgba, #rrggbb or #rrggbbaa, with or without the leading #, in any letter case.",
+      "Functions: rgb(21, 128, 61), rgb(21 128 61 / 50%), hsl(142 72% 29%) and hsla() forms; hue may be written in deg, turn, rad or grad.",
+      "Names: all 148 CSS named colours, plus transparent.",
+      "Output: HEX, RGB and HSL in CSS syntax, HSV and CMYK as percentages, the CSS name when the colour has one, and two contrast ratios.",
+    ],
+    limitations: [
+      "Values are rounded to whole numbers, so converting HSL back to hex can differ by one step from the original.",
+      "CMYK is the simple mathematical conversion; real printing uses colour profiles, so ask your printer for exact values.",
+      "Modern wide-gamut notations such as oklch(), lab() and color(display-p3 …) are not read yet.",
+      "Contrast ignores transparency and is measured for the fully opaque colour.",
+    ],
+    examples: [
+      {
+        title: "A brand green in every notation",
+        note: "The hex code #15803d converted to the other notations. White text on it passes AA, while black text only reaches the large-text level.",
+        input: "#15803d",
+        output:
+          "HEX:   #15803d\nRGB:   rgb(21 128 61)\nHSL:   hsl(142 72% 29%)\nHSV:   142°, 84%, 50%\nCMYK:  84%, 0%, 52%, 50%\nContrast with white: 5.02:1 (AA)\nContrast with black: 4.19:1 (AA large text only)",
+      },
+      {
+        title: "A translucent colour with a CSS name",
+        note: "Modern rgb() syntax with 50% alpha. The alpha becomes the last two hex digits (80), and the opaque colour turns out to be the named colour dodgerblue.",
+        input: "rgb(30 144 255 / 50%)",
+        output:
+          "HEX:   #1e90ff80\nRGB:   rgb(30 144 255 / 0.5)\nHSL:   hsl(210 100% 56% / 0.5)\nHSV:   210°, 88%, 100%\nCMYK:  88%, 44%, 0%, 0%\nName:  dodgerblue\nContrast with white: 3.24:1 (AA large text only)\nContrast with black: 6.49:1 (AA)",
+      },
+    ],
+    errors: [
+      {
+        message: '"#12345" is not a hex colour: use 3, 4, 6 or 8 hex digits, such as #0f0 or #00ff00.',
+        cause: "A hex colour with 5 or 7 digits is usually a typo or a truncated copy.",
+        fix: "Check the original value and add the missing digit; #0f0 is short for #00ff00.",
+        verifyWith: "#12345",
+      },
+      {
+        message: "rgb() needs 3 values and an optional alpha, such as rgb(21 128 61 / 50%).",
+        cause: "A value is missing, or the commas and spaces are mixed in a way CSS doesn't allow.",
+        fix: "Write either rgb(21, 128, 61) with commas or rgb(21 128 61) with spaces, and put the alpha after a slash.",
+        verifyWith: "rgb(1, 2)",
+      },
+      {
+        message: '"banana" isn\'t a colour this tool understands. Use hex (#1e90ff), rgb(), hsl() or a CSS colour name such as dodgerblue.',
+        cause: "The word is not one of the CSS named colours, or the value uses a notation the tool doesn't read, such as oklch().",
+        fix: "Use the hex or rgb() value from your design tool instead.",
+        verifyWith: "banana",
+      },
+    ],
+    faq: [
+      {
+        question: "How do I convert HEX to RGB?",
+        answer:
+          "Split the six digits into three pairs and read each pair as a base-16 number: #15803d is 15, 80 and 3d, which is 21, 128 and 61. Pasting the code here does the same thing and gives you the other notations too.",
+      },
+      {
+        question: "What contrast ratio does text need?",
+        answer:
+          "WCAG 2 asks for at least 4.5:1 for normal text (level AA) and 3:1 for large text, which is about 24px, or 19px when bold. Level AAA raises the bar to 7:1.",
+      },
+      {
+        question: "What is the difference between HSL and HSV?",
+        answer:
+          "Both use a hue angle, but HSL's lightness puts pure white at 100%, whereas HSV's value puts the fully saturated colour at 100%. CSS supports hsl(); HSV is what most colour pickers use.",
+      },
+      {
+        question: "What does the 8-digit hex code mean?",
+        answer:
+          "The last two digits are the alpha channel: ff is opaque, 80 is about half transparent and 00 is invisible. Every current browser supports the #rrggbbaa form.",
+      },
+    ],
+    related: ["number-base-converter", "css-minify", "css-formatter", "hash-generator"],
+  },
+
+  "number-base-converter": {
+    title: "Number Base Converter – Decimal, Hex, Binary, Octal",
+    h1: "Number Base Converter",
+    metaDescription:
+      "Convert whole numbers between decimal, hexadecimal, octal and binary. Reads 0x, 0o and 0b prefixes, handles negative and very large integers. Free, in-browser.",
+    intro:
+      "Turn an integer into decimal, hexadecimal, octal and binary at once, including numbers far bigger than 64 bits.",
+    about: [
+      "Programmers meet the same number in several bases: hex in colour codes and memory addresses, binary in bit flags, octal in Unix file permissions. Type one number and this converter shows all four, plus how many bits it takes.",
+      "The input base is read from the prefix (0x for hex, 0o for octal, 0b for binary); without one the number is treated as decimal, or you can choose the base yourself. Arithmetic uses JavaScript BigInt, so there is no rounding even for numbers with hundreds of digits.",
+    ],
+    howTo: [
+      "Type a number such as 255, 0xff, 0o377 or 0b11111111.",
+      "For digits without a prefix, such as ff or 1010, choose the matching Input base.",
+      "Press Convert number to see the four bases and the bit count.",
+    ],
+    formats: [
+      "Input: one whole number, optionally signed, with an optional 0x, 0o or 0b prefix in either case.",
+      "Underscores, commas and spaces between digits are ignored, so 1_000_000 and 0xFF_FF both work.",
+      "Output: decimal with thousands separators, hexadecimal in capitals with 0x, octal with 0o, and binary with 0b in groups of four digits.",
+    ],
+    limitations: [
+      "Fractions are not converted; 12.5 is rejected.",
+      "Negative numbers are shown with a minus sign, not as two's complement, because the bit width would be a guess.",
+      "One number per run; the tool does not convert a list.",
+    ],
+    examples: [
+      {
+        title: "A hexadecimal value with a separator",
+        note: "The 0x prefix selects hexadecimal and the underscore is ignored. 0xFFFF is the largest unsigned 16-bit value.",
+        input: "0xFF_FF",
+        output: "Decimal:      65,535\nHexadecimal:  0xFFFF\nOctal:        0o177777\nBinary:       0b1111 1111 1111 1111\nBits needed:  16",
+      },
+      {
+        title: "Binary digits without a prefix",
+        note: "With Input base set to Binary (2), the digits 1010 are read as binary and become ten.",
+        input: "1010",
+        options: { base: "2" },
+        output: "Decimal:      10\nHexadecimal:  0xA\nOctal:        0o12\nBinary:       0b1010\nBits needed:  4",
+      },
+    ],
+    errors: [
+      {
+        message: '"f" is not a decimal digit. For hexadecimal, add 0x in front or set the input base to 16.',
+        cause: "Without a prefix the input is read as decimal, and letters are not decimal digits.",
+        fix: "Write 0xff, or set Input base to Hexadecimal (16).",
+        verifyWith: "ff",
+      },
+      {
+        message: "Only whole numbers are supported.",
+        cause: "The input contains a decimal point.",
+        fix: "Convert the integer part on its own; base conversion of fractions is not offered.",
+        verifyWith: "12.5",
+      },
+      {
+        message: "Enter one number at a time; the input has more than one line.",
+        cause: "A list of numbers was pasted.",
+        fix: "Convert the numbers one by one.",
+        verifyWith: "1\n2",
+      },
+    ],
+    faq: [
+      {
+        question: "How do I convert decimal to binary by hand?",
+        answer:
+          "Divide by 2 repeatedly and write down the remainders, then read them from last to first. For 10 the remainders are 0, 1, 0, 1, so 10 in binary is 1010.",
+      },
+      {
+        question: "Why does hexadecimal use letters?",
+        answer:
+          "Base 16 needs sixteen digit symbols, and after 0–9 the letters a–f stand for ten to fifteen. Each hex digit is exactly four bits, which is why hex is a compact way to write binary.",
+      },
+      {
+        question: "Is there a size limit?",
+        answer:
+          "There's no fixed limit: the tool uses BigInt, so a 256-bit hash value or a 30-digit decimal number converts exactly. Very long inputs only take longer to display.",
+      },
+      {
+        question: "What is octal used for today?",
+        answer:
+          "Mostly Unix file permissions, where 755 means rwxr-xr-x: each octal digit holds the three read, write and execute bits for one class of user.",
+      },
+    ],
+    related: ["color-converter", "timestamp-converter", "hash-generator", "base64-encoder"],
+  },
+
+  "url-parser": {
+    title: "URL Parser – Split a URL into Host, Path and Query",
+    h1: "URL Parser",
+    metaDescription:
+      "Break a URL into scheme, user, host, port, path, query and fragment, and list every decoded query parameter. Uses the browser's own URL rules.",
+    intro:
+      "See how a browser reads a URL: scheme, host, port, path, fragment and every query parameter, decoded and listed one per line.",
+    about: [
+      "Long tracking links and API calls hide their structure in a single line of percent-encoded text. This parser uses the WHATWG URL standard that browsers follow, so the parts it reports are the ones a browser or fetch() would actually use.",
+      "Query parameters are decoded (%20 and + become spaces) and listed in order, repeats included, which makes it easy to spot a duplicated or misspelled parameter. A password in the URL is reported as present but never displayed.",
+    ],
+    howTo: [
+      "Paste a complete URL that includes its scheme, such as https://.",
+      "Press Parse URL.",
+      "Read the parts in the table and the decoded parameter list underneath.",
+      "Copy any value you need, or edit the URL and parse again.",
+    ],
+    formats: [
+      "Input: one absolute URL, for example https://, http://, ftp:// or mailto:.",
+      "Output: labelled lines for scheme, username, host, port, path, query, fragment and origin, followed by the query parameters as name = value.",
+      "The port line shows the default port (443 for https, 80 for http) when the URL doesn't name one.",
+    ],
+    limitations: [
+      "Relative URLs such as /path?q=1 can't be parsed without a base URL; add the scheme and host first.",
+      "Parameters are shown as written; the parser doesn't interpret nested JSON or arrays inside them.",
+      "Internationalised domain names are shown in punycode (xn--), the form used on the network.",
+    ],
+    examples: [
+      {
+        title: "A shop search URL",
+        note: "The path is decoded (caf%C3%A9 becomes café) and the repeated tag parameter is listed twice, in order.",
+        input: "https://user@shop.example.com:8443/search/caf%C3%A9?q=red+shoes&size=42&tag=sale&tag=new#results",
+        output:
+          "Scheme:   https\nUsername: user\nHost:     shop.example.com\nPort:     8443\nPath:     /search/café\nQuery:    ?q=red+shoes&size=42&tag=sale&tag=new\nFragment: results\nOrigin:   https://shop.example.com:8443\n\nQuery parameters (4):\n  q = red shoes\n  size = 42\n  tag = sale\n  tag = new",
+      },
+      {
+        title: "A mailto link",
+        note: "A mailto: URL has no host or port, so those lines are left out and the address appears as the path.",
+        input: "mailto:team@example.com?subject=Hi%20there",
+        output:
+          "Scheme:   mailto\nPath:     team@example.com\nQuery:    ?subject=Hi%20there\nFragment: (none)\nOrigin:   (opaque)\n\nQuery parameters (1):\n  subject = Hi there",
+      },
+    ],
+    errors: [
+      {
+        message: '"example.com/path" has no scheme. Add one, such as https://example.com/path, so it can be parsed as an absolute URL.',
+        cause: "Without a scheme the text is a relative reference, and its parts can't be told apart.",
+        fix: "Put https:// in front of the address.",
+        verifyWith: "example.com/path",
+      },
+      {
+        message: "Enter one URL; the input contains spaces.",
+        cause: "Several URLs, or a URL with words around it, were pasted together.",
+        fix: "Paste only the URL itself, starting with its scheme.",
+        verifyWith: "see example",
+      },
+    ],
+    faq: [
+      {
+        question: "What is the difference between the host and the origin?",
+        answer:
+          "The host is the domain name alone. The origin combines scheme, host and port, and it is what browsers compare for the same-origin policy and CORS.",
+      },
+      {
+        question: "Why does the fragment never reach the server?",
+        answer:
+          "Browsers keep everything after # on the client. It points to a part of the page or carries state for a single-page app, so the server never sees it in the request.",
+      },
+      {
+        question: "Why is + shown as a space in the parameters?",
+        answer:
+          "In query strings, form encoding writes spaces as +, and URLSearchParams decodes it that way. In the path, by contrast, a + is a literal plus sign.",
+      },
+      {
+        question: "Does parsing a URL open it?",
+        answer:
+          "No request is made. The URL is split by the URL parser built into your browser, and nothing is fetched or logged.",
+      },
+    ],
+    related: ["url-decoder", "url-encoder", "jwt-decoder", "base64-decoder"],
+  },
+
+  "lorem-ipsum-generator": {
+    title: "Lorem Ipsum Generator – Paragraphs, Sentences or Words",
+    h1: "Lorem Ipsum Generator",
+    metaDescription:
+      "Generate lorem ipsum dummy text by paragraphs, sentences or words, starting with the classic opening or not. Repeatable output, one click to copy.",
+    intro:
+      "Make placeholder text for mock-ups, layouts and test data: choose paragraphs, sentences or words and how many you need.",
+    about: [
+      "Lorem ipsum is scrambled Latin, derived from a passage of Cicero, that typesetters have used for centuries so that a layout can be judged without the words drawing attention. This generator builds sentences of 6 to 14 words and paragraphs of 4 to 7 sentences from the traditional vocabulary.",
+      "The text is pseudo-random but repeatable: asking for the same amount always returns the same words. That keeps screenshots and visual regression tests stable when a page is rebuilt.",
+    ],
+    howTo: [
+      "Type how many you need, or leave the box empty for three.",
+      "Choose paragraphs, sentences or words under Generate.",
+      "Turn off Start with “Lorem ipsum” if the text should not begin with the familiar opening.",
+      "Press Generate and copy the text into your design.",
+    ],
+    formats: [
+      "Input: a whole number; up to 50 paragraphs, 200 sentences or 2,000 words.",
+      "Output: plain text with a blank line between paragraphs and no HTML tags.",
+      "The status line reports the amount generated and, for paragraphs and sentences, the total word count.",
+    ],
+    limitations: [
+      "The words are Latin-like filler only, so they can't test line breaking in languages with long compounds or right-to-left scripts.",
+      "Paragraphs are not wrapped in <p> tags; add them yourself if you paste into HTML.",
+      "The vocabulary is fixed, so very long outputs repeat words often.",
+    ],
+    examples: [
+      {
+        title: "Twelve words for a button or heading",
+        note: "In words mode the output starts with the classic opening and is cut at exactly twelve words, with no closing full stop.",
+        input: "12",
+        options: { unit: "words" },
+        output: "Lorem ipsum dolor sit amet consectetur adipiscing elit pariatur id elit aliquip",
+      },
+      {
+        title: "Three sentences without the classic opening",
+        note: "With the opening turned off, the first sentence is as random as the rest, which looks less obviously like filler.",
+        input: "3",
+        options: { unit: "sentences", lorem: false },
+        output:
+          "Officia bibendum etiam vulputate et nullam sollicitudin non aliqua culpa risus mauris. Mauris aute laborum incididunt excepteur a duis dolore cupidatat risus elit aliquip. Est ex adipiscing non labore tempor incididunt excepteur.",
+      },
+    ],
+    errors: [
+      {
+        message: "Enter a whole number of paragraphs from 1 to 50.",
+        cause: "The amount is above the limit, zero, or not a whole number.",
+        fix: "Ask for 50 paragraphs or fewer, or switch to sentences or words for finer control.",
+        verifyWith: "60",
+      },
+      {
+        message: "The same text appears every time",
+        cause: "Output is deliberately repeatable for a given amount and unit.",
+        fix: "Change the number or the unit to get different text.",
+      },
+    ],
+    faq: [
+      {
+        question: "What does lorem ipsum mean?",
+        answer:
+          "Nothing, as written. It comes from Cicero's De finibus bonorum et malorum of 45 BC, but words were cut and changed so that it reads like Latin without making sense.",
+      },
+      {
+        question: "Why use lorem ipsum instead of real text?",
+        answer:
+          "Readable placeholder copy invites people to review the wording instead of the design. Filler that looks like text but can't be read keeps attention on layout and typography.",
+      },
+      {
+        question: "Can I use the generated text commercially?",
+        answer:
+          "Yes; lorem ipsum is centuries old and in the public domain. Just remember to replace it before launch, because search engines treat leftover filler as thin content.",
+      },
+      {
+        question: "How many words are in a paragraph?",
+        answer:
+          "Here, between about 25 and 100: four to seven sentences of six to fourteen words each. The status line shows the exact total after each run.",
+      },
+    ],
+    related: ["word-counter", "text-case-converter", "text-sort", "uuid-generator"],
+  },
+
   "text-case-converter": {
     title: "Case Converter – camelCase, snake_case, Title Case",
     h1: "Text Case Converter",

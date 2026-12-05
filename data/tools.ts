@@ -47,6 +47,7 @@ export const tools: Tool[] = [
 // live: UTF-8 Base64 (lib/tools/base64.ts), tested in tests/unit/base64.test.ts
 { slug:"base64-encoder", name:"Base64 Encoder Online", description:"Encode text in any language, including emoji, to standard UTF-8 Base64.", category:"encoding", status:"live"},
 { slug:"base64-decoder", name:"Base64 Decoder Online", description:"Decode Base64 encoded strings easily.", category:"encoding", status:"live"},
+{ slug:"url-parser", name:"URL Parser", description:"Split a URL into scheme, host, port, path, query parameters and fragment.", category:"encoding", status:"live"},
 { slug:"url-encoder", name:"URL Encoder Tool", description:"Encode URLs safely for web usage.", category:"encoding", status:"live"},
 { slug:"url-decoder", name:"URL Decoder Tool", description:"Decode encoded URLs instantly.", category:"encoding", status:"live"},
 { slug:"html-escape", name:"HTML Escape & Unescape", description:"Escape < > & and quotes as HTML entities, or decode entities back to text.", category:"escape", status:"live"},
@@ -60,6 +61,7 @@ export const tools: Tool[] = [
 { slug:"jwt-decoder", name:"JWT Decoder Tool", description:"Decode and inspect JWT tokens easily.", category:"developer", status:"live"},
 { slug:"regex-tester", name:"Regex Tester Online", description:"Test and validate regular expressions.", category:"developer", status:"planned"},
 { slug:"timestamp-converter", name:"Unix Timestamp Converter", description:"Convert Unix timestamps to readable dates.", category:"developer", status:"live"},
+{ slug:"number-base-converter", name:"Number Base Converter", description:"Convert integers between decimal, hexadecimal, octal and binary.", category:"developer", status:"live"},
 { slug:"hash-generator", name:"Hash Generator (MD5, SHA-256)", description:"MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes of any text, at once.", category:"developer", status:"live"},
 
 /* ---------------- HTML TOOLS ---------------- */
@@ -89,6 +91,7 @@ export const tools: Tool[] = [
 { slug:"text-diff", name:"Text Compare Tool", description:"Compare two texts and highlight differences.", category:"text", status:"planned"},
 { slug:"text-sort", name:"Text Sort Tool", description:"Sort text lines alphabetically.", category:"text", status:"live"},
 // partial: only converts to UPPERCASE
+{ slug:"lorem-ipsum-generator", name:"Lorem Ipsum Generator", description:"Generate lorem ipsum placeholder paragraphs, sentences or words.", category:"text", status:"live"},
 { slug:"text-case-converter", name:"Text Case Converter", description:"Convert text to UPPER, lower, Title, Sentence, camelCase, snake_case and more.", category:"text", status:"live"},
 { slug:"word-counter", name:"Word Counter Tool", description:"Count words, characters, and sentences.", category:"text", status:"live"},
 
@@ -112,7 +115,7 @@ export const tools: Tool[] = [
 
 /* ---------------- COLOR / EXTRA ---------------- */
 
-{ slug:"color-converter", name:"Color Converter Tool", description:"Convert HEX, RGB, HSL color formats.", category:"developer", status:"planned"}
+{ slug:"color-converter", name:"Color Converter (HEX, RGB, HSL)", description:"Convert a colour between HEX, RGB, HSL, HSV and CMYK and check its contrast.", category:"developer", status:"live"}
 
 ]
 
