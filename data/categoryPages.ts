@@ -111,6 +111,13 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "html-to-markdown", when: "Content from a web page, CMS or email needs to move into a README, wiki, docs site or static blog that is written in Markdown." },
       { slug: "json-to-yaml", when: "You have JSON settings or an API response and want a readable config file or Helm values file." },
       { slug: "json-to-tsv", when: "You want to paste JSON rows straight into a spreadsheet, or load them with a database's tab-separated import." },
+      { slug: "xml-to-csv", when: "An XML export or RSS feed holds a list of records that you want to open as rows in a spreadsheet." },
+      { slug: "xml-to-yaml", when: "You are moving an XML configuration file to a YAML-based tool and want the structure converted for you." },
+      { slug: "yaml-to-xml", when: "A SOAP service, feed or legacy importer only accepts XML but your data or config is written in YAML." },
+      { slug: "yaml-to-csv", when: "A YAML file is really a table (users, servers, test cases) and you want it in Excel or Google Sheets." },
+      { slug: "csv-to-xml", when: "A product feed, ERP or web service import expects XML and your data lives in a spreadsheet." },
+      { slug: "csv-to-yaml", when: "Spreadsheet rows need to become a YAML data file, fixture list or Ansible vars file." },
+      { slug: "csv-to-html", when: "You want a price list, schedule or comparison from a spreadsheet as table markup for a web page." },
     ],
     faq: [
       {

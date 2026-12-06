@@ -1607,6 +1607,592 @@ export const toolPages: Record<string, ToolPageContent> = {
     related: ["json-to-xml", "xml-formatter", "xml-minify", "json-formatter"],
   },
 
+  "xml-to-csv": {
+    title: "XML to CSV Converter – Repeated XML Elements to Rows",
+    h1: "XML to CSV Converter",
+    metaDescription: "Convert XML to CSV online: repeated elements become rows, attributes and child tags become columns, nested tags get dotted names. Comma, semicolon or tab output.",
+    intro: "Turn an XML list such as <orders><order>…</order></orders> into a CSV file with one row per repeated element, ready for Excel or Google Sheets.",
+    about: [
+      "XML stores records as repeated elements, while a spreadsheet wants one record per line. This converter looks for the repeated element under the root (each <order> inside <orders>, each <item> inside <channel>) and writes one CSV row for each of them. Attributes such as id=\"A-1001\" and child elements such as <customer> both become columns.",
+      "Deeper elements get dotted column names, so <author><name> becomes author.name, and an attribute on an element with text, like <total currency=\"EUR\">42.50</total>, gives two columns: total for the text and total.currency for the attribute. Every value stays text exactly as written in the XML.",
+    ],
+    howTo: [
+      "Paste the XML document, upload an .xml file, or press Load example.",
+      "Pick comma, semicolon or tab as the delimiter; semicolon suits Excel in locales that use a decimal comma.",
+      "Press Convert to CSV and read the note, which names the element that became the rows.",
+      "Copy the CSV or download it as a file and open it in your spreadsheet program.",
+    ],
+    formats: [
+      "Input: a well-formed XML document with one root element, pasted or uploaded (.xml, .rss, text).",
+      "Output: CSV with a header row; values containing the delimiter, a quote or a line break are wrapped in double quotes, as RFC 4180 specifies.",
+      "Columns: attribute names without the @, child element names, and dotted paths for nested elements, in the order they first appear.",
+    ],
+    limitations: [
+      "Rows are found by stepping through wrapper elements that have a single child type; XML with several different repeated lists at the same level becomes a single row.",
+      "A child element repeated inside one record, such as two <tag> elements, ends up in one cell as a JSON array like [\"a\",\"b\"].",
+      "Namespace prefixes stay part of the column name (dc:creator), and comments and processing instructions are dropped.",
+    ],
+    examples: [
+      {
+        title: "A product list with an attribute column",
+        note: "The sku attribute became the first column, and \"Mug, large\" was quoted because it contains a comma.",
+        input: "<products>\n  <product sku=\"TEA-01\">\n    <name>Green tea</name>\n    <price>4.50</price>\n  </product>\n  <product sku=\"MUG-07\">\n    <name>Mug, large</name>\n    <price>12.00</price>\n  </product>\n</products>",
+        output: "sku,name,price\nTEA-01,Green tea,4.50\nMUG-07,\"Mug, large\",12.00",
+      },
+      {
+        title: "Feed entries with a nested author, semicolon-separated",
+        note: "The nested <author><name> became the author.name column, and the title holding a semicolon was quoted.",
+        input: "<feed>\n  <entry>\n    <title>Release 2.0</title>\n    <author><name>Ada</name></author>\n  </entry>\n  <entry>\n    <title>Hotfix; urgent</title>\n    <author><name>Grace</name></author>\n  </entry>\n</feed>",
+        options: {
+          delimiter: "semicolon",
+        },
+        output: "title;author.name\nRelease 2.0;Ada\n\"Hotfix; urgent\";Grace",
+      },
+    ],
+    errors: [
+      {
+        message: "Closing tag </itm> does not match <item> opened on line 3 (line 3).",
+        cause: "A closing tag is misspelled, so it does not match the element it should close.",
+        fix: "Correct the tag name on the reported line so the pair matches exactly; XML tag names are case-sensitive.",
+        verifyWith: "<items>\n  <item>A</item>\n  <item>B</itm>\n</items>",
+      },
+      {
+        message: "Paste the XML you want as CSV first.",
+        cause: "The converter was run with an empty input box.",
+        fix: "Paste the XML text or upload the .xml file, then convert again.",
+        verifyWith: "",
+      },
+      {
+        message: "Every value ends up in a single row.",
+        cause: "The root holds several different element types, or only one record, so there is no repeated element to split into rows.",
+        fix: "Wrap the records in one parent element, such as <orders> around every <order>, and convert again.",
+      },
+    ],
+    faq: [
+      {
+        question: "Which XML element becomes a row?",
+        answer: "The converter starts at the root and steps into any element whose content is a single kind of child element. When it reaches a list of repeated elements, each of them becomes a row. The note under the output says which element was used, for example \"Each <order> element inside <orders> became a row\".",
+      },
+      {
+        question: "What happens to XML attributes?",
+        answer: "They become ordinary columns named without the @ sign. If an attribute and a child element share a name, the attribute keeps its @ so neither column is lost.",
+      },
+      {
+        question: "Will Excel open the CSV correctly?",
+        answer: "Excel in English locales opens comma-separated files directly. Where Excel expects semicolons (most of Europe), pick Semicolon before converting, or use Data › From Text/CSV and choose the delimiter there.",
+      },
+      {
+        question: "Can I convert an RSS feed to CSV?",
+        answer: "You can: an RSS file is XML whose <channel> holds repeated <item> elements, so each item becomes a row with title, link, pubDate and description columns. Paste the feed text itself; the tool does not download URLs.",
+      },
+    ],
+    related: [
+      "xml-to-json",
+      "csv-viewer",
+      "csv-to-xml",
+      "xml-formatter",
+    ],
+  },
+  "xml-to-yaml": {
+    title: "XML to YAML Converter – Convert XML Config to YAML",
+    h1: "XML to YAML Converter",
+    metaDescription: "Convert XML to YAML online. Attributes become @keys, repeated elements become YAML lists and text stays as strings. 2- or 4-space indent, fully in your browser.",
+    intro: "Convert an XML document into readable YAML, with attributes, repeated elements and mixed content mapped by fixed, documented rules.",
+    about: [
+      "Moving configuration from XML (Maven, Spring, .NET app.config, Android resources) to YAML is mostly mechanical, and this converter does the mechanical part. Each element becomes a key, its children become nested keys, and elements that repeat under the same parent become a YAML list.",
+      "Attributes are kept as keys starting with @, and an element that has both attributes and text keeps its text under #text, so no information from the XML is dropped. Values stay strings: 443 becomes \"443\" in quotes because XML itself has no number type.",
+    ],
+    howTo: [
+      "Paste the XML document you want in YAML, upload an .xml file, or press Load example.",
+      "Choose 2- or 4-space indentation for the YAML.",
+      "Press Convert to YAML to see the result.",
+      "Copy the YAML, or download it as a .yaml file, then rename the @ and #text keys if your target format doesn't use them.",
+    ],
+    formats: [
+      "Input: a well-formed XML document; the XML declaration, comments and DOCTYPE are ignored.",
+      "Output: a YAML 1.2 mapping whose single top-level key is the root element's name.",
+      "Mapping: attribute → \"@name\" key, repeated element → list, element text next to attributes or children → \"#text\" key, empty element → empty string.",
+    ],
+    limitations: [
+      "An element that appears once is a mapping and one that repeats is a list, so the same element can change shape between two documents.",
+      "Strings such as 443, true or 2024-01-01 are quoted in the YAML, because the XML gave no type; remove the quotes by hand where you want numbers or booleans.",
+      "Comments and processing instructions are not carried over, and text around child elements is joined into a single #text value.",
+    ],
+    examples: [
+      {
+        title: "A server element with one attribute",
+        note: "The env attribute became the \"@env\" key, and the port stays the quoted string \"443\" because XML values carry no type.",
+        input: "<server env=\"prod\">\n  <host>api.example.com</host>\n  <port>443</port>\n</server>",
+        output: "server:\n  \"@env\": prod\n  host: api.example.com\n  port: \"443\"",
+      },
+      {
+        title: "Repeated songs as a YAML list, 4-space indent",
+        note: "Two <song> elements under the same parent turned into a list, indented with 4 spaces.",
+        input: "<playlist>\n  <song>Intro</song>\n  <song>Outro</song>\n</playlist>",
+        options: {
+          indent: "4",
+        },
+        output: "playlist:\n    song:\n        - Intro\n        - Outro",
+      },
+    ],
+    errors: [
+      {
+        message: "<config> opened on line 1 is never closed.",
+        cause: "The document ends before the root element's closing tag, often because a file was cut off when copied.",
+        fix: "Add the missing closing tag, here </config>, at the end of the document.",
+        verifyWith: "<config>\n  <debug>true</debug>\n",
+      },
+      {
+        message: "\"&\" must be written as &amp; unless it starts an entity such as &lt; (line 1).",
+        cause: "A bare ampersand appears in text; XML reserves & for entities such as &amp; and &lt;.",
+        fix: "Write the ampersand as &amp;, or wrap the text in a CDATA section.",
+        verifyWith: "<a>Fish & chips</a>",
+      },
+      {
+        message: "Paste the XML you want as YAML first.",
+        cause: "Nothing was entered before pressing Convert to YAML.",
+        fix: "Paste the XML document or upload it, then try again.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "Why do some keys start with @ in the YAML?",
+        answer: "Those were XML attributes. YAML has no attributes, so the converter keeps them as keys with an @ prefix, which tells them apart from child elements of the same name. The JSON converters on this site use the same convention.",
+      },
+      {
+        question: "Why are numbers quoted in the output?",
+        answer: "An XML parser reads <port>443</port> as the text \"443\". Writing it unquoted would make YAML read a number, changing the data, so the converter keeps it a string. Remove the quotes yourself where the target expects a number.",
+      },
+      {
+        question: "Can it convert a Maven pom.xml or Spring XML config?",
+        answer: "It converts the structure of any well-formed XML file, including pom.xml and Spring bean files. Tools that read YAML configuration expect their own key names, though, so treat the result as a starting point and rename keys to match the target's schema.",
+      },
+      {
+        question: "Is my XML sent anywhere?",
+        answer: "It stays in this browser tab: the page's JavaScript parses the XML and writes the YAML locally, so even confidential configuration files can be converted safely.",
+      },
+    ],
+    related: [
+      "xml-to-json",
+      "yaml-to-xml",
+      "json-to-yaml",
+      "yaml-formatter",
+    ],
+  },
+  "yaml-to-xml": {
+    title: "YAML to XML Converter – Convert YAML to XML Online",
+    h1: "YAML to XML Converter",
+    metaDescription: "Convert YAML to XML in your browser. Lists become repeated elements, \"@key\" entries become attributes, anchors and merge keys are expanded and special characters escaped.",
+    intro: "Turn a YAML file into well-formed XML, with lists written as repeated elements and @-prefixed keys written as attributes.",
+    about: [
+      "Some systems still only accept XML: SOAP services, older enterprise integrations, feed formats and many build tools. This converter reads YAML (including anchors, aliases and <<: merge keys) and writes XML with an XML declaration, two-space indentation and every &, < and > escaped.",
+      "Each mapping key becomes an element. A list repeats the element once per item, so tags: [craft, java] becomes two <tags> elements. A key that starts with @ becomes an attribute of its parent, and a #text key becomes the element's text, which makes the output round-trip with the XML to YAML converter.",
+    ],
+    howTo: [
+      "Paste the YAML document to convert, upload a .yaml or .yml file, or press Load example.",
+      "Press Convert to XML to build the document.",
+      "Check the note for renamed keys: XML names can't contain spaces or start with a digit.",
+      "Copy the XML or download it as an .xml file.",
+    ],
+    formats: [
+      "Input: YAML 1.2 with block or flow style, comments, anchors, aliases and merge keys; several documents separated by --- are accepted.",
+      "Output: XML 1.0 with a UTF-8 declaration. A mapping with one top-level key uses that key as the root element; anything else is wrapped in <root>.",
+      "Values: strings, numbers and booleans become element text; null becomes an empty element such as <note/>.",
+    ],
+    limitations: [
+      "A key that isn't a valid XML name is changed: spaces and other characters become _, and a leading digit gets _ in front.",
+      "A list nested directly inside another list uses the element name item, because there is no key to name it after.",
+      "XML has no types, so the output can't distinguish the number 1 from the string \"1\"; the YAML comments are not kept either.",
+    ],
+    examples: [
+      {
+        title: "A book with an ISBN attribute and a tag list",
+        note: "The \"@isbn\" key became an attribute of <book>, and the two-item list became two <tags> elements.",
+        input: "book:\n  \"@isbn\": 978-0-13-235088-4\n  title: Clean Code\n  tags:\n    - craft\n    - java",
+        output: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<book isbn=\"978-0-13-235088-4\">\n  <title>Clean Code</title>\n  <tags>craft</tags>\n  <tags>java</tags>\n</book>",
+      },
+      {
+        title: "A top-level YAML list wrapped in root",
+        note: "A YAML list has no name, so it was wrapped in <root> with one <item> element per entry.",
+        input: "- name: Ada\n  born: 1815\n- name: Grace\n  born: 1906",
+        output: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<root>\n  <item>\n    <name>Ada</name>\n    <born>1815</born>\n  </item>\n  <item>\n    <name>Grace</name>\n    <born>1906</born>\n  </item>\n</root>",
+      },
+    ],
+    errors: [
+      {
+        message: "YAML error: Map keys must be unique at line 3, column 1",
+        cause: "The same key appears twice in one mapping, which YAML forbids; here id is defined on lines 1 and 3.",
+        fix: "Delete or rename the second key. If you meant a list, write each record as an item starting with -.",
+        verifyWith: "id: 1\nname: a\nid: 2",
+      },
+      {
+        message: "YAML error: All mapping items must start at the same column at line 3, column 1",
+        cause: "One key is indented by a different number of spaces than its siblings, so YAML can't tell which mapping it belongs to.",
+        fix: "Indent every key in the same mapping by exactly the same number of spaces, and never use tabs.",
+        verifyWith: "server:\n  host: x\n port: 80",
+      },
+      {
+        message: "Paste the YAML you want as XML first.",
+        cause: "The YAML box was empty when Convert to XML was pressed.",
+        fix: "Paste your YAML document or upload the file before converting.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "How do I make an XML attribute from YAML?",
+        answer: "Prefix the key with @ and quote it, because @ can't start a plain YAML key: \"@id\": A-1001 under order gives <order id=\"A-1001\">. Use a \"#text\" key for the element's own text when it also has attributes.",
+      },
+      {
+        question: "Why does a list become several elements with the same name?",
+        answer: "XML has no list type; a list is written as repeated sibling elements. items: with two entries therefore becomes two <items> elements. Rename the key to the singular (item) before converting if you prefer <item> tags.",
+      },
+      {
+        question: "Are YAML anchors and aliases supported?",
+        answer: "They are expanded: every *alias is replaced by a full copy of the anchored value, and <<: merge keys are applied, so the XML contains the complete data with no references left.",
+      },
+      {
+        question: "What root element does the XML get?",
+        answer: "If the YAML is a mapping with exactly one key, such as order:, that key is the root element. A list, a scalar or a mapping with several top-level keys is wrapped in a <root> element instead.",
+      },
+    ],
+    related: [
+      "xml-to-yaml",
+      "json-to-xml",
+      "yaml-to-json",
+      "xml-formatter",
+    ],
+  },
+  "yaml-to-csv": {
+    title: "YAML to CSV Converter – YAML List to Spreadsheet Rows",
+    h1: "YAML to CSV Converter",
+    metaDescription: "Convert a YAML list of mappings to CSV online. Each item becomes a row, nested keys become dotted columns, and values with commas are quoted, without uploading the file.",
+    intro: "Turn a YAML list of records into a CSV table: one row per list item, one column per key.",
+    about: [
+      "YAML is often used for data that is really a table: a list of users, servers, products or test cases. This converter reads such a list and writes CSV that opens in Excel, Google Sheets or a database import, with a header row built from every key that appears in any item.",
+      "The list can be at the top of the file or under a key such as users: or servers: (wrapper keys holding a single list are stepped into automatically). Nested mappings become dotted columns like address.city, and items that lack a key simply get an empty cell in that column.",
+    ],
+    howTo: [
+      "Paste YAML whose data is a list of mappings, upload a .yaml file, or press Load example.",
+      "Choose the delimiter: comma, semicolon or tab.",
+      "Press Convert to CSV and check the row and column count in the note.",
+      "Copy the CSV or download it and open it in a spreadsheet.",
+    ],
+    formats: [
+      "Input: YAML 1.2; the records may be a top-level list or a list under a single wrapper key. A single mapping becomes one row.",
+      "Output: CSV with a header row in the order keys first appear, quoted per RFC 4180 where needed.",
+      "Values: numbers and booleans are written as YAML read them (3, true); null and missing keys give an empty cell.",
+    ],
+    limitations: [
+      "A list inside an item, such as langs: [en, fr], is written into one cell as JSON text.",
+      "Only one list is converted: a mapping with several top-level keys is treated as a single row rather than several tables.",
+      "Dates are written the way the YAML parser returns them, as ISO strings, and YAML comments are lost.",
+    ],
+    examples: [
+      {
+        title: "A top-level YAML list with a missing key",
+        note: "Only Grace has a team, so the team column is empty for Ada.",
+        input: "- id: 1\n  name: Ada\n- id: 2\n  name: Grace\n  team: core",
+        output: "id,name,team\n1,Ada,\n2,Grace,core",
+      },
+      {
+        title: "Servers under a wrapper key, tab-separated",
+        note: "The tool stepped into the servers list and flattened specs.cpu into its own column, separated by tabs.",
+        input: "servers:\n  - host: web-1\n    specs:\n      cpu: 4\n  - host: web-2\n    specs:\n      cpu: 8",
+        options: {
+          delimiter: "tab",
+        },
+        output: "host\tspecs.cpu\nweb-1\t4\nweb-2\t8",
+      },
+    ],
+    errors: [
+      {
+        message: "A CSV needs a list of mappings, such as - name: Ada, but the YAML is a single value.",
+        cause: "The YAML is a plain string or number, which has no keys that could become columns.",
+        fix: "Write the data as a list of mappings, one item per row, each starting with - on its own line.",
+        verifyWith: "just a sentence",
+      },
+      {
+        message: "The list is empty, so there are no rows to write.",
+        cause: "The list under the key has no items, so the CSV would have no rows.",
+        fix: "Add at least one item to the list, or point to the key that actually holds the data.",
+        verifyWith: "items: []",
+      },
+      {
+        message: "YAML error: A block sequence may not be used as an implicit map key at line 2, column 1",
+        cause: "A list item starts deeper than the previous item's keys, so the parser reads it as part of a key.",
+        fix: "Align every - of the same list at the same column.",
+        verifyWith: "- a: 1\n  - b: 2",
+      },
+    ],
+    faq: [
+      {
+        question: "What YAML structure can be converted to CSV?",
+        answer: "A list of mappings, where each item is one record: - name: Ada followed by more keys. The list may sit under a wrapper key such as users:. A single mapping works too and becomes one row.",
+      },
+      {
+        question: "How are nested YAML keys handled?",
+        answer: "They are flattened with dots: address: then city: London becomes the column address.city. That keeps every value in its own cell and the original structure readable from the header.",
+      },
+      {
+        question: "Can I open the result in Google Sheets?",
+        answer: "Download the file and use File › Import in Google Sheets, or copy the output and paste it into a cell, then use Data › Split text to columns. Choose Tab as the delimiter for the cleanest paste.",
+      },
+      {
+        question: "Does it keep numbers as numbers?",
+        answer: "CSV itself is untyped text, but the values are written exactly as YAML parsed them: 3 stays 3 and true stays true, so your spreadsheet can recognise them. Quoted YAML strings like \"007\" keep their leading zeros.",
+      },
+    ],
+    related: [
+      "yaml-to-json",
+      "json-to-csv",
+      "csv-to-yaml",
+      "csv-viewer",
+    ],
+  },
+  "csv-to-xml": {
+    title: "CSV to XML Converter – Turn CSV Rows into XML Elements",
+    h1: "CSV to XML Converter",
+    metaDescription: "Convert CSV to XML online: each row becomes a <row> element and each column a child element, with invalid header names fixed and special characters escaped.",
+    intro: "Convert a CSV file with a header row into XML, one <row> element per line with one child element per column.",
+    about: [
+      "Importers for e-commerce platforms, ERPs and older web services often want XML while the data lives in a spreadsheet. This converter takes CSV or TSV with column names in the first row and writes a <rows> document with a <row> element for every data line and an element per column inside it.",
+      "Header names that aren't valid XML names are repaired and listed in the note (product name becomes product_name, 2024 total becomes _2024_total). Values are kept exactly as text, so 007 keeps its zeros, and &, < and > are escaped so the result is always well-formed.",
+    ],
+    howTo: [
+      "Paste CSV with a header row, upload a .csv or .tsv file, or press Load example.",
+      "Press Convert to XML.",
+      "Read the note: it reports the detected delimiter and any column names that had to be changed.",
+      "Copy the XML or download it as an .xml file, then rename <rows> and <row> if your importer expects other names.",
+    ],
+    formats: [
+      "Input: CSV or TSV separated by comma, semicolon, tab or pipe (detected from the header), with quoted fields and line breaks inside quotes.",
+      "Output: XML 1.0 with a UTF-8 declaration, a <rows> root and one <row> per data line, indented with two spaces.",
+      "Values: every cell becomes element text exactly as written; an empty cell gives an empty element.",
+    ],
+    limitations: [
+      "The element names rows and row are fixed; rename them afterwards with find and replace if needed.",
+      "Columns can't be turned into attributes, and dotted headers like address.city are not split into nested elements.",
+      "A header-only file produces an empty <rows> element, and rows longer than the header are rejected.",
+    ],
+    examples: [
+      {
+        title: "Two people as row elements",
+        note: "Each CSV line became a <row> holding one element per column.",
+        input: "id,name\n1,Ada\n2,Grace",
+        output: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rows>\n  <row>\n    <id>1</id>\n    <name>Ada</name>\n  </row>\n  <row>\n    <id>2</id>\n    <name>Grace</name>\n  </row>\n</rows>",
+      },
+      {
+        title: "Header names repaired for XML",
+        note: "The space in \"order id\" became an underscore and the digit-first \"2024 total\" got a leading underscore, as XML naming rules require.",
+        input: "order id,2024 total\nA-1,10.00",
+        output: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rows>\n  <row>\n    <order_id>A-1</order_id>\n    <_2024_total>10.00</_2024_total>\n  </row>\n</rows>",
+      },
+    ],
+    errors: [
+      {
+        message: "Row 3 has 4 fields but the header has 3. Check for an unquoted pipe inside a value.",
+        cause: "In this pipe-separated file one data row has more values than there are columns, because a value containing | was not quoted.",
+        fix: "Wrap the value in double quotes, for example \"A|B testing\", and convert again.",
+        verifyWith: "a|b|c\n1|2|3\n4|5|6|7",
+      },
+      {
+        message: "Paste CSV with a header row to convert to XML first.",
+        cause: "The input is empty, so there are no columns to name the elements after.",
+        fix: "Paste the CSV text or upload the file first.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "What does the XML look like?",
+        answer: "A <rows> root containing one <row> element per CSV line. Inside each row, every column becomes an element named after its header, such as <sku>TEA-01</sku>. The structure is the same for every row, which makes it easy to read with XPath or XSLT.",
+      },
+      {
+        question: "Why was a column name changed?",
+        answer: "XML element names can't contain spaces, can't start with a digit and allow only letters, digits, _, - and dots. Any header breaking those rules is adjusted, and the note lists each change so you can map it back.",
+      },
+      {
+        question: "Are special characters like & and < safe?",
+        answer: "They are escaped automatically: & becomes &amp;, < becomes &lt; and > becomes &gt;. Accented letters and emoji are kept as they are, since the output is declared as UTF-8.",
+      },
+      {
+        question: "Can I convert an Excel file?",
+        answer: "Save the sheet as CSV first (File › Save As › CSV UTF-8), then upload that file. Semicolon-separated exports from European Excel versions are detected automatically.",
+      },
+    ],
+    related: [
+      "csv-to-json",
+      "xml-to-csv",
+      "json-to-xml",
+      "xml-formatter",
+    ],
+  },
+  "csv-to-yaml": {
+    title: "CSV to YAML Converter – Spreadsheet Rows to a YAML List",
+    h1: "CSV to YAML Converter",
+    metaDescription: "Convert CSV to YAML online: each row becomes a list item with the header as keys. Numbers and booleans are typed, codes like 007 stay strings, all in your browser.",
+    intro: "Turn CSV with a header row into a YAML list of mappings, for fixtures, Ansible inventories, Hugo data files or config.",
+    about: [
+      "Data maintained in a spreadsheet often needs to end up in a YAML file: test fixtures, a static site's data folder, an Ansible vars file or a seed list. This converter makes one YAML list item per CSV row, using the header row as the keys.",
+      "Numbers and true/false are typed by default, while values that would change meaning, such as 0080, stay quoted strings. Strings that older YAML 1.1 readers would misread (yes, no, on, off) are quoted too, so PyYAML and Ruby read exactly the text you had in the spreadsheet.",
+    ],
+    howTo: [
+      "Paste CSV whose first row holds the column names, upload a .csv file, or press Load example.",
+      "Press Convert to YAML to type numbers and booleans, or Convert (keep all values as text) to keep every cell a string.",
+      "Check the note for the row count and detected delimiter.",
+      "Copy the YAML, or download it as a .yaml file for your project.",
+    ],
+    formats: [
+      "Input: CSV or TSV with a header row; comma, semicolon, tab or pipe is detected automatically.",
+      "Output: a YAML list with one mapping per row, 2-space indentation and no line folding.",
+      "Typing: integers in the safe range, decimals, true, false and null are converted; everything else, including empty cells, stays a string.",
+    ],
+    limitations: [
+      "Every row produces a flat mapping; a header such as db.host stays one key rather than a nested mapping.",
+      "Empty cells become empty strings (\"\"), not null.",
+      "Rows with more fields than the header are an error, while shorter rows get empty values for the missing columns.",
+    ],
+    examples: [
+      {
+        title: "Services with typed numbers and booleans",
+        note: "replicas became YAML integers and public became booleans, so the file is ready for a config loader.",
+        input: "service,replicas,public\napi,3,true\nworker,1,false",
+        output: "- service: api\n  replicas: 3\n  public: true\n- service: worker\n  replicas: 1\n  public: false",
+      },
+      {
+        title: "Codes and yes/no answers kept as text",
+        note: "With everything kept as text, 001 and the words yes and no are quoted so no YAML reader turns them into numbers or booleans.",
+        action: "Convert (keep all values as text)",
+        input: "code,label\n001,yes\n002,no",
+        output: "- code: \"001\"\n  label: \"yes\"\n- code: \"002\"\n  label: \"no\"",
+      },
+    ],
+    errors: [
+      {
+        message: "Row 2 has 4 fields but the header has 2. Check for an unquoted semicolon inside a value.",
+        cause: "A data row in a semicolon-separated file has extra semicolons, so it splits into more fields than the header.",
+        fix: "Quote the value that contains a semicolon, or remove the stray separators from that row.",
+        verifyWith: "a;b\n1;2;3;4",
+      },
+      {
+        message: "A quoted field that starts on line 5 is never closed with \".",
+        cause: "A cell opens with a double quote but has no closing quote, so everything after it is read as one long value.",
+        fix: "Close the quote on that line; a quote character inside a quoted cell is written as two quotes.",
+        verifyWith: "k,v\nx,1\ny,2\nz,3\nw,\"open",
+      },
+      {
+        message: "Paste CSV with a header row to convert to YAML first.",
+        cause: "Convert was pressed while the CSV box was empty.",
+        fix: "Paste or upload the CSV, making sure its first line holds the column names.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "Why are some values quoted in the YAML?",
+        answer: "Quotes protect values that YAML would otherwise reinterpret: 0080 would lose its zeros, and yes or off would become booleans in YAML 1.1 readers such as PyYAML. Plain text and real numbers are left unquoted.",
+      },
+      {
+        question: "Can I create an Ansible or Hugo data file?",
+        answer: "The output is a plain list of mappings, which is what Hugo data files and Ansible vars lists expect. Paste it under the key your playbook or template reads, for example users:, and indent it by two spaces.",
+      },
+      {
+        question: "How do I keep every value as a string?",
+        answer: "Press Convert (keep all values as text). Every cell, including numbers and true/false, is then written as a string, quoted wherever YAML would read it differently.",
+      },
+      {
+        question: "Does it support semicolon or tab separated files?",
+        answer: "The separator is detected from the first line, choosing whichever of comma, semicolon, tab or pipe splits it into the most columns. The note under the output confirms the choice.",
+      },
+    ],
+    related: [
+      "csv-to-json",
+      "yaml-to-csv",
+      "json-to-yaml",
+      "yaml-validator",
+    ],
+  },
+  "csv-to-html": {
+    title: "CSV to HTML Table Converter – Generate Table Markup",
+    h1: "CSV to HTML Table Converter",
+    metaDescription: "Convert CSV to an HTML table online. The header row becomes <thead>, rows go into <tbody>, and <, > and & are escaped so the markup is safe to paste into a page.",
+    intro: "Generate clean <table> markup from CSV, with a <thead> from the header row and every cell safely escaped.",
+    about: [
+      "Putting a price list, comparison or schedule on a web page usually means typing table markup by hand. This converter writes it for you: the first CSV row becomes header cells (<th>) inside <thead>, the remaining rows become <td> cells inside <tbody>, and the result is indented so it stays readable in your editor or CMS.",
+      "Every cell is HTML-escaped, so a value like <priority> or Tom & Jerry shows as text instead of breaking the page, and a line break inside a quoted cell becomes <br>. Rows with fewer cells than the widest row are padded so every row has the same number of columns.",
+    ],
+    howTo: [
+      "Paste CSV, upload a .csv file, or press Load example.",
+      "Press Convert to HTML table, or Convert (no header row) when the first line is data rather than column names.",
+      "Copy the markup into your page, Markdown file or CMS HTML block, or download it as an .html file.",
+      "Style the table with your own CSS; the output carries no classes or inline styles.",
+    ],
+    formats: [
+      "Input: CSV or TSV with comma, semicolon, tab or pipe separators, quoted fields and line breaks inside quotes.",
+      "Output: a <table> element with <thead> (unless turned off) and <tbody>, indented with two spaces.",
+      "Escaping: &, <, > and \" become entities; line breaks inside a cell become <br>.",
+    ],
+    limitations: [
+      "The markup has no CSS, captions, colspan or rowspan; add those by hand if the design needs them.",
+      "Cells are always written as text, so HTML or Markdown inside a cell is shown literally rather than rendered.",
+      "Blank lines in the CSV are skipped instead of producing empty rows.",
+    ],
+    examples: [
+      {
+        title: "A small table with escaped special characters",
+        note: "The ampersand and angle brackets in Grace's role were escaped, so the browser shows them as text.",
+        input: "name,role\nAda,admin\nGrace,\"ops & <dev>\"",
+        output: "<table>\n  <thead>\n    <tr>\n      <th>name</th>\n      <th>role</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Ada</td>\n      <td>admin</td>\n    </tr>\n    <tr>\n      <td>Grace</td>\n      <td>ops &amp; &lt;dev&gt;</td>\n    </tr>\n  </tbody>\n</table>",
+      },
+      {
+        title: "Opening hours without a header row",
+        note: "Both lines went into <tbody>, because this CSV has no column names.",
+        action: "Convert (no header row)",
+        input: "Mon,9-5\nTue,closed",
+        output: "<table>\n  <tbody>\n    <tr>\n      <td>Mon</td>\n      <td>9-5</td>\n    </tr>\n    <tr>\n      <td>Tue</td>\n      <td>closed</td>\n    </tr>\n  </tbody>\n</table>",
+      },
+    ],
+    errors: [
+      {
+        message: "A quoted field that starts on line 4 is never closed with \".",
+        cause: "A cell begins with a double quote that is never closed, so the remaining text is swallowed into that cell.",
+        fix: "Add the closing quote, or remove the opening one if the quote was not meant to wrap the cell.",
+        verifyWith: "a,b\nc,d\ne,f\ng,\"h",
+      },
+      {
+        message: "Paste the CSV you want as an HTML table first.",
+        cause: "The input is empty or contains only blank lines.",
+        fix: "Paste the rows you want in the table, or upload the CSV file.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "How do I add the table to WordPress or another CMS?",
+        answer: "Copy the output and paste it into a Custom HTML block (WordPress) or the HTML or source view of your editor. The markup uses only standard table elements, so the theme's table styles apply automatically.",
+      },
+      {
+        question: "Is the generated HTML safe from script injection?",
+        answer: "Cell contents are escaped before they are placed in the markup, so a cell holding <script> is displayed as text and never runs. Only the table tags themselves are real HTML.",
+      },
+      {
+        question: "Can I make the first row a normal row instead of a header?",
+        answer: "Press Convert (no header row). Every line then becomes a <td> row in <tbody>, and no <thead> is written.",
+      },
+      {
+        question: "Can I use the table in a Markdown file?",
+        answer: "Most Markdown renderers, including GitHub, accept raw HTML tables. If you'd rather have a pipe table, the CSV Viewer on this site produces Markdown table syntax from the same CSV.",
+      },
+    ],
+    related: [
+      "csv-viewer",
+      "csv-to-json",
+      "html-formatter",
+      "html-escape",
+    ],
+  },
   "json-to-xml": {
     title: "JSON to XML Converter – Objects to Elements Online",
     h1: "JSON to XML Converter",

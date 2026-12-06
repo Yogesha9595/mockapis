@@ -49,6 +49,13 @@ export const tools: Tool[] = [
 { slug:"xml-to-json", name:"XML to JSON Converter", description:"Convert XML to JSON, keeping attributes and turning repeated elements into arrays.", category:"converter", status:"live"},
 { slug:"html-to-markdown", name:"HTML to Markdown Converter", description:"Turn HTML into clean Markdown with headings, lists, links, code blocks and GitHub tables.", category:"converter", status:"live"},
 { slug:"json-to-yaml", name:"JSON to YAML Converter", description:"Convert JSON to clean, readable YAML with 2- or 4-space indentation.", category:"converter", status:"live"},
+{ slug:"xml-to-csv", name:"XML to CSV Converter", description:"Turn repeated XML elements into CSV rows, with attributes and child elements as columns.", category:"converter", status:"live"},
+{ slug:"xml-to-yaml", name:"XML to YAML Converter", description:"Convert XML to YAML, with attributes as @keys and repeated elements as lists.", category:"converter", status:"live"},
+{ slug:"yaml-to-xml", name:"YAML to XML Converter", description:"Convert YAML to well-formed XML, with lists as repeated elements and @keys as attributes.", category:"converter", status:"live"},
+{ slug:"yaml-to-csv", name:"YAML to CSV Converter", description:"Convert a YAML list of mappings into CSV rows with dotted columns for nested keys.", category:"converter", status:"live"},
+{ slug:"csv-to-xml", name:"CSV to XML Converter", description:"Turn CSV rows into XML row elements, with header names repaired to valid XML names.", category:"converter", status:"live"},
+{ slug:"csv-to-yaml", name:"CSV to YAML Converter", description:"Convert CSV with a header row into a YAML list of mappings, typed or as text.", category:"converter", status:"live"},
+{ slug:"csv-to-html", name:"CSV to HTML Table", description:"Generate escaped HTML table markup from CSV, with a thead from the header row.", category:"converter", status:"live"},
 { slug:"yaml-to-json", name:"YAML to JSON Converter", description:"Convert YAML, including anchors and multi-document files, to JSON.", category:"converter", status:"live"},
 
 /* ---------------- ENCODING TOOLS ---------------- */

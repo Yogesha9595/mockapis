@@ -30,6 +30,7 @@ import { validateJsonSchema } from "./jsonSchema"
 import { htmlToMarkdown } from "./htmlToMarkdown"
 import { csvToMarkdownTable, type DelimiterOption } from "./csvView"
 import { jsonToCode, type CodeLanguage as GenLanguage } from "./jsonToCode"
+import { csvToHtml, csvToXml, csvToYaml, xmlToCsv, xmlToYaml, yamlToCsv, yamlToXml } from "./dataConvert"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
@@ -180,7 +181,31 @@ const yamlIndentOption: ToolOption = {
   ],
   default: "2",
 }
-const YAML_ACCEPT = ".yaml,.yml,application/yaml,text/yaml,text/plain"
+const csvDelimiterOption: ToolOption = {
+  id: "delimiter",
+  label: "Delimiter",
+  type: "select",
+  choices: [
+    { value: "comma", label: "Comma" },
+    { value: "semicolon", label: "Semicolon" },
+    { value: "tab", label: "Tab" },
+  ],
+  default: "comma",
+}
+const csvDelimiterOf = (o?: OptionValues): "," | ";" | "\t" => (o?.delimiter === "semicolon" ? ";" : o?.delimiter === "tab" ? "\t" : ",")
+const XML_ROWS_SAMPLE = [
+  "<orders>",
+  '  <order id="A-1001" status="shipped">',
+  "    <customer>Ada Lovelace</customer>",
+  '    <total currency="EUR">42.50</total>',
+  "  </order>",
+  '  <order id="A-1002" status="pending">',
+  "    <customer>Zoë O'Brien, Ltd.</customer>",
+  '    <total currency="USD">7.00</total>',
+  "  </order>",
+  "</orders>",
+].join("\n")
+const YAML_ACCEPT =".yaml,.yml,application/yaml,text/yaml,text/plain"
 const YAML_SAMPLE = [
   "# Deployment settings",
   "service: checkout-api",
@@ -533,6 +558,110 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     inputPlaceholder: '{"order": {"@id": "A-1", "item": "Tea"}}',
     sample: '{"order":{"@id":"A-1001","customer":"Ada & Co","items":[{"sku":"TEA-01","qty":2},{"sku":"MUG-07","qty":1}],"gift":true,"note":null}}',
     accept: ".json,application/json,text/plain",
+  },
+  "xml-to-csv": {
+    primary: { label: "Convert to CSV", run: (i, o) => xmlToCsv(i, csvDelimiterOf(o)) },
+    inputLabel: "XML input",
+    outputLabel: "CSV",
+    inputLanguage: "xml",
+    outputLanguage: "plaintext",
+    inputPlaceholder: "<orders><order>…</order></orders>",
+    sample: XML_ROWS_SAMPLE,
+    accept: ".xml,application/xml,text/xml,text/plain",
+    options: [csvDelimiterOption],
+  },
+  "xml-to-yaml": {
+    primary: { label: "Convert to YAML", run: (i, o) => xmlToYaml(i, o?.indent === "4" ? 4 : 2) },
+    inputLabel: "XML input",
+    outputLabel: "YAML",
+    inputLanguage: "xml",
+    outputLanguage: "yaml",
+    inputPlaceholder: "<config>…</config>",
+    sample: [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<server env="production">',
+      "  <host>api.example.com</host>",
+      '  <port protocol="https">443</port>',
+      "  <feature>search</feature>",
+      "  <feature>checkout</feature>",
+      "  <motd>Grüße &amp; welcome 👋</motd>",
+      "</server>",
+    ].join("\n"),
+    accept: ".xml,application/xml,text/xml,text/plain",
+    options: [yamlIndentOption],
+  },
+  "yaml-to-xml": {
+    primary: { label: "Convert to XML", run: yamlToXml },
+    inputLabel: "YAML input",
+    outputLabel: "XML",
+    inputLanguage: "yaml",
+    outputLanguage: "xml",
+    inputPlaceholder: "order:\n  id: A-1001",
+    sample: [
+      "order:",
+      '  "@id": A-1001',
+      "  customer: Ada & Co",
+      "  items:",
+      "    - sku: TEA-01",
+      "      qty: 2",
+      "    - sku: MUG-07",
+      "      qty: 1",
+      "  note: Leave at the door 🚪",
+    ].join("\n"),
+    accept: YAML_ACCEPT,
+  },
+  "yaml-to-csv": {
+    primary: { label: "Convert to CSV", run: (i, o) => yamlToCsv(i, csvDelimiterOf(o)) },
+    inputLabel: "YAML input (a list of mappings)",
+    outputLabel: "CSV",
+    inputLanguage: "yaml",
+    outputLanguage: "plaintext",
+    inputPlaceholder: "- name: Ada\n  role: admin",
+    sample: [
+      "users:",
+      "  - name: Ada Lovelace",
+      "    role: admin",
+      "    address:",
+      "      city: London",
+      "  - name: José Müller",
+      "    role: editor, billing",
+      "    address:",
+      "      city: Zürich",
+    ].join("\n"),
+    accept: YAML_ACCEPT,
+    options: [csvDelimiterOption],
+  },
+  "csv-to-xml": {
+    primary: { label: "Convert to XML", run: csvToXml },
+    inputLabel: "CSV input (first row = column names)",
+    outputLabel: "XML",
+    inputLanguage: "plaintext",
+    outputLanguage: "xml",
+    inputPlaceholder: "sku,name\nTEA-01,Green tea",
+    sample: 'sku,product name,price,notes\nTEA-01,Green tea,4.50,"Organic, 50 bags"\nMUG-07,Mug <Morning>,12.00,Café & co ☕',
+    accept: ".csv,.tsv,text/csv,text/tab-separated-values,text/plain",
+  },
+  "csv-to-yaml": {
+    primary: { label: "Convert to YAML", run: (i) => csvToYaml(i) },
+    extra: [{ label: "Convert (keep all values as text)", run: (i) => csvToYaml(i, false) }],
+    inputLabel: "CSV input (first row = column names)",
+    outputLabel: "YAML",
+    inputLanguage: "plaintext",
+    outputLanguage: "yaml",
+    inputPlaceholder: "name,replicas\napi,3",
+    sample: "name,replicas,public,port\ncheckout-api,3,true,8080\nsearch-worker,1,false,0080",
+    accept: ".csv,.tsv,text/csv,text/tab-separated-values,text/plain",
+  },
+  "csv-to-html": {
+    primary: { label: "Convert to HTML table", run: (i) => csvToHtml(i) },
+    extra: [{ label: "Convert (no header row)", run: (i) => csvToHtml(i, false) }],
+    inputLabel: "CSV input",
+    outputLabel: "HTML table",
+    inputLanguage: "plaintext",
+    outputLanguage: "html",
+    inputPlaceholder: "name,price\nTea,4.50",
+    sample: 'plan,price,features\nFree,$0,"1 project"\nPro,$12,"Unlimited projects, <priority> support"\nTeam,$49',
+    accept: ".csv,.tsv,text/csv,text/tab-separated-values,text/plain",
   },
 
   "csv-viewer": {
