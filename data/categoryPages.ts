@@ -26,7 +26,7 @@ export const categoryPages: Record<string, CategoryPage> = {
     metaDescription:
       "Free JSON tools that run in your browser: pretty-print JSON, find syntax errors by line, compare two documents, minify and sort keys. No upload.",
     intro: [
-      "JSON is the format most APIs, config files and log pipelines use, and most problems with it fall into five jobs: reading it, finding what makes it invalid, making it smaller, putting it in a stable order, and seeing what changed between two versions. These five tools cover exactly those jobs, and the formatter and validator add a collapsible tree view for exploring large documents.",
+      "JSON is the format most APIs, config files and log pipelines use, and most problems with it fall into five jobs: reading it, finding what makes it invalid, making it smaller, putting it in a stable order, and seeing what changed between two versions. These tools cover those jobs, JSON Filter adds JSONPath queries, and the formatter and validator add a collapsible tree view for exploring large documents.",
       "Everything is parsed by JavaScript in your browser tab. API responses, tokens and customer records you paste are not sent to a server, which matters when the JSON comes from production.",
     ],
     picks: [
@@ -297,13 +297,13 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   codegen: {
-    title: "JSON to Code – TypeScript, Go, Java, C# and Python Types",
+    title: "JSON to Code – TypeScript, Go, Java, C#, Python, Kotlin, Swift, Rust and Dart",
     h1: "JSON to Code Generators",
     metaDescription:
-      "Generate typed models from a JSON sample: TypeScript interfaces, Go structs, Java records, C# classes and Python dataclasses, with optional and nested types.",
+      "Generate typed models from a JSON sample: TypeScript, Go, Java, C#, Python, Kotlin, Swift, Rust and Dart types, or a JSON Schema, with optional and nested fields.",
     intro: [
       "Every typed language needs a model before it can read JSON safely, and writing those models by hand for a large API response takes time and invites typos. These generators read one JSON sample and write the types for you, with nested objects as separate named types and arrays of objects reduced to a single item type.",
-      "All five share the same inference rules: fields missing from some array items become optional, values that are sometimes null become nullable, whole numbers and decimals merge into a floating-point type, and anything the sample can't settle is typed as unknown, any or Object rather than guessed. Each language then follows its own conventions, from Go initialisms and json tags to Jackson annotations, System.Text.Json attributes and snake_case dataclass fields.",
+      "All of them share the same inference rules: fields missing from some array items become optional, values that are sometimes null become nullable, whole numbers and decimals merge into a floating-point type, and anything the sample can't settle is typed as unknown, any or Object rather than guessed. Each language then follows its own conventions, from Go initialisms and json tags to Jackson annotations, System.Text.Json attributes, snake_case dataclass fields, Swift CodingKeys and serde renames. The JSON Schema generator applies the same rules to produce a validation schema instead of code.",
     ],
     picks: [
       { slug: "json-to-typescript", when: "A frontend or Node.js project consumes an API and you want interfaces for autocompletion and compile-time checks." },
@@ -311,6 +311,11 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "json-to-java", when: "A Java or Spring Boot application reads JSON with Jackson and you want compact records instead of hand-written POJOs." },
       { slug: "json-to-csharp", when: "A .NET or ASP.NET Core project deserializes JSON with System.Text.Json." },
       { slug: "json-to-python", when: "A Python script or service works with JSON and you want typed dataclasses instead of nested dictionaries." },
+      { slug: "json-to-kotlin", when: "An Android or Ktor app decodes JSON with kotlinx.serialization and needs @Serializable data classes." },
+      { slug: "json-to-swift", when: "An iOS or macOS app decodes JSON with JSONDecoder and you want Codable structs." },
+      { slug: "json-to-rust", when: "A Rust program parses JSON with serde_json and needs structs that derive Deserialize." },
+      { slug: "json-to-dart", when: "A Flutter app needs model classes with fromJson and toJson without a build_runner step." },
+      { slug: "json-to-json-schema", when: "You need a schema to validate payloads, document an API in OpenAPI 3.1 or check data in CI." },
     ],
     faq: [
       {

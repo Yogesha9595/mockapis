@@ -29,7 +29,7 @@ import { explainCron } from "./cron"
 import { validateJsonSchema } from "./jsonSchema"
 import { htmlToMarkdown } from "./htmlToMarkdown"
 import { csvToMarkdownTable, type DelimiterOption } from "./csvView"
-import { jsonToCode, type CodeLanguage as GenLanguage } from "./jsonToCode"
+import { jsonToCode, jsonToSchema, type CodeLanguage as GenLanguage } from "./jsonToCode"
 import { jsonPathQuery } from "./jsonPath"
 import { base64ToImage } from "./base64Image"
 import { csharpEscape, csharpUnescape, csharpVerbatim, csvEscape, csvUnescape, javaEscape, javaUnescape, xmlEscape, xmlUnescape } from "./langEscape"
@@ -48,7 +48,7 @@ export type TreeSource = {
 export type EditorLanguage =
   | "json" | "plaintext" | "html" | "css" | "xml" | "yaml"
   | "javascript" | "typescript" | "scss" | "less" | "markdown" | "graphql"
-  | "go" | "java" | "csharp" | "python"
+  | "go" | "java" | "csharp" | "python" | "kotlin" | "swift" | "rust" | "dart"
 
 export type ToolAction = {
   label: string
@@ -900,6 +900,15 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
   "json-to-java": codegenTool("java", "Java records", "java"),
   "json-to-csharp": codegenTool("csharp", "C# classes", "csharp"),
   "json-to-python": codegenTool("python", "Python dataclasses", "python"),
+  "json-to-kotlin": codegenTool("kotlin", "Kotlin data classes", "kotlin"),
+  "json-to-swift": codegenTool("swift", "Swift structs", "swift"),
+  "json-to-rust": codegenTool("rust", "Rust structs", "rust"),
+  "json-to-dart": codegenTool("dart", "Dart classes", "dart"),
+  "json-to-json-schema": {
+    ...codegenTool("typescript", "JSON Schema", "json"),
+    primary: { label: "Generate JSON Schema", run: jsonToSchema },
+    inputPlaceholder: '{ "id": 1, "email": "ada@example.com" }',
+  },
 
   /* ---------------- ESCAPERS ---------------- */
   "html-escape": {

@@ -43,6 +43,11 @@ export const tools: Tool[] = [
 { slug:"json-to-java", name:"JSON to Java", description:"Generate Java records with Jackson annotations from a JSON sample.", category:"codegen", status:"live"},
 { slug:"json-to-csharp", name:"JSON to C#", description:"Generate C# classes with System.Text.Json attributes from a JSON sample.", category:"codegen", status:"live"},
 { slug:"json-to-python", name:"JSON to Python", description:"Generate Python dataclasses with type hints from a JSON sample.", category:"codegen", status:"live"},
+{ slug:"json-to-kotlin", name:"JSON to Kotlin", description:"Generate Kotlin data classes for kotlinx.serialization from a JSON sample.", category:"codegen", status:"live"},
+{ slug:"json-to-swift", name:"JSON to Swift", description:"Generate Swift Codable structs with CodingKeys from a JSON sample.", category:"codegen", status:"live"},
+{ slug:"json-to-rust", name:"JSON to Rust", description:"Generate Rust structs with serde derives from a JSON sample.", category:"codegen", status:"live"},
+{ slug:"json-to-dart", name:"JSON to Dart", description:"Generate null-safe Dart classes with fromJson and toJson for Flutter.", category:"codegen", status:"live"},
+{ slug:"json-to-json-schema", name:"JSON to JSON Schema", description:"Generate a draft 2020-12 JSON Schema with types, required keys and formats from sample JSON.", category:"codegen", status:"live"},
 { slug:"csv-viewer", name:"CSV Viewer", description:"Open a CSV file as a sortable, filterable table and copy it as a Markdown table.", category:"converter", status:"live"},
 { slug:"csv-to-json", name:"CSV to JSON Converter", description:"Convert CSV with a header row into a JSON array of objects.", category:"converter", status:"live"},
 { slug:"json-to-tsv", name:"JSON to TSV Converter", description:"Convert a JSON array of objects to tab-separated values for spreadsheets and databases.", category:"converter", status:"live"},
@@ -171,7 +176,7 @@ export const toolCategories: ToolCategory[] = [
   { id: "formatter", name: "Code Formatters", description: "Beautify JavaScript, TypeScript, CSS, Markdown and GraphQL, and minify HTML and CSS." },
   { id: "xml", name: "XML Tools", description: "Format and minify XML and check that it is well-formed." },
   { id: "yaml", name: "YAML Tools", description: "Format and validate YAML." },
-  { id: "codegen", name: "Code Generators", description: "Turn a JSON sample into TypeScript, Go, Java, C# or Python types." },
+  { id: "codegen", name: "Code Generators", description: "Turn a JSON sample into TypeScript, Go, Java, C#, Python, Kotlin, Swift, Rust or Dart types, or a JSON Schema." },
 ]
 
 /* ---------------- WORKING-TOOL CATALOG ---------------- */

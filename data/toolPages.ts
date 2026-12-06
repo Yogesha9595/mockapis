@@ -5583,6 +5583,416 @@ export const toolPages: Record<string, ToolPageContent> = {
       "html-escape",
     ],
   },
+  "json-to-kotlin": {
+    title: "JSON to Kotlin – Generate Kotlin Data Classes from JSON",
+    h1: "JSON to Kotlin Data Class Converter",
+    metaDescription: "Convert JSON to Kotlin data classes with kotlinx.serialization: @Serializable, @SerialName for renamed keys, nullable types with null defaults and nested classes.",
+    intro: "Paste JSON and get Kotlin data classes annotated for kotlinx.serialization, ready for Android, Ktor or any Kotlin project.",
+    about: [
+      "Kotlin apps that talk to an API usually decode its JSON into data classes, and kotlinx.serialization needs every class marked @Serializable with property names that match the keys. This generator writes those classes from a real response: one data class per object shape, properties in camelCase, and an @SerialName annotation wherever the JSON key is spelled differently, such as user_id or a key with a hyphen.",
+      "Properties that are null somewhere in the sample, or missing from some array items, become nullable types with a default of null, so decoding succeeds when the value is absent. Decimals become Double, whole numbers Int (Long above 32 bits), lists become List<T>, and values the sample can't pin down become JsonElement, which keeps the raw JSON instead of guessing.",
+    ],
+    howTo: [
+      "Paste a JSON response, or an array of objects, from your API.",
+      "Press Generate Kotlin data classes.",
+      "Look for JsonElement properties: they stand for nulls or mixed values that a better sample would settle.",
+      "Copy the classes into your module and decode with Json.decodeFromString<Root>(text).",
+    ],
+    formats: [
+      "Input: JSON text, typed, pasted, or loaded from a .json file of up to 5 MB.",
+      "Output: @Serializable data classes, root first, with the kotlinx.serialization imports the code needs.",
+      "Types: String, Int, Long, Double, Boolean, List<T>, nullable T? with = null, JsonElement for unknown values and Map<String, JsonElement> for empty objects.",
+    ],
+    limitations: [
+      "The classes target kotlinx.serialization; for Gson or Moshi, swap @SerialName for @SerializedName or @Json(name = …) and drop @Serializable.",
+      "There is no package declaration, so add one that matches the folder the file goes into.",
+      "Date and time strings stay String; switch to kotlinx-datetime's Instant with a serializer if you want parsed dates.",
+    ],
+    examples: [
+      {
+        title: "An order with nested customer and line items",
+        note: "Item collects the fields of both line items; engraving appears only in the second, so it is String? = null. The null shippedAt can't reveal a type and becomes JsonElement?.",
+        input: "{\n  \"id\": 1042,\n  \"customer\": {\n    \"name\": \"Ada Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"vip\": true\n  },\n  \"items\": [\n    {\n      \"sku\": \"BK-101\",\n      \"title\": \"Notebook\",\n      \"price\": 12.5,\n      \"quantity\": 2\n    },\n    {\n      \"sku\": \"PN-220\",\n      \"title\": \"Fountain pen\",\n      \"price\": 48,\n      \"quantity\": 1,\n      \"engraving\": \"A.L.\"\n    }\n  ],\n  \"shippedAt\": null\n}",
+        output: "import kotlinx.serialization.Serializable\nimport kotlinx.serialization.json.JsonElement\n\n@Serializable\ndata class Root(\n    val id: Int,\n    val customer: Customer,\n    val items: List<Item>,\n    val shippedAt: JsonElement? = null\n)\n\n@Serializable\ndata class Customer(\n    val name: String,\n    val email: String,\n    val vip: Boolean\n)\n\n@Serializable\ndata class Item(\n    val sku: String,\n    val title: String,\n    val price: Double,\n    val quantity: Int,\n    val engraving: String? = null\n)",
+      },
+      {
+        title: "Snake_case keys from a REST API",
+        note: "user_id and display_name become camelCase properties with @SerialName holding the original keys, and avatar_url is nullable because one user has no avatar.",
+        input: "[\n  { \"user_id\": 7, \"display_name\": \"Zoë\", \"avatar_url\": null },\n  { \"user_id\": 8, \"display_name\": \"Kai\", \"avatar_url\": \"https://cdn.example.com/kai.png\" }\n]",
+        output: "import kotlinx.serialization.SerialName\nimport kotlinx.serialization.Serializable\n\n@Serializable\ndata class Root(\n    @SerialName(\"user_id\") val userId: Int,\n    @SerialName(\"display_name\") val displayName: String,\n    @SerialName(\"avatar_url\") val avatarUrl: String? = null\n)",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON: Expected double-quoted property name in JSON at position 37 (line 1 column 38)",
+        verifyWith: "{\"user_id\": 7, \"display_name\": \"Zoë\",}",
+        cause: "A trailing comma after the last property: Kotlin and JavaScript object literals tolerate it, JSON does not.",
+        fix: "Delete the comma before the closing brace and generate again.",
+      },
+      {
+        message: "Encountered an unknown key 'discount'",
+        cause: "The live response has a field that wasn't in your sample, and kotlinx.serialization rejects unknown keys by default.",
+        fix: "Regenerate from a fuller sample, or build the parser with Json { ignoreUnknownKeys = true }.",
+      },
+      {
+        message: "Field 'engraving' is required for type with serial name 'Item', but it was missing",
+        cause: "The property was declared without a default, but some objects leave the key out.",
+        fix: "Make it nullable with = null, as the generator does when the sample shows the key missing.",
+      },
+    ],
+    faq: [
+      {
+        question: "Does the output work with Gson or Moshi instead of kotlinx.serialization?",
+        answer: "The data classes themselves do; only the annotations differ. Replace @SerialName(\"key\") with Gson's @SerializedName(\"key\") or Moshi's @Json(name = \"key\"), and remove @Serializable and its import.",
+      },
+      {
+        question: "Why do nullable properties have = null?",
+        answer: "kotlinx.serialization treats a property without a default as required, even when its type is nullable. The default lets a response leave the key out entirely, which matches what the sample showed.",
+      },
+      {
+        question: "What happens to keys that are Kotlin keywords?",
+        answer: "Hard keywords such as class, in or object are wrapped in backticks, so the property keeps the key's name and needs no @SerialName. Soft keywords like value or data are valid names and stay as they are.",
+      },
+      {
+        question: "Can I use these classes in an Android app?",
+        answer: "They do. Add the kotlinx.serialization Gradle plugin and runtime library, then decode responses directly, or plug the converter into Retrofit or Ktor Client so each call returns the Root type.",
+      },
+    ],
+    related: [
+      "json-to-java",
+      "json-to-swift",
+      "json-formatter",
+      "json-validator",
+    ],
+  },
+  "json-to-swift": {
+    title: "JSON to Swift – Generate Codable Structs from JSON",
+    h1: "JSON to Swift Codable Converter",
+    metaDescription: "Convert JSON to Swift Codable structs with CodingKeys for snake_case keys, optionals for missing or null values and nested types, ready for JSONDecoder.",
+    intro: "Paste JSON and get Swift structs that conform to Codable, ready to decode with JSONDecoder in iOS, macOS or server-side Swift.",
+    about: [
+      "Decoding JSON in Swift means declaring a Codable type whose properties line up with the keys. This generator turns a sample response into those structs: one struct per object shape, camelCase properties, and a CodingKeys enum whenever a key needs mapping, for example product_id to productId, so the struct follows Swift naming while the JSON stays untouched.",
+      "A key missing from some array items, or null anywhere in the sample, becomes an optional such as String?, which JSONDecoder fills with nil instead of throwing. Numbers with decimals become Double, others Int, arrays become [T], and when the sample doesn't reveal a value's type the code includes a small JSONValue enum that decodes any JSON safely.",
+    ],
+    howTo: [
+      "Paste the JSON your app receives, either one object or an array of objects.",
+      "Press Generate Swift structs.",
+      "Review the optionals and any JSONValue properties, which show where the sample was incomplete.",
+      "Add the structs to your project and call JSONDecoder().decode(Root.self, from: data).",
+    ],
+    formats: [
+      "Input: any JSON object or array of objects, pasted or opened from a .json file up to 5 MB.",
+      "Output: import Foundation followed by Codable structs, root first, with CodingKeys where key names differ.",
+      "Types: String, Int, Double, Bool, [T] arrays, optionals for null or missing values, [String: JSONValue] for empty objects, and a JSONValue enum for unknown values.",
+    ],
+    limitations: [
+      "Properties are let constants; change them to var if your code edits decoded values.",
+      "Dates stay String. Use Date with a dateDecodingStrategy such as .iso8601 if you want them parsed.",
+      "CodingKeys are written per struct; if every key is snake_case you can delete them and set keyDecodingStrategy = .convertFromSnakeCase instead.",
+    ],
+    examples: [
+      {
+        title: "Codable structs for an order response",
+        note: "engraving exists on only one line item, so it is String? and decodes as nil elsewhere. shippedAt is always null in the sample, so it becomes JSONValue? and the enum is appended.",
+        input: "{\n  \"id\": 1042,\n  \"customer\": {\n    \"name\": \"Ada Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"vip\": true\n  },\n  \"items\": [\n    {\n      \"sku\": \"BK-101\",\n      \"title\": \"Notebook\",\n      \"price\": 12.5,\n      \"quantity\": 2\n    },\n    {\n      \"sku\": \"PN-220\",\n      \"title\": \"Fountain pen\",\n      \"price\": 48,\n      \"quantity\": 1,\n      \"engraving\": \"A.L.\"\n    }\n  ],\n  \"shippedAt\": null\n}",
+        output: "import Foundation\n\nstruct Root: Codable {\n    let id: Int\n    let customer: Customer\n    let items: [Item]\n    let shippedAt: JSONValue?\n}\n\nstruct Customer: Codable {\n    let name: String\n    let email: String\n    let vip: Bool\n}\n\nstruct Item: Codable {\n    let sku: String\n    let title: String\n    let price: Double\n    let quantity: Int\n    let engraving: String?\n}\n\n/// Any JSON value, for fields whose type the sample doesn't show.\nenum JSONValue: Codable {\n    case string(String), number(Double), bool(Bool), object([String: JSONValue]), array([JSONValue]), null\n\n    init(from decoder: Decoder) throws {\n        let c = try decoder.singleValueContainer()\n        if c.decodeNil() { self = .null }\n        else if let v = try? c.decode(Bool.self) { self = .bool(v) }\n        else if let v = try? c.decode(Double.self) { self = .number(v) }\n        else if let v = try? c.decode(String.self) { self = .string(v) }\n        else if let v = try? c.decode([JSONValue].self) { self = .array(v) }\n        else { self = .object(try c.decode([String: JSONValue].self)) }\n    }\n\n    func encode(to encoder: Encoder) throws {\n        var c = encoder.singleValueContainer()\n        switch self {\n        case .string(let v): try c.encode(v)\n        case .number(let v): try c.encode(v)\n        case .bool(let v): try c.encode(v)\n        case .object(let v): try c.encode(v)\n        case .array(let v): try c.encode(v)\n        case .null: try c.encodeNil()\n        }\n    }\n}",
+      },
+      {
+        title: "Mapping snake_case keys with CodingKeys",
+        note: "Every multi-word key becomes camelCase, and the CodingKeys enum maps it back. height_cm has a fraction, so it is Double, while width_cm stays Int.",
+        input: "{\n  \"product_id\": 501,\n  \"name\": \"Desk lamp\",\n  \"in_stock\": true,\n  \"dimensions\": { \"width_cm\": 18, \"height_cm\": 42.5 }\n}",
+        output: "import Foundation\n\nstruct Root: Codable {\n    let productId: Int\n    let name: String\n    let inStock: Bool\n    let dimensions: Dimensions\n\n    enum CodingKeys: String, CodingKey {\n        case productId = \"product_id\"\n        case name\n        case inStock = \"in_stock\"\n        case dimensions\n    }\n}\n\nstruct Dimensions: Codable {\n    let widthCm: Int\n    let heightCm: Double\n\n    enum CodingKeys: String, CodingKey {\n        case widthCm = \"width_cm\"\n        case heightCm = \"height_cm\"\n    }\n}",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON: Unexpected token 'T' (line 1 column 14)",
+        verifyWith: "{\"in_stock\": True}",
+        cause: "True is capitalised the way Python writes it; JSON and Swift both spell booleans in lowercase.",
+        fix: "Write true or false in lowercase.",
+      },
+      {
+        message: "Expected to decode Int but found a string instead.",
+        cause: "A typeMismatch: the sample had a number where some responses send the value as text, such as \"501\".",
+        fix: "Change the property to String, or decode it with a custom init(from:) that accepts both forms.",
+      },
+      {
+        message: "No value associated with key CodingKeys(stringValue: \"engraving\", intValue: nil)",
+        cause: "A keyNotFound error: the property isn't optional, but a response omitted the key.",
+        fix: "Make the property optional (String?) or regenerate from a sample in which some objects lack the key.",
+      },
+    ],
+    faq: [
+      {
+        question: "Should I use CodingKeys or convertFromSnakeCase?",
+        answer: "Both work. CodingKeys make each mapping explicit and handle keys that aren't snake_case, such as \"$price\". The decoder strategy is shorter but applies to every key, so mixed naming styles in one response can trip it up.",
+      },
+      {
+        question: "What is the JSONValue enum for?",
+        answer: "Swift has no built-in type for arbitrary JSON. When a field is always null or holds different types across the sample, the generator types it as JSONValue, an enum with string, number, bool, object, array and null cases that round-trips through Codable.",
+      },
+      {
+        question: "Why are the types structs and not classes?",
+        answer: "Structs are the usual choice for decoded data in Swift: they are value types, thread-safe to pass around and get memberwise initialisers for free. Rename struct to final class if you need reference semantics.",
+      },
+      {
+        question: "Does this work with SwiftUI and SwiftData?",
+        answer: "The structs plug straight into SwiftUI views; add Identifiable when you list them with ForEach. SwiftData models are classes marked @Model, so treat the output as the decoding layer and map it into your models.",
+      },
+    ],
+    related: [
+      "json-to-kotlin",
+      "json-to-typescript",
+      "json-formatter",
+      "json-validator",
+    ],
+  },
+  "json-to-rust": {
+    title: "JSON to Rust – Generate Serde Structs from JSON",
+    h1: "JSON to Rust Struct Converter",
+    metaDescription: "Convert JSON to Rust structs that derive Serialize and Deserialize: snake_case fields with serde rename, Option for nullable values and raw identifiers for keywords.",
+    intro: "Paste JSON and get Rust structs with serde derives, ready to parse with serde_json::from_str.",
+    about: [
+      "Serde is the standard way to read JSON in Rust, and it needs a struct whose field names and types match the data. The generator builds those structs from a sample: fields in snake_case with #[serde(rename = …)] wherever the key differs, Vec<T> for arrays, and a separate pub struct for every nested object, each deriving Debug, Clone, Serialize and Deserialize.",
+      "Values that are null in the sample become Option<T>, and keys absent from some array items become Option<T> with skip_serializing_if so serialising writes them back only when present. Whole numbers are i64 and decimals f64, keys that collide with Rust keywords use raw identifiers such as r#type, and values of unknown shape stay serde_json::Value.",
+    ],
+    howTo: [
+      "Paste one JSON object or an array of objects.",
+      "Press Generate Rust structs.",
+      "Check the Option fields and any serde_json::Value fields, then narrow types such as i64 to u32 where you know the range.",
+      "Add serde (with the derive feature) and serde_json to Cargo.toml, then parse with serde_json::from_str::<Root>(&text).",
+    ],
+    formats: [
+      "Input: a JSON document, pasted or dropped in as a .json file of at most 5 MB.",
+      "Output: a use serde line and one pub struct per object shape, root first, with derive and serde attributes.",
+      "Types: String, i64, f64, bool, Vec<T>, Option<T>, serde_json::Value for unknown values and serde_json::Map for empty objects.",
+    ],
+    limitations: [
+      "Numbers are always i64 or f64; pick narrower or unsigned types yourself when the domain is known.",
+      "Timestamps stay String. Use chrono or time with their serde features to parse them into date types.",
+      "Strings are owned String values; switch to &'a str or Cow<'a, str> by hand if you need zero-copy parsing.",
+    ],
+    examples: [
+      {
+        title: "Serde structs for an order",
+        note: "shippedAt is renamed to shipped_at with a serde attribute and typed Option<serde_json::Value>, because the sample only shows null. engraving is Option<String> and is skipped on output when it is None.",
+        input: "{\n  \"id\": 1042,\n  \"customer\": {\n    \"name\": \"Ada Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"vip\": true\n  },\n  \"items\": [\n    {\n      \"sku\": \"BK-101\",\n      \"title\": \"Notebook\",\n      \"price\": 12.5,\n      \"quantity\": 2\n    },\n    {\n      \"sku\": \"PN-220\",\n      \"title\": \"Fountain pen\",\n      \"price\": 48,\n      \"quantity\": 1,\n      \"engraving\": \"A.L.\"\n    }\n  ],\n  \"shippedAt\": null\n}",
+        output: "use serde::{Deserialize, Serialize};\n\n#[derive(Debug, Clone, Serialize, Deserialize)]\npub struct Root {\n    pub id: i64,\n    pub customer: Customer,\n    pub items: Vec<Item>,\n    #[serde(rename = \"shippedAt\")]\n    pub shipped_at: Option<serde_json::Value>,\n}\n\n#[derive(Debug, Clone, Serialize, Deserialize)]\npub struct Customer {\n    pub name: String,\n    pub email: String,\n    pub vip: bool,\n}\n\n#[derive(Debug, Clone, Serialize, Deserialize)]\npub struct Item {\n    pub sku: String,\n    pub title: String,\n    pub price: f64,\n    pub quantity: i64,\n    #[serde(skip_serializing_if = \"Option::is_none\")]\n    pub engraving: Option<String>,\n}",
+      },
+      {
+        title: "A keyword key and camelCase fields",
+        note: "type is a reserved word, so the field is r#type, which serde still reads from \"type\". startedAt and durationMs become snake_case with renames.",
+        input: "{\n  \"type\": \"deploy\",\n  \"startedAt\": \"2026-11-30T08:00:00Z\",\n  \"durationMs\": 5321,\n  \"tags\": [\"prod\", \"eu-west\"]\n}",
+        output: "use serde::{Deserialize, Serialize};\n\n#[derive(Debug, Clone, Serialize, Deserialize)]\npub struct Root {\n    pub r#type: String,\n    #[serde(rename = \"startedAt\")]\n    pub started_at: String,\n    #[serde(rename = \"durationMs\")]\n    pub duration_ms: i64,\n    pub tags: Vec<String>,\n}",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON: Expected ',' or ']' after array element in JSON at position 37 (line 1 column 38)",
+        verifyWith: "{\"durationMs\": 5321, \"tags\": [\"prod\" \"eu\"]}",
+        cause: "Two array elements without a comma between them.",
+        fix: "Put a comma between \"prod\" and the next string.",
+      },
+      {
+        message: "invalid type: floating point `12.5`, expected i64",
+        cause: "The sample contained only whole numbers for a field that holds decimals in other responses.",
+        fix: "Change the field to f64, or regenerate from a sample that includes a decimal value.",
+      },
+      {
+        message: "missing field `engraving`",
+        cause: "A field without Option was absent from the JSON being parsed.",
+        fix: "Wrap the type in Option<…>, or add #[serde(default)] if an empty value is acceptable.",
+      },
+    ],
+    faq: [
+      {
+        question: "Which crates do I need for the generated code?",
+        answer: "serde with the derive feature, and serde_json for parsing: serde = { version = \"1\", features = [\"derive\"] } and serde_json = \"1\" in Cargo.toml. Nothing else is required.",
+      },
+      {
+        question: "Why not use #[serde(rename_all = \"camelCase\")]?",
+        answer: "A struct-wide rule only works when every key follows the same style. Per-field renames handle mixed keys such as user_id next to createdAt, or keys with symbols; replace them with rename_all if your API is consistent.",
+      },
+      {
+        question: "What does r#type mean?",
+        answer: "It is a raw identifier, Rust's way of using a keyword as a name. Serde strips the r# prefix, so the field reads and writes the JSON key \"type\" without any rename attribute.",
+      },
+      {
+        question: "How are optional and null fields different?",
+        answer: "Both become Option<T>, and serde fills in None when a key is missing or null. Fields that were missing in the sample also get skip_serializing_if = \"Option::is_none\", so serialising leaves them out instead of writing null.",
+      },
+    ],
+    related: [
+      "json-to-go",
+      "json-to-typescript",
+      "json-formatter",
+      "json-validator",
+    ],
+  },
+  "json-to-dart": {
+    title: "JSON to Dart – Generate Dart Model Classes for Flutter",
+    h1: "JSON to Dart Converter",
+    metaDescription: "Convert JSON to Dart model classes for Flutter with final fields, a const constructor, fromJson factory and toJson method, null safety and nested classes.",
+    intro: "Paste JSON and get null-safe Dart classes with fromJson and toJson, ready for a Flutter or Dart project without code generation.",
+    about: [
+      "Flutter apps decode JSON with jsonDecode, which returns maps and lists of dynamic values; a model class turns those into typed objects. This generator writes the models for you: final fields, a const constructor with named parameters, a fromJson factory that casts every value, and a toJson method that rebuilds the map, for each object in the sample.",
+      "It is null-safe: fields that are null or missing somewhere become nullable (String?) and optional in the constructor, while the rest are required. Decimals are read as (value as num).toDouble(), so a price sent as 48 instead of 48.0 doesn't crash, and nested objects and lists of objects call the matching class's fromJson and toJson.",
+    ],
+    howTo: [
+      "Paste a JSON object, or a list of objects, returned by your backend.",
+      "Press Generate Dart classes.",
+      "Check fields typed dynamic, which mean the sample never showed a real value.",
+      "Save the classes in a file such as models.dart and call Root.fromJson(jsonDecode(body)).",
+    ],
+    formats: [
+      "Input: JSON text, pasted or uploaded from a .json file no larger than 5 MB.",
+      "Output: plain Dart classes, root first, each with final fields, a const constructor, fromJson and toJson.",
+      "Types: String, int, double, bool, List<T>, nullable T?, Map<String, dynamic> for empty objects and dynamic for unknown values.",
+    ],
+    limitations: [
+      "The classes are hand-written style; they don't use json_serializable or freezed, so there is no build_runner step but also no copyWith or equality.",
+      "Dart identifiers must be ASCII, so accents are dropped from names (né becomes ne) while the original key stays in the map lookups.",
+      "Dates stay String; parse them with DateTime.parse where you need DateTime values.",
+    ],
+    examples: [
+      {
+        title: "Order models with nested lists",
+        note: "items is decoded with map and Item.fromJson, and serialised back with toJson. price uses num.toDouble because one item's price is the whole number 48.",
+        input: "{\n  \"id\": 1042,\n  \"customer\": {\n    \"name\": \"Ada Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"vip\": true\n  },\n  \"items\": [\n    {\n      \"sku\": \"BK-101\",\n      \"title\": \"Notebook\",\n      \"price\": 12.5,\n      \"quantity\": 2\n    },\n    {\n      \"sku\": \"PN-220\",\n      \"title\": \"Fountain pen\",\n      \"price\": 48,\n      \"quantity\": 1,\n      \"engraving\": \"A.L.\"\n    }\n  ],\n  \"shippedAt\": null\n}",
+        output: "class Root {\n  final int id;\n  final Customer customer;\n  final List<Item> items;\n  final dynamic shippedAt;\n\n  const Root({required this.id, required this.customer, required this.items, this.shippedAt});\n\n  factory Root.fromJson(Map<String, dynamic> json) => Root(\n        id: json['id'] as int,\n        customer: Customer.fromJson(json['customer'] as Map<String, dynamic>),\n        items: (json['items'] as List<dynamic>).map((e) => Item.fromJson(e as Map<String, dynamic>)).toList(),\n        shippedAt: json['shippedAt'],\n      );\n\n  Map<String, dynamic> toJson() => {\n        'id': id,\n        'customer': customer.toJson(),\n        'items': items.map((e) => e.toJson()).toList(),\n        'shippedAt': shippedAt,\n      };\n}\n\nclass Customer {\n  final String name;\n  final String email;\n  final bool vip;\n\n  const Customer({required this.name, required this.email, required this.vip});\n\n  factory Customer.fromJson(Map<String, dynamic> json) => Customer(\n        name: json['name'] as String,\n        email: json['email'] as String,\n        vip: json['vip'] as bool,\n      );\n\n  Map<String, dynamic> toJson() => {\n        'name': name,\n        'email': email,\n        'vip': vip,\n      };\n}\n\nclass Item {\n  final String sku;\n  final String title;\n  final double price;\n  final int quantity;\n  final String? engraving;\n\n  const Item({required this.sku, required this.title, required this.price, required this.quantity, this.engraving});\n\n  factory Item.fromJson(Map<String, dynamic> json) => Item(\n        sku: json['sku'] as String,\n        title: json['title'] as String,\n        price: (json['price'] as num).toDouble(),\n        quantity: json['quantity'] as int,\n        engraving: json['engraving'] as String?,\n      );\n\n  Map<String, dynamic> toJson() => {\n        'sku': sku,\n        'title': title,\n        'price': price,\n        'quantity': quantity,\n        'engraving': engraving,\n      };\n}",
+      },
+      {
+        title: "A nullable nested object",
+        note: "Ben has no team, so team is Team? and fromJson checks for null before decoding. score mixes 9.5 and 8, so it becomes double.",
+        input: "[\n  { \"name\": \"Ana\", \"score\": 9.5, \"team\": { \"id\": 1, \"label\": \"Blue 🔵\" } },\n  { \"name\": \"Ben\", \"score\": 8, \"team\": null }\n]",
+        output: "class Root {\n  final String name;\n  final double score;\n  final Team? team;\n\n  const Root({required this.name, required this.score, this.team});\n\n  factory Root.fromJson(Map<String, dynamic> json) => Root(\n        name: json['name'] as String,\n        score: (json['score'] as num).toDouble(),\n        team: json['team'] == null ? null : Team.fromJson(json['team'] as Map<String, dynamic>),\n      );\n\n  Map<String, dynamic> toJson() => {\n        'name': name,\n        'score': score,\n        'team': team?.toJson(),\n      };\n}\n\nclass Team {\n  final int id;\n  final String label;\n\n  const Team({required this.id, required this.label});\n\n  factory Team.fromJson(Map<String, dynamic> json) => Team(\n        id: json['id'] as int,\n        label: json['label'] as String,\n      );\n\n  Map<String, dynamic> toJson() => {\n        'id': id,\n        'label': label,\n      };\n}",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON: Expected ',' or '}' after property value in JSON at position 28 (line 1 column 29)",
+        verifyWith: "{\"name\": \"Ana\", \"score\": 9.5",
+        cause: "The JSON stops before the closing brace, often because a log line or copied response was cut off.",
+        fix: "Copy the complete response, ending with } or ].",
+      },
+      {
+        message: "type 'Null' is not a subtype of type 'String' in type cast",
+        cause: "A response sent null, or left out a key, for a field the model declares as non-nullable.",
+        fix: "Make the field nullable (String?) and remove required from its constructor parameter.",
+      },
+      {
+        message: "type 'double' is not a subtype of type 'int' in type cast",
+        cause: "The sample had only whole numbers for a field that sometimes carries decimals.",
+        fix: "Type the field as double and read it with (json['key'] as num).toDouble().",
+      },
+    ],
+    faq: [
+      {
+        question: "Why not use json_serializable?",
+        answer: "json_serializable generates the same fromJson and toJson code with build_runner. The output here needs no extra packages or build step; switch to annotations later if you prefer generated code in your project.",
+      },
+      {
+        question: "How do I parse an API response with these classes?",
+        answer: "Decode the body with jsonDecode from dart:convert and pass the map to the factory: Root.fromJson(jsonDecode(response.body) as Map<String, dynamic>). For a top-level list, map each element through fromJson.",
+      },
+      {
+        question: "Are the classes null-safe?",
+        answer: "They are: non-nullable fields are required named parameters and nullable ones are optional, so the analyzer flags missing values at compile time, and fromJson casts each value to the declared type.",
+      },
+      {
+        question: "What happens to keys that are Dart keywords?",
+        answer: "Reserved words such as class, default or in get a trailing underscore (class_), and fromJson and toJson still use the original key string, so the JSON is unchanged.",
+      },
+    ],
+    related: [
+      "json-to-kotlin",
+      "json-to-typescript",
+      "json-formatter",
+      "json-validator",
+    ],
+  },
+  "json-to-json-schema": {
+    title: "JSON to JSON Schema Generator – Infer a Schema from JSON",
+    h1: "JSON to JSON Schema Generator",
+    metaDescription: "Generate a JSON Schema (draft 2020-12) from sample JSON: types, nested properties, required keys, nullable fields and formats such as email, date and uuid.",
+    intro: "Paste sample JSON and get a draft 2020-12 JSON Schema that describes its structure, as a starting point for validation and API documentation.",
+    about: [
+      "Writing a JSON Schema by hand for a large payload is slow and easy to get wrong. This generator infers one from an example: each value gets its type (string, integer, number, boolean, array, object or null), objects list their properties, and every key that appears in all the objects of the sample is marked required.",
+      "Arrays are merged into a single items schema, so a property that appears in only some elements is left out of required, and a value that is null in some places gets a type list such as [\"string\", \"null\"]. Strings that consistently look like an email address, a date, a date-time, a URI or a UUID also get a format keyword.",
+    ],
+    howTo: [
+      "Paste a representative JSON document; an array with several objects gives better required lists.",
+      "Press Generate JSON Schema.",
+      "Tighten the result by hand: add descriptions, enums, minimum and maximum values or patterns where you know them.",
+      "Test it in the JSON Schema Validator against more samples before using it in CI or an OpenAPI file.",
+    ],
+    formats: [
+      "Input: any JSON value, including a top-level array or a single string, pasted or opened from a .json file up to 5 MB.",
+      "Output: a JSON Schema with $schema set to draft 2020-12, indented with 2 spaces, with nested objects written inline.",
+      "Keywords used: type, properties, required, items and format (date-time, date, email, uri, uuid).",
+    ],
+    limitations: [
+      "The schema allows extra properties; add \"additionalProperties\": false to an object if unknown keys should fail validation.",
+      "Elements of different types in one array, or a key with both a string and a number, produce {}, which accepts anything.",
+      "A property that is null in every sample value gets \"type\": \"null\"; widen it once you know the real type.",
+    ],
+    examples: [
+      {
+        title: "A schema for an order document",
+        note: "engraving is missing from the first line item, so it isn't required inside items; email is detected as a format, and the always-null shippedAt is typed null.",
+        input: "{\n  \"id\": 1042,\n  \"customer\": {\n    \"name\": \"Ada Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"vip\": true\n  },\n  \"items\": [\n    {\n      \"sku\": \"BK-101\",\n      \"title\": \"Notebook\",\n      \"price\": 12.5,\n      \"quantity\": 2\n    },\n    {\n      \"sku\": \"PN-220\",\n      \"title\": \"Fountain pen\",\n      \"price\": 48,\n      \"quantity\": 1,\n      \"engraving\": \"A.L.\"\n    }\n  ],\n  \"shippedAt\": null\n}",
+        output: "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"id\": {\n      \"type\": \"integer\"\n    },\n    \"customer\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"name\": {\n          \"type\": \"string\"\n        },\n        \"email\": {\n          \"type\": \"string\",\n          \"format\": \"email\"\n        },\n        \"vip\": {\n          \"type\": \"boolean\"\n        }\n      },\n      \"required\": [\n        \"name\",\n        \"email\",\n        \"vip\"\n      ]\n    },\n    \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"sku\": {\n            \"type\": \"string\"\n          },\n          \"title\": {\n            \"type\": \"string\"\n          },\n          \"price\": {\n            \"type\": \"number\"\n          },\n          \"quantity\": {\n            \"type\": \"integer\"\n          },\n          \"engraving\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"sku\",\n          \"title\",\n          \"price\",\n          \"quantity\"\n        ]\n      }\n    },\n    \"shippedAt\": {\n      \"type\": \"null\"\n    }\n  },\n  \"required\": [\n    \"id\",\n    \"customer\",\n    \"items\",\n    \"shippedAt\"\n  ]\n}",
+      },
+      {
+        title: "Users with formats and an optional field",
+        note: "id matches the UUID pattern and joined is a calendar date in both users, so both get a format. Only Zoë has a nickname, which therefore isn't required.",
+        input: "[\n  { \"id\": \"3f2b8c1e-9d4a-4f6b-8a1e-2c7d5e9f0a13\", \"email\": \"zoe@example.com\", \"joined\": \"2026-03-14\", \"nickname\": \"Zo\" },\n  { \"id\": \"a1c4e7b2-5f8d-4b3a-9c6e-1d2f3a4b5c6d\", \"email\": \"kai@example.org\", \"joined\": \"2026-04-02\" }\n]",
+        output: "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"type\": \"array\",\n  \"items\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"id\": {\n        \"type\": \"string\",\n        \"format\": \"uuid\"\n      },\n      \"email\": {\n        \"type\": \"string\",\n        \"format\": \"email\"\n      },\n      \"joined\": {\n        \"type\": \"string\",\n        \"format\": \"date\"\n      },\n      \"nickname\": {\n        \"type\": \"string\"\n      }\n    },\n    \"required\": [\n      \"id\",\n      \"email\",\n      \"joined\"\n    ]\n  }\n}",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON: Expected ',' or ']' after array element in JSON at position 27 (line 1 column 28)",
+        verifyWith: "{\"id\": 1, \"tags\": [\"a\", \"b\"}",
+        cause: "An array was opened with [ but closed with }, so the brackets don't pair up.",
+        fix: "Close the array with ] before closing the object.",
+      },
+      {
+        message: "/items/0/quantity: Instance type \"number\" is invalid. Expected \"integer\".",
+        cause: "Your sample had whole numbers for a field that can also hold decimals, so the schema says integer.",
+        fix: "Change that property's type to number, or generate from a sample with a decimal value.",
+      },
+      {
+        message: "/customer: Instance does not have required property \"email\".",
+        cause: "Every object in the sample happened to include an optional key, so the generator marked it required.",
+        fix: "Remove the key from the required array, or include an object without it in the sample.",
+      },
+    ],
+    faq: [
+      {
+        question: "Which JSON Schema version does the output use?",
+        answer: "Draft 2020-12, the current version, also used by OpenAPI 3.1. The generated keywords are the same in draft-07, so you can change $schema to http://json-schema.org/draft-07/schema# for older validators.",
+      },
+      {
+        question: "Is the format keyword enforced?",
+        answer: "In draft 2020-12, format is an annotation by default; validators such as Ajv check it only when format validation is switched on. Keep it as documentation, or turn on format assertion if invalid emails should fail.",
+      },
+      {
+        question: "How does it decide which properties are required?",
+        answer: "A property is required when it appears in every object at that position of the sample. Properties found in only some array elements are listed under properties but not under required.",
+      },
+      {
+        question: "Can I use the schema in an OpenAPI document?",
+        answer: "It fits directly: OpenAPI 3.1 uses JSON Schema 2020-12, so the generated object can go under components/schemas; leave out the $schema line there. For OpenAPI 3.0, replace type lists with nullable: true.",
+      },
+    ],
+    related: [
+      "json-schema-validator",
+      "json-to-typescript",
+      "json-formatter",
+      "json-validator",
+    ],
+  },
   "json-filter": {
     title: "JSON Filter – Query JSON with JSONPath Online",
     h1: "JSON Filter (JSONPath Tester)",

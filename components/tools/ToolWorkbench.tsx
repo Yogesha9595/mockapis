@@ -49,6 +49,10 @@ const FILE_EXTENSION: Record<EditorLanguage, string> = {
   java: "java",
   csharp: "cs",
   python: "py",
+  kotlin: "kt",
+  swift: "swift",
+  rust: "rs",
+  dart: "dart",
 }
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
