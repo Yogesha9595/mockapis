@@ -33,6 +33,7 @@ export const tools: Tool[] = [
 { slug:"json-minify", name:"JSON Minifier", description:"Minify JSON data to reduce file size.", category:"json", status:"live"},
 { slug:"json-sorter", name:"JSON Sorter", description:"Sort JSON object keys alphabetically at every level, A to Z or Z to A.", category:"json", status:"live"},
 // placeholder: "coming soon"
+{ slug:"json-filter", name:"JSON Filter (JSONPath)", description:"Query JSON with JSONPath: pick keys, array items and filtered matches, with their paths.", category:"json", status:"live"},
 { slug:"json-schema-validator", name:"JSON Schema Validator", description:"Validate JSON data against a JSON Schema (draft-04 to 2020-12) and list every error with its path.", category:"json", status:"live"},
 { slug:"json-compare", name:"JSON Compare (Diff)", description:"Compare two JSON documents and list every changed, added and removed value by path.", category:"json", status:"live"},
 // placeholder: engine returns "Conversion ... initiated (Library required)"
@@ -64,6 +65,7 @@ export const tools: Tool[] = [
 { slug:"base64-encoder", name:"Base64 Encoder Online", description:"Encode text in any language, including emoji, to standard UTF-8 Base64.", category:"encoding", status:"live"},
 { slug:"base64-decoder", name:"Base64 Decoder Online", description:"Decode Base64 encoded strings easily.", category:"encoding", status:"live"},
 { slug:"url-parser", name:"URL Parser", description:"Split a URL into scheme, host, port, path, query parameters and fragment.", category:"encoding", status:"live"},
+{ slug:"base64-to-image", name:"Base64 to Image Converter", description:"Preview and download images from Base64 or data URIs, or turn an image into Base64.", category:"encoding", status:"live"},
 { slug:"url-encoder", name:"URL Encoder Tool", description:"Encode URLs safely for web usage.", category:"encoding", status:"live"},
 { slug:"url-decoder", name:"URL Decoder Tool", description:"Decode encoded URLs instantly.", category:"encoding", status:"live"},
 { slug:"html-escape", name:"HTML Escape & Unescape", description:"Escape < > & and quotes as HTML entities, or decode entities back to text.", category:"escape", status:"live"},

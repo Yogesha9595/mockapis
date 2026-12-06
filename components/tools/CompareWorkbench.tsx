@@ -183,7 +183,7 @@ export default function CompareWorkbench({ slug, trackUsage = false }: { slug: s
           id={id}
           value={isLeft ? left : right}
           onChange={(text) => edited(side, text)}
-          language={definition.inputLanguage}
+          language={isLeft ? definition.inputLanguage : (second.language ?? definition.inputLanguage)}
           ariaLabel={label}
           placeholder={isLeft ? definition.inputPlaceholder : second.placeholder}
           height={EDITOR_HEIGHT}

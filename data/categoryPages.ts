@@ -35,6 +35,7 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "json-minify", when: "You want the smallest valid JSON for a request body, an environment variable or a fixture file." },
       { slug: "json-sorter", when: "Two JSON files hold the same data with keys in a different order, and you want a diff that shows only real changes." },
       { slug: "json-schema-validator", when: "An API or config file has a JSON Schema, and you want to know which fields of a payload break it before you send or deploy it." },
+      { slug: "json-filter", when: "A large response holds the few values you need, and you want them with a JSONPath query instead of scrolling or writing code." },
       { slug: "json-compare", when: "You have two API responses or config versions and need a list of exactly which values changed, by path." },
     ],
     faq: [
@@ -155,6 +156,7 @@ export const categoryPages: Record<string, CategoryPage> = {
     picks: [
       { slug: "base64-encoder", when: "You need to put text or a credential in a data URI, an HTTP Basic header or a JSON field." },
       { slug: "base64-decoder", when: "You found a Base64 string in a token, a config or an email and want to see what it contains." },
+      { slug: "base64-to-image", when: "A data URI or API field holds an image as Base64 and you want to see it and save it, or you need an icon as a data URI." },
       { slug: "url-encoder", when: "A query parameter contains spaces, &, = or non-ASCII characters and must be made safe for a URL." },
       { slug: "url-decoder", when: "A URL or log line is full of %20 and %C3%A9 sequences and you want the readable text." },
       { slug: "url-parser", when: "A long link or API call needs checking: which host and port it targets, and what each query parameter holds." },

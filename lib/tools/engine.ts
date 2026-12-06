@@ -30,6 +30,8 @@ import { validateJsonSchema } from "./jsonSchema"
 import { htmlToMarkdown } from "./htmlToMarkdown"
 import { csvToMarkdownTable, type DelimiterOption } from "./csvView"
 import { jsonToCode, type CodeLanguage as GenLanguage } from "./jsonToCode"
+import { jsonPathQuery } from "./jsonPath"
+import { base64ToImage } from "./base64Image"
 import { csharpEscape, csharpUnescape, csharpVerbatim, csvEscape, csvUnescape, javaEscape, javaUnescape, xmlEscape, xmlUnescape } from "./langEscape"
 import { csvToHtml, csvToXml, csvToYaml, xmlToCsv, xmlToYaml, yamlToCsv, yamlToXml } from "./dataConvert"
 import type { ToolResult } from "./types"
@@ -87,7 +89,7 @@ export type ToolDefinition = {
    * "editor" = the JSON tool layout: one labelled main button, secondary actions
    * set apart, results and errors with line and column. Omitted = the standard layout.
    */
-  layout?: "editor" | "regex" | "table"
+  layout?: "editor" | "regex" | "table" | "image"
   /** Text of the main button, when it differs from the primary action's label ("editor" layout) */
   buttonLabel?: string
   /** Show a valid/invalid verdict instead of an output editor ("editor" layout) */
@@ -109,6 +111,8 @@ export type ToolDefinition = {
      * and the inputs can't be swapped.
      */
     result?: { noun: string; verb: string }
+    /** Editor language of the second input when it differs from the first (e.g. a query) */
+    language?: EditorLanguage
   }
   /** "regex" layout: replacement loaded with the example */
   replacementSample?: string
@@ -800,6 +804,64 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
   },
 
 
+  "base64-to-image": {
+    primary: { label: "Decode", run: base64ToImage },
+    inputLabel: "Base64 or data URI",
+    outputLabel: "Preview",
+    inputLanguage: "plaintext",
+    outputLanguage: "plaintext",
+    inputPlaceholder: "data:image/png;base64,iVBORw0KGgo…",
+    sample: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADSklEQVR4AcRWe0hTURj/nZuGPagpbZQWSzDwAVFYKlQmUdqs6EV/BKYl/hH2oqckZihFUGYUNQoUTU3CCovIV1QqPcSCgtJAKg0rcBJKIFrTnc433LjX7nXTNr3w7Xzf73v8fpydezYJskdXFKczlJhy9KWmWrF2GUoTuUesxNQ1PDOHOGSUcArQl5lMvj7TWsBYNgOLF6tBXvhfPmOG4ZnZxEFcjnl2AYaS9QmMsypRFOhIeGslDuJyiJBm39rgzxkr8hah5lyOglkVCQGS75AtRaiap1nopYTgDJw6ICVLDIjxEofLscQtMcYmT4DgpkNodCnVewVGEuCV8WsCI9G8pRAPEy5gcUCIJodXBIT7B6NodRaMM+ciSh+OgtiTkJg6lTqqqdd1YpbvDJTEZcNvylRnsY3bQOYEZI7HBZhXHsOCGcpLNP/9bRml0vWogAMRO7AuKErBcKf9KSq+PFFg8sBjApbNCUXmkmT5bLT2tOPIq8sKbGTgEQF6Px2K47IUB61vsB+76nPxxzY4klMRawpYG7QcDZvMqN9oxvbgOEWTPJgiTndhbCb0fv5yGPte5OFbn0WBqQWqAmhofsxBhM42IkxnhHnFcSSFJKj1I2vpHkQbIhQ5c+s9VHc2KTCtQFUAFXNwWpx2UQgaKSJeHLj08G3OGnJed3/EmbfF5LplqgKGxHt7+k3BPwNIRMoikx2nS+bGqgy77/joHuhFauNZUL8Dc7WqCqCm+18bcaL5GrkKOx+9H3vDtopDdwrTffycOdqxtMZzsPT3ODF3HE0B1HyzrQpHm66Qq7CcyDSE6xYqMNr2JssHBeZOMKoAGlD2qRYZzWZyNe3x92ZcbbmrmR8t4VIANRe3PVLdCcp1ilct/XkeueMytwTQZNqJkV/Hb5sVyc9y8MvaRyXjMrcF0HQScVhcrVZxu5EdenkJrb0dlBq3kYCusXSXf67D/PLNdqvsaBhLq1ptl8Q5f6eWmQiMuCUwTJoA4pasPvw65+jFBD/ESdxS786aDibZUieYX/xFw27ilojYklRTyRlP5OA/KPamEQdx/UypekA8dgHkdCdVV1sH+yPAea4oqhOr6x9zanRh9jTnluGZucRBXHYcwF8AAAD///hCqukAAAAGSURBVAMAE9Qyvr/nxAkAAAAASUVORK5CYII=",
+    accept: "image/png,image/jpeg,image/gif,image/webp,image/bmp,image/x-icon,image/avif,image/svg+xml,.ico,.svg",
+    layout: "image",
+  },
+  "json-filter": {
+    primary: {
+      label: "Run query",
+      run: (json, o, query) => jsonPathQuery(json, query ?? "", o?.output === "paths" ? "paths" : o?.output === "both" ? "both" : "values"),
+    },
+    inputLabel: "JSON data",
+    outputLabel: "Matches",
+    inputLanguage: "json",
+    outputLanguage: "json",
+    inputPlaceholder: '{ "store": { "book": [ … ] } }',
+    sample: JSON.stringify(
+      {
+        store: {
+          book: [
+            { category: "reference", author: "Nigel Rees", title: "Sayings of the Century", price: 8.95 },
+            { category: "fiction", author: "Evelyn Waugh", title: "Sword of Honour", price: 12.99 },
+            { category: "fiction", author: "Herman Melville", title: "Moby Dick", isbn: "0-553-21311-3", price: 8.99 },
+            { category: "fiction", author: "J. R. R. Tolkien", title: "The Lord of the Rings", isbn: "0-395-19395-8", price: 22.99 },
+          ],
+          bicycle: { color: "red", price: 399 },
+        },
+      },
+      null,
+      2,
+    ),
+    second: {
+      label: "JSONPath query",
+      placeholder: "$.store.book[?@.price < 10].title",
+      sample: "$.store.book[?@.price < 10].title",
+      result: { noun: "matches", verb: "run the query" },
+      language: "plaintext",
+    },
+    options: [
+      {
+        id: "output",
+        label: "Show",
+        type: "select",
+        choices: [
+          { value: "values", label: "Values" },
+          { value: "paths", label: "Paths" },
+          { value: "both", label: "Paths and values" },
+        ],
+        default: "values",
+      },
+    ],
+    accept: ".json,application/json,text/plain",
+  },
   "json-schema-validator": {
     primary: { label: "Validate", run: (schema, _o, data) => validateJsonSchema(schema, data ?? "") },
     inputLabel: "JSON Schema",

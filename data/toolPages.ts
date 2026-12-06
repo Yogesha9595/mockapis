@@ -5493,6 +5493,195 @@ export const toolPages: Record<string, ToolPageContent> = {
     ],
     related: ["json-to-typescript", "json-to-go", "json-formatter", "json-schema-validator"],
   },
+  "base64-to-image": {
+    title: "Base64 to Image Converter – Preview and Download Online",
+    h1: "Base64 to Image Converter",
+    metaDescription: "Decode Base64 or a data:image URI to a PNG, JPEG, GIF, WebP, SVG or ICO image: live preview, real format and pixel size, and download. Upload an image to get its Base64.",
+    intro: "Paste Base64 or a data URI to see the image and download it, or upload an image to turn it into a data URI.",
+    about: [
+      "Images end up as Base64 in many places: data URIs in CSS and HTML, JSON API responses, email sources, database fields and log files. This converter decodes the text in your browser and shows the image immediately, together with its real format, pixel dimensions and file size, so you can check what a long string actually contains and save it as a normal image file.",
+      "The format is detected from the decoded bytes themselves, the way image viewers do it, rather than from the data:image/… prefix, so a PNG labelled as JPEG is still recognised and the mismatch is pointed out. It works the other way round too: upload a PNG, JPEG, GIF, WebP, AVIF, ICO or SVG file and the box fills with its data URI, ready to copy whole or as plain Base64.",
+    ],
+    howTo: [
+      "Paste the Base64 text or the complete data:image/…;base64,… URI; quotes and a CSS url(…) around it are removed automatically.",
+      "Check the preview and the details below it: format, dimensions, file size and how much larger the Base64 is.",
+      "Press Download to save the image with the right extension, such as .png or .webp.",
+      "To go the other way, press Upload image and copy the Data URI or just the Base64.",
+    ],
+    formats: [
+      "Input: raw Base64 (standard or URL-safe, with or without line breaks and padding), a Base64 data URI, or a URL-encoded SVG data URI.",
+      "Recognised images: PNG, JPEG, GIF, WebP, BMP, ICO, AVIF and SVG, each identified by its file signature.",
+      "Output: a live preview, a summary of the image, and the decoded file for download; uploads produce a data URI with the detected MIME type.",
+    ],
+    limitations: [
+      "Files up to 5 MB can be uploaded; very long pasted strings may make the editor slow before the preview appears.",
+      "TIFF and HEIC files are recognised but can't be previewed, because browsers don't display them.",
+      "The image is shown as stored: no resizing, cropping, compression or format conversion is done.",
+    ],
+    examples: [
+      {
+        title: "The classic 1×1 transparent GIF",
+        note: "This 56-character string is the tracking-pixel GIF found in many emails and analytics snippets; the header says it is one pixel square.",
+        input: "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+        output: "Format: GIF (image/gif)\nDimensions: 1 × 1 px\nFile size: 42 bytes\nBase64 length: 56 characters, 33% larger than the file",
+      },
+      {
+        title: "A PNG behind a wrong data URI prefix",
+        note: "The prefix claims image/jpeg, but the bytes start with the PNG signature, so the tool reports PNG and suggests correcting the prefix.",
+        input: "data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAYAAAC0VX7mAAAAMUlEQVR4AezQoQ0AAAgDQYJlDiZjLxZEo2EFkiLb5G3FqUfNpU6bSyrP4yEOSkPccAEAAP//J0f9LQAAAAZJREFUAwAOBDKr/cCakAAAAABJRU5ErkJggg==",
+        output: "Format: PNG (image/png)\nDimensions: 20 × 10 px\nFile size: 124 bytes\nBase64 length: 166 characters, 34% larger than the file\nNote: the data URI says image/jpeg, but the bytes are PNG; most browsers display it anyway, but correct the prefix to data:image/png.",
+      },
+    ],
+    errors: [
+      {
+        message: "The Base64 decodes to a PDF document, not an image.",
+        cause: "The Base64 holds a file, but its signature is %PDF-, so it is a document rather than an image.",
+        fix: "Open the decoded file with the Base64 Decoder, or save it as a .pdf instead.",
+        verifyWith: "JVBERi0xLjQKJcOiw6PDj8OT",
+      },
+      {
+        message: "This is not valid Base64: it contains characters other than A–Z, a–z, 0–9, + / (or - _) and = padding. Paste only the Base64 text or a complete data URI.",
+        cause: "Extra characters such as a stray quote, a semicolon or HTML around the string were copied along with the Base64.",
+        fix: "Copy only the text between the quotes, starting at data: or at the first Base64 character.",
+        verifyWith: "data:image/png;base64,iVBORw0KGgo=\"",
+      },
+      {
+        message: "The data URI has no comma; the Base64 data must follow \"base64,\".",
+        cause: "The data URI has no comma between the data:image/png;base64 prefix and the data, so there is no way to tell where the Base64 starts.",
+        fix: "Add the comma right after base64, so the URI reads data:image/png;base64, followed directly by the encoded data.",
+        verifyWith: "data:image/png;iVBORw0KGgo",
+      },
+      {
+        message: "The Base64 is valid, but the 14 decoded bytes aren't a PNG, JPEG, GIF, WebP, BMP, ICO, AVIF or SVG image.",
+        cause: "The text is valid Base64, but it decodes to plain text or some other data, not image bytes.",
+        fix: "Check that you copied the right field; image Base64 usually starts with iVBOR (PNG), /9j/ (JPEG), R0lG (GIF) or UklG (WebP).",
+        verifyWith: "anVzdCBzb21lIHRleHQ=",
+      },
+    ],
+    faq: [
+      {
+        question: "How do I tell which image format a Base64 string is?",
+        answer: "Look at its first characters, which encode the file signature: iVBORw0KGgo is PNG, /9j/ is JPEG, R0lGOD is GIF, UklGR is WebP (or another RIFF file) and PHN2Zy or PD94bW often mean SVG text. The tool reads the signature for you and shows the format above the preview.",
+      },
+      {
+        question: "How do I convert an image to Base64?",
+        answer: "Press Upload image and choose the file. The input box then holds a complete data URI such as data:image/png;base64,…, ready for an <img> src or a CSS url(). Press Base64 to copy only the encoded data without the prefix, as many APIs expect.",
+      },
+      {
+        question: "Why is the Base64 version larger than the image?",
+        answer: "Base64 writes every 3 bytes as 4 characters, so the text is about 33% larger than the file, plus a little for line breaks. Inline data URIs therefore pay off only for small images such as icons; larger images load faster as separate files that browsers can cache.",
+      },
+      {
+        question: "Is it safe to decode Base64 images here?",
+        answer: "Decoding happens in this page with JavaScript, and the image is shown from memory, so the data never leaves your device. SVG previews are displayed as images, which means any scripts inside an SVG do not run.",
+      },
+    ],
+    related: [
+      "base64-decoder",
+      "base64-encoder",
+      "url-encoder",
+      "html-escape",
+    ],
+  },
+  "json-filter": {
+    title: "JSON Filter – Query JSON with JSONPath Online",
+    h1: "JSON Filter (JSONPath Tester)",
+    metaDescription: "Filter JSON with JSONPath expressions: select keys, array items, slices and filters like [?@.price < 10]. RFC 9535 syntax, paths and values shown, nothing uploaded.",
+    intro: "Run a JSONPath query against your JSON and see every match, its path, or both, to pull exactly the values you need from a large document.",
+    about: [
+      "A JSON filter answers questions such as \"which orders are shipped and over 40?\" or \"what are all the email addresses in this response?\" without writing code. You write a JSONPath expression: $ is the document root, .name or ['name'] steps into a key, [0] picks an array item, [*] takes every item, .. searches at any depth, and [?…] keeps only items that pass a test.",
+      "The query engine follows RFC 9535, the JSONPath standard published in 2024, including slices like [1:3] and [::-1], unions like [0,2], comparisons with == != < <= > >=, && || and !, existence tests such as [?@.isbn], and the functions length(), count(), value(), match() and search(). The older Goessner style with parentheses, [?(@.price < 10)], works too. Syntax errors name the character where the query goes wrong.",
+    ],
+    howTo: [
+      "Paste or upload your JSON in the JSON data box, or press Load example for a sample bookstore.",
+      "Type a JSONPath query starting with $, for example $.store.book[*].title.",
+      "Choose whether to show the matching values, their paths, or both.",
+      "Press Run query, then copy or download the matches as a JSON array.",
+    ],
+    formats: [
+      "Input: any JSON document up to 5 MB; the query is a single JSONPath expression.",
+      "Output: a JSON array of matches in document order. Paths are written in RFC 9535 normalized form, such as $['orders'][2]['id'].",
+      "Filters: @ is the current item and $ the root; strings use single or double quotes; numbers, true, false and null are literals.",
+    ],
+    limitations: [
+      "Arithmetic such as @.price * 2 isn't part of JSONPath and is rejected; for calculations use jq or code.",
+      "Regular expressions in match() and search() use JavaScript syntax, which is close to but not identical with the I-Regexp dialect the standard specifies.",
+      "Only one query runs at a time, and the result can't be written back into the document.",
+    ],
+    examples: [
+      {
+        title: "Shipped orders over 40",
+        note: "The filter combines two tests with &&, so only A-1 and A-3 match, and .id then takes each order's ID.",
+        input: "{\n  \"orders\": [\n    {\n      \"id\": \"A-1\",\n      \"total\": 42.5,\n      \"status\": \"shipped\"\n    },\n    {\n      \"id\": \"A-2\",\n      \"total\": 7,\n      \"status\": \"pending\"\n    },\n    {\n      \"id\": \"A-3\",\n      \"total\": 120,\n      \"status\": \"shipped\"\n    }\n  ]\n}",
+        input2: "$.orders[?@.status == 'shipped' && @.total > 40].id",
+        output: "[\n  \"A-1\",\n  \"A-3\"\n]",
+      },
+      {
+        title: "Every first email address, with its path",
+        note: "With Show set to Paths and values, .. found the emails list at two depths and [0] picked the first entry of each.",
+        input: "{\n  \"user\": {\n    \"name\": \"Zoë\",\n    \"emails\": [\n      \"zoe@example.com\",\n      \"z@work.example\"\n    ]\n  },\n  \"team\": {\n    \"lead\": {\n      \"emails\": [\n        \"lead@example.com\"\n      ]\n    }\n  }\n}",
+        input2: "$..emails[0]",
+        options: {
+          output: "both",
+        },
+        output: "[\n  {\n    \"path\": \"$['user']['emails'][0]\",\n    \"value\": \"zoe@example.com\"\n  },\n  {\n    \"path\": \"$['team']['lead']['emails'][0]\",\n    \"value\": \"lead@example.com\"\n  }\n]",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSONPath at character 14: Key names in brackets must be quoted: ['title'].",
+        cause: "A key inside square brackets was written without quotes, which JSONPath reads as an incomplete selector.",
+        fix: "Quote the key, as in ['title'], or use dot notation: .title.",
+        verifyWith: "{\"store\":{\"book\":[{\"title\":\"Emma\",\"price\":8}]}}",
+        verifyWith2: "$.store.book[title]",
+      },
+      {
+        message: "Invalid JSONPath at character 23: Use \"==\" to compare, not \"=\".",
+        cause: "A single equals sign was used inside the filter; in JSONPath, = is not an operator.",
+        fix: "Write == for equality, and != for inequality.",
+        verifyWith: "{\"store\":{\"book\":[{\"title\":\"Emma\",\"price\":8}]}}",
+        verifyWith2: "$.store.book[?@.price = 8]",
+      },
+      {
+        message: "A JSONPath query starts with $ (the root), for example $.store.book[0].title.",
+        cause: "The query doesn't begin with $, the symbol for the document root that every JSONPath expression needs.",
+        fix: "Put $. in front of the first key.",
+        verifyWith: "{\"store\":{\"book\":[{\"title\":\"Emma\",\"price\":8}]}}",
+        verifyWith2: "store.book[0].title",
+      },
+      {
+        message: "Invalid JSONPath at character 10: Only a single-value path such as @.price can be compared; wildcards, slices, filters and .. can return several.",
+        cause: "A comparison uses a path that can match several values, here because of the .. in @..price.",
+        fix: "Compare a path that points to one value, such as @.price, or test existence without a comparison.",
+        verifyWith: "{\"store\":{\"book\":[{\"title\":\"Emma\",\"price\":8}]}}",
+        verifyWith2: "$..book[?@..price < 10]",
+      },
+    ],
+    faq: [
+      {
+        question: "What is JSONPath?",
+        answer: "JSONPath is a query language for JSON, similar to XPath for XML. Stefan Goessner described it in 2007, many libraries implemented it with small differences, and the IETF standardised it as RFC 9535 in 2024. This tool follows the standard and also accepts the older parenthesised filter syntax.",
+      },
+      {
+        question: "How do I filter an array by a value?",
+        answer: "Use a filter selector with @ for the current item: $.users[?@.role == 'admin'] keeps only admins, and $.items[?@.price < 10 && @.stock > 0] combines two conditions. Add .name or another key after the filter to return just that field.",
+      },
+      {
+        question: "How do I select a key with a dash, space or dot in its name?",
+        answer: "Use bracket notation with quotes: $['first-name'] or $.headers['Content-Type']. Dot notation only works for keys made of letters, digits and underscores that don't start with a digit.",
+      },
+      {
+        question: "How is JSONPath different from jq?",
+        answer: "JSONPath only selects values; jq is a full language that can also transform, compute and build new JSON. JSONPath is built into many tools, including Kubernetes kubectl, AWS Step Functions, Postman tests and Spring, so its syntax is worth knowing even if you use jq on the command line. kubectl's dialect writes queries inside braces, such as {.items[*].metadata.name}.",
+      },
+    ],
+    related: [
+      "json-formatter",
+      "json-compare",
+      "json-schema-validator",
+      "json-sorter",
+    ],
+  },
   "json-compare": {
     title: "JSON Compare – Diff Two JSON Documents by Path",
     h1: "JSON Compare",
