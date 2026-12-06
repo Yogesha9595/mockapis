@@ -53,6 +53,7 @@ const FILE_EXTENSION: Record<EditorLanguage, string> = {
   swift: "swift",
   rust: "rs",
   dart: "dart",
+  json5: "json5",
 }
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
@@ -391,14 +392,16 @@ export default function ToolWorkbench({ slug, trackUsage = false }: { slug: stri
     </Button>
   )
 
+  // A located error is titled by its own prefix ("Invalid JSON", "Invalid JSON5"), which the text then leaves out
+  const errorTitle = feedback?.location ? (/^(Invalid [^:\s]+): /.exec(feedback.message)?.[1] ?? "Invalid JSON") : undefined
   const message = feedback && (
     <Alert
       variant={feedback.kind === "error" ? "error" : feedback.kind === "success" ? "success" : "info"}
-      title={feedback.location ? "Invalid JSON" : undefined}
+      title={errorTitle}
       live={!editorLayout}
     >
       {/* pre-line: multi-line messages, such as the YAML validator's error list, keep their line breaks */}
-      {feedback.location ? errorDetail(feedback.message) : <span className="whitespace-pre-line">{feedback.message}</span>}
+      {feedback.location ? errorDetail(feedback.message).replace(/^Invalid JSON5: /, "") : <span className="whitespace-pre-line">{feedback.message}</span>}
     </Alert>
   )
 

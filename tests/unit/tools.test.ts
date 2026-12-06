@@ -54,7 +54,8 @@ test("liveToolLinks returns only working tools with real routes", () => {
 
 test("no tool runs JSON-only logic unless it is a JSON tool", async () => {
   for (const [slug, def] of Object.entries(toolDefinitions)) {
-    if (slug.startsWith("json-")) continue
+    // JSON-family tools (json-*, json5-*) may validate JSON
+    if (slug.startsWith("json-") || slug.startsWith("json5-")) continue
     // Every action, given this tool's own sample, must not behave like a JSON tool
     for (const action of [def.primary, ...(def.extra ?? [])]) {
       const r = await action.run(def.sample)

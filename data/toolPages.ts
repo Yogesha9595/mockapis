@@ -5993,6 +5993,262 @@ export const toolPages: Record<string, ToolPageContent> = {
       "json-validator",
     ],
   },
+  "json5-formatter": {
+    title: "JSON5 Formatter & Validator – Format JSON5 and Convert to JSON",
+    h1: "JSON5 Formatter and Validator",
+    metaDescription: "Format JSON5 without losing comments, validate it with exact line and column errors, and convert JSON5 to strict JSON. Works offline in your browser.",
+    intro: "Paste JSON5 to tidy it up with its comments intact, check it against the JSON5 spec, or turn it into plain JSON that any parser accepts.",
+    about: [
+      "JSON5 is JSON with the conveniences of JavaScript object literals: comments, trailing commas, unquoted keys, single-quoted strings, hexadecimal numbers and Infinity. Tools such as Babel, Chromium and many build systems use it for configuration files that people edit by hand, where strict JSON gets in the way.",
+      "The validator follows the JSON5 1.0 specification and stops at the first problem with a precise reason and position, for example a hyphen in an unquoted key or a Python-style True. Formatting goes through Prettier's JSON5 printer, so comments stay where they were, and Convert to JSON produces a strict JSON copy for code that only understands JSON.",
+    ],
+    howTo: [
+      "Paste JSON5 or open a .json5 file; ordinary JSON works too.",
+      "Press Format JSON5 to indent it, choosing 2 spaces, 4 spaces or tabs and double or single quotes.",
+      "Press Validate to check it against the spec; an error shows its line and column and can be jumped to in the editor.",
+      "Press Convert to JSON when a tool or API needs strict JSON instead.",
+    ],
+    formats: [
+      "Input: JSON5 or JSON text, typed, pasted or uploaded as a .json5 or .json file up to 5 MB.",
+      "Format output: JSON5 with comments kept, the chosen indent and quote style, and a trailing comma after the last entry of expanded objects and arrays.",
+      "Convert to JSON output: double-quoted keys and strings, hexadecimal numbers written in decimal, and no comments.",
+    ],
+    limitations: [
+      "Like Prettier, the formatter keeps a short object on one line unless the original has a line break right after its opening brace.",
+      "Convert to JSON drops every comment, because JSON has no comment syntax.",
+      "Infinity and NaN can't be written in JSON, so Convert to JSON stops and names the path that holds them instead of silently writing null.",
+    ],
+    examples: [
+      {
+        title: "Formatting a hand-edited config file",
+        note: "The comments survive and single quotes become double quotes. The hex number and +3 keep their JSON5 forms, .75 gains its leading zero, and the inline array loses its trailing comma.",
+        input: "// Build settings for the docs site\n{\n  name: 'devutilities-lab', siteUrl: \"https://devutilitieslab.com\",\n  features: ['json', 'yaml', 'regex',],\n  limits: {maxUploadBytes: 0x500000, ratio: .75, retries: +3},\n  /* shown on the home page */\n  greeting: 'Grüße 👋',\n}",
+        output: "// Build settings for the docs site\n{\n  name: \"devutilities-lab\",\n  siteUrl: \"https://devutilitieslab.com\",\n  features: [\"json\", \"yaml\", \"regex\"],\n  limits: { maxUploadBytes: 0x500000, ratio: 0.75, retries: +3 },\n  /* shown on the home page */\n  greeting: \"Grüße 👋\",\n}",
+      },
+      {
+        title: "Turning JSON5 into strict JSON",
+        note: "The comment and trailing comma disappear, the quoted 'user-agent' key gets double quotes, and 1.5e4 is written as 15000.",
+        action: "Convert to JSON",
+        input: "{\n  // Retry settings\n  retries: 3,\n  backoff: [100, 250, 1000,],\n  'user-agent': 'DevUtilities Lab/1.0',\n  timeoutMs: 1.5e4,\n}",
+        output: "{\n  \"retries\": 3,\n  \"backoff\": [\n    100,\n    250,\n    1000\n  ],\n  \"user-agent\": \"DevUtilities Lab/1.0\",\n  \"timeoutMs\": 15000\n}",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON5: Expected ':' after the property name \"max\"; unquoted names can't contain '-', so put the whole name in quotes (line 1 column 5)",
+        verifyWith: "{max-size: 1}",
+        cause: "An unquoted property name may contain letters, digits, $ and _ only; a hyphen ends it.",
+        fix: "Quote the name: \"max-size\": 1.",
+      },
+      {
+        message: "Invalid JSON5: True is not a JSON5 value; write true in lowercase (line 1 column 11)",
+        verifyWith: "{enabled: True}",
+        cause: "Booleans copied from Python or YAML are capitalised, but JSON5 keywords are lowercase.",
+        fix: "Write true, false and null in lowercase.",
+      },
+      {
+        message: "JSON has no Infinity or NaN, and $.limit is Infinity. Replace it with a number, a string or null first.",
+        cause: "Infinity is allowed in JSON5 but has no JSON equivalent.",
+        fix: "Replace it with a large number, a string such as \"Infinity\", or null, then convert again.",
+      },
+    ],
+    faq: [
+      {
+        question: "What is the difference between JSON and JSON5?",
+        answer: "JSON5 is a superset of JSON: every JSON file is valid JSON5. On top of that it allows // and /* */ comments, trailing commas, unquoted keys, single quotes, multi-line strings, hex numbers, a leading or trailing decimal point, a plus sign, and Infinity and NaN.",
+      },
+      {
+        question: "Does formatting remove my comments?",
+        answer: "The Format button keeps line and block comments in place. Only Convert to JSON removes them, since strict JSON has nowhere to put them.",
+      },
+      {
+        question: "Can JSON.parse read JSON5?",
+        answer: "No, JSON.parse rejects comments, trailing commas and unquoted keys. Convert the file to JSON first, or use a JSON5 library in your code to read it directly.",
+      },
+      {
+        question: "Is JSON5 the same as JSONC?",
+        answer: "Not quite. JSONC, used by VS Code settings and tsconfig.json, is JSON plus comments and, in some readers, trailing commas. JSON5 allows those too and adds unquoted keys, single quotes and more number forms, so JSONC files are valid JSON5 but not the other way round.",
+      },
+    ],
+    related: [
+      "json-formatter",
+      "json-validator",
+      "json-minify",
+      "yaml-validator",
+    ],
+  },
+  "rss-to-json": {
+    title: "RSS to JSON Converter – Convert RSS and Atom Feeds to JSON Feed",
+    h1: "RSS to JSON Converter",
+    metaDescription: "Convert RSS 2.0, RSS 1.0 and Atom feed XML to JSON Feed 1.1: titles, links, HTML content, authors, tags, podcast enclosures and dates in UTC.",
+    intro: "Paste the XML of an RSS or Atom feed and get it as JSON in the JSON Feed 1.1 format, ready for a script, an app or a static site.",
+    about: [
+      "Feeds are XML, but most code today would rather read JSON. This converter maps a feed onto JSON Feed 1.1, an open standard with one predictable structure: a title and links at the top, then an items array in which each entry has an id, url, title, content, dates, authors, tags and attachments. The same output comes out whether the source was RSS 2.0, the older RDF-based RSS 1.0 or Atom.",
+      "Common extensions are understood too: content:encoded for full HTML posts, dc:creator and dc:date from Dublin Core, enclosures for podcast audio, and atom:link for the feed's own address. Dates written in the RSS style, such as Mon, 30 Nov 2026 08:00:00 +0100, are converted to RFC 3339 timestamps in UTC so they sort and parse reliably.",
+    ],
+    howTo: [
+      "Open the feed URL in your browser, view the page source and copy the XML, or save it and upload the .xml file.",
+      "Paste it into the input box.",
+      "Click Convert to JSON to build the JSON Feed.",
+      "Copy or download the JSON Feed; the message below it says how many items were found and whether any dates couldn't be read.",
+    ],
+    formats: [
+      "Input: RSS 2.0 (and 0.9x), RSS 1.0 / RDF, or Atom 1.0 XML, pasted or uploaded as an .xml, .rss or .atom file up to 5 MB.",
+      "Output: JSON Feed 1.1 with version, title, home_page_url, feed_url, description, language and an items array, indented with your chosen setting.",
+      "Item fields: id, url, title, content_html or content_text, summary, image, date_published, date_modified, authors, tags and attachments.",
+    ],
+    limitations: [
+      "The tool doesn't download feeds, because most sites block that from other origins; paste or upload the XML yourself.",
+      "Dates are converted to UTC, so the original time zone offset isn't kept; dates that can't be read stay as written.",
+      "iTunes podcast tags, media:group and other rarely used extensions are not mapped.",
+    ],
+    examples: [
+      {
+        title: "A blog feed with a podcast episode",
+        note: "The first item's full HTML comes from content:encoded, so its description becomes the summary. The second has no link, only a guid marked isPermaLink=\"false\", so it gets an id but no url, and its MP3 enclosure becomes an attachment.",
+        input: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">\n  <channel>\n    <title>Example Dev Blog</title>\n    <link>https://blog.example.com/</link>\n    <description>Notes on web development</description>\n    <language>en</language>\n    <item>\n      <title>Parsing JSON safely</title>\n      <link>https://blog.example.com/parsing-json</link>\n      <guid>https://blog.example.com/parsing-json</guid>\n      <pubDate>Mon, 30 Nov 2026 08:00:00 +0100</pubDate>\n      <dc:creator>Zoë O'Brien</dc:creator>\n      <category>JSON</category>\n      <description>Why JSON.parse needs a try/catch.</description>\n      <content:encoded><![CDATA[<p>Always wrap <code>JSON.parse</code> in try/catch.</p>]]></content:encoded>\n    </item>\n    <item>\n      <title>Episode 12: Regular expressions</title>\n      <guid isPermaLink=\"false\">episode-12</guid>\n      <pubDate>Fri, 27 Nov 2026 16:30:00 GMT</pubDate>\n      <description>Lookaheads and named groups, explained.</description>\n      <enclosure url=\"https://cdn.example.com/ep12.mp3\" length=\"24986239\" type=\"audio/mpeg\"/>\n    </item>\n  </channel>\n</rss>",
+        output: "{\n  \"version\": \"https://jsonfeed.org/version/1.1\",\n  \"title\": \"Example Dev Blog\",\n  \"home_page_url\": \"https://blog.example.com/\",\n  \"description\": \"Notes on web development\",\n  \"language\": \"en\",\n  \"items\": [\n    {\n      \"id\": \"https://blog.example.com/parsing-json\",\n      \"url\": \"https://blog.example.com/parsing-json\",\n      \"title\": \"Parsing JSON safely\",\n      \"content_html\": \"<p>Always wrap <code>JSON.parse</code> in try/catch.</p>\",\n      \"summary\": \"Why JSON.parse needs a try/catch.\",\n      \"date_published\": \"2026-11-30T07:00:00Z\",\n      \"authors\": [\n        {\n          \"name\": \"Zoë O'Brien\"\n        }\n      ],\n      \"tags\": [\n        \"JSON\"\n      ]\n    },\n    {\n      \"id\": \"episode-12\",\n      \"title\": \"Episode 12: Regular expressions\",\n      \"content_text\": \"Lookaheads and named groups, explained.\",\n      \"date_published\": \"2026-11-27T16:30:00Z\",\n      \"attachments\": [\n        {\n          \"url\": \"https://cdn.example.com/ep12.mp3\",\n          \"mime_type\": \"audio/mpeg\",\n          \"size_in_bytes\": 24986239\n        }\n      ]\n    }\n  ]\n}",
+      },
+      {
+        title: "An Atom feed entry",
+        note: "Atom's escaped HTML content becomes content_html, the link without a rel attribute is the entry's url, and the +05:30 time is converted to 08:30 UTC.",
+        input: "<feed xmlns=\"http://www.w3.org/2005/Atom\">\n  <title>Release notes</title>\n  <link href=\"https://app.example.com/\"/>\n  <entry>\n    <title>Version 3.0</title>\n    <id>urn:uuid:1225c695-cfb8-4ebb-aaaa-80da344efa6a</id>\n    <link href=\"https://app.example.com/releases/3.0\"/>\n    <updated>2026-12-03T14:00:00+05:30</updated>\n    <author><name>Kai Tanaka</name></author>\n    <content type=\"html\">&lt;p&gt;Dark mode 🌙 and faster search.&lt;/p&gt;</content>\n  </entry>\n</feed>",
+        output: "{\n  \"version\": \"https://jsonfeed.org/version/1.1\",\n  \"title\": \"Release notes\",\n  \"home_page_url\": \"https://app.example.com/\",\n  \"items\": [\n    {\n      \"id\": \"urn:uuid:1225c695-cfb8-4ebb-aaaa-80da344efa6a\",\n      \"url\": \"https://app.example.com/releases/3.0\",\n      \"title\": \"Version 3.0\",\n      \"content_html\": \"<p>Dark mode 🌙 and faster search.</p>\",\n      \"date_published\": \"2026-12-03T08:30:00Z\",\n      \"authors\": [\n        {\n          \"name\": \"Kai Tanaka\"\n        }\n      ]\n    }\n  ]\n}",
+      },
+    ],
+    errors: [
+      {
+        message: "This is an HTML page, not a feed. Find the page's RSS or Atom link (often /feed, /rss.xml or /atom.xml), open it and paste that XML instead.",
+        verifyWith: "<!DOCTYPE html>\n<html><head><title>Blog</title></head></html>",
+        cause: "The page itself was copied instead of its feed.",
+        fix: "Look for a feed icon or a <link rel=\"alternate\" type=\"application/rss+xml\"> tag in the page source and open that address.",
+      },
+      {
+        message: "This XML isn't a feed: the root element is <urlset>. RSS feeds start with <rss>, Atom feeds with <feed> and RSS 1.0 feeds with <rdf:RDF>.",
+        verifyWith: "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://example.com/</loc></url></urlset>",
+        cause: "The XML is valid but is another kind of document, here a sitemap.",
+        fix: "Paste a feed, which usually lives at an address such as /feed, /rss.xml or /atom.xml.",
+      },
+      {
+        message: "The <rss> element has no <channel>, so there is no feed to convert.",
+        verifyWith: "<rss version=\"2.0\"><item><title>Lost</title></item></rss>",
+        cause: "Items were placed directly inside <rss>, but RSS requires them inside a <channel> element.",
+        fix: "Wrap the items, with the feed's title, link and description, in <channel>.",
+      },
+    ],
+    faq: [
+      {
+        question: "What is JSON Feed?",
+        answer: "JSON Feed is a syndication format like RSS and Atom, written in JSON instead of XML. Version 1.1 defines fixed field names such as content_html and date_published, so code that reads one JSON Feed can read them all. Feed readers including NetNewsWire and Feedbin support it.",
+      },
+      {
+        question: "Can I convert a feed from a URL?",
+        answer: "Not directly. Browsers block reading other sites' feeds from this page unless those sites allow it, and nothing is fetched on your behalf. Open the feed address in a new tab, copy the XML and paste it here.",
+      },
+      {
+        question: "How are RSS and Atom fields mapped?",
+        answer: "RSS link and Atom's alternate link become url; guid or Atom id becomes id; description or content becomes the content field; pubDate or published becomes date_published; and category or Atom's category term becomes tags. Enclosures, from RSS or as Atom links with rel=\"enclosure\", become attachments.",
+      },
+      {
+        question: "Why is the content sometimes content_text?",
+        answer: "JSON Feed separates HTML from plain text. When the content contains tags or HTML entities, the converter writes content_html; when it is plain text, such as a one-line podcast description, it writes content_text.",
+      },
+    ],
+    related: [
+      "xml-to-json",
+      "xml-formatter",
+      "json-formatter",
+      "json-filter",
+    ],
+  },
+  "number-to-words": {
+    title: "Number to Words Converter – Numbers to Letters, Ordinals and Cheques",
+    h1: "Number to Words Converter",
+    metaDescription: "Convert numbers to words in English: 1,250 to one thousand two hundred fifty, ordinals, cheque amounts and British \"and\". Also numbers to letters (1 = A).",
+    intro: "Type numbers, one per line, and get them spelled out in English words, as ordinals or as cheque amounts, or convert numbers to letters with 1 = A.",
+    about: [
+      "Spelling a number out is needed more often than it seems: on cheques and invoices, in contracts where the amount appears in words and figures, in accessible text and in test data. This converter writes US or British English for whole numbers and decimals up to 36 digits, hyphenating twenty-one to ninety-nine and reading decimals digit by digit, as in three point one four.",
+      "The Ordinal style gives first, second, twenty-third and one hundredth, and the Cheque style rounds to cents and writes amounts the way banks expect, such as One Thousand Two Hundred Fifty and 75/100. Two more buttons cover the other meaning of numbers to letters: the A1Z26 code, where 1 is A and 26 is Z, in both directions.",
+    ],
+    howTo: [
+      "Enter one or more numbers, one per line; commas between thousands, a minus sign and decimals are fine.",
+      "Pick a style (Words, Ordinal or Cheque amount), a letter case and, for British English, the “and” option.",
+      "Press Convert to words.",
+      "For the letter code, enter numbers such as 8 5 12 12 15 and press Numbers to letters (1 = A), or type text and press Letters to numbers (A = 1).",
+    ],
+    formats: [
+      "Input for words: integers or decimals such as 42, -3.5, .25 or 1,000,000, one per line; blank lines are kept in the output.",
+      "Input for letters: numbers 1 to 26 separated by spaces or commas, with a slash between words, or hyphenated groups such as 8-9 separated by spaces.",
+      "Output: one line per input line, in lower, Sentence, Title or UPPER case for words, and capital letters for the A1Z26 code.",
+    ],
+    limitations: [
+      "English only, using the short scale (a billion is 1,000,000,000) up to the decillions.",
+      "Scientific notation such as 1e6 and European formats such as 1.234,56 aren't read; write the plain digits with a dot for decimals.",
+      "Cheque amounts are written without a currency word, as the amount line of a cheque usually is; add dollars, pounds or rupees yourself if needed.",
+    ],
+    examples: [
+      {
+        title: "Amounts for cheques and invoices",
+        note: "Each amount is rounded to cents and written in Title Case, with the cents as a fraction of 100 and \"and\" left in lower case.",
+        options: {
+          style: "cheque",
+          case: "title",
+        },
+        input: "1250.75\n89.5\n2026",
+        output: "One Thousand Two Hundred Fifty and 75/100\nEighty-Nine and 50/100\nTwo Thousand Twenty-Six and 00/100",
+      },
+      {
+        title: "Decoding the A1Z26 letter code",
+        note: "Each number from 1 to 26 stands for a letter of the alphabet, and the slash marks where a new word begins.",
+        action: "Numbers to letters (1 = A)",
+        input: "4 5 22 / 20 15 15 12 19",
+        output: "DEV TOOLS",
+      },
+    ],
+    errors: [
+      {
+        message: "\"2.5e9\" is in scientific notation; write the number out in digits.",
+        verifyWith: "2.5e9",
+        cause: "The number was copied from a spreadsheet or program that displays large values in exponent form.",
+        fix: "Format the cell as a plain number, or type 2500000000.",
+      },
+      {
+        message: "\"12.500.000\" uses dots between thousands; use commas for thousands and a dot for decimals.",
+        verifyWith: "12.500.000",
+        cause: "In German, Spanish and other locales, dots group the thousands, but this tool reads a dot as the decimal point.",
+        fix: "Write 12,500,000 or simply 12500000.",
+      },
+      {
+        message: "27 is outside 1 to 26; each number stands for one letter (1 = A, 26 = Z).",
+        cause: "The alphabet has 26 letters, so 27 and higher have no letter in this code.",
+        fix: "Check the numbers; a value above 26 often means two numbers were typed without a space.",
+      },
+    ],
+    faq: [
+      {
+        question: "How do I write a cheque amount in words?",
+        answer: "Choose the Cheque amount style and enter the figure, for example 1250.75. The result, One Thousand Two Hundred Fifty and 75/100, goes on the amount line, usually followed by a line drawn to the end so nothing can be added.",
+      },
+      {
+        question: "Should there be an \"and\" in one hundred and one?",
+        answer: "British English says one hundred and one; American English usually says one hundred one and keeps \"and\" for the decimal point or cents. Switch on the British “and” option to get the British form.",
+      },
+      {
+        question: "What does numbers to letters mean?",
+        answer: "It can mean spelling a number out in words, which is what Convert to words does, or replacing each number with the letter at that position in the alphabet, the A1Z26 code used in puzzles and escape rooms. This page does both.",
+      },
+      {
+        question: "How large a number can it convert?",
+        answer: "Up to 36 digits before the decimal point, which reaches nine hundred ninety-nine decillion. The digits are handled as exact integers, so even the longest numbers are spelled out without rounding.",
+      },
+    ],
+    related: [
+      "text-case-converter",
+      "number-base-converter",
+      "word-counter",
+      "lorem-ipsum-generator",
+    ],
+  },
   "json-filter": {
     title: "JSON Filter – Query JSON with JSONPath Online",
     h1: "JSON Filter (JSONPath Tester)",

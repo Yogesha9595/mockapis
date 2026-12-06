@@ -7,7 +7,7 @@ import { fail, ok, type ToolResult } from "./types"
  * over the network except those same-origin script chunks.
  */
 
-export type CodeLanguage = "javascript" | "typescript" | "css" | "scss" | "less" | "markdown" | "graphql" | "yaml" | "html"
+export type CodeLanguage = "javascript" | "typescript" | "css" | "scss" | "less" | "markdown" | "graphql" | "yaml" | "html" | "json5"
 
 export type CodeFormatOptions = {
   indent?: number | string
@@ -26,6 +26,7 @@ const PARSERS: Record<CodeLanguage, { parser: string; plugins: () => Promise<any
   markdown: { parser: "markdown", plugins: () => Promise.all([import("prettier/plugins/markdown")]) },
   graphql: { parser: "graphql", plugins: () => Promise.all([import("prettier/plugins/graphql")]) },
   yaml: { parser: "yaml", plugins: () => Promise.all([import("prettier/plugins/yaml")]) },
+  json5: { parser: "json5", plugins: () => Promise.all([import("prettier/plugins/babel"), import("prettier/plugins/estree")]) },
   // HTML also loads the CSS and JavaScript parsers, for <style> and <script> blocks
   html: {
     parser: "html",
@@ -51,6 +52,7 @@ const EMPTY: Record<CodeLanguage, string> = {
   graphql: "Enter a GraphQL query or schema first.",
   yaml: "Enter some YAML first.",
   html: "Enter some HTML first.",
+  json5: "Enter some JSON5 first.",
 }
 
 /**

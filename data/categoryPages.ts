@@ -37,6 +37,7 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "json-schema-validator", when: "An API or config file has a JSON Schema, and you want to know which fields of a payload break it before you send or deploy it." },
       { slug: "json-filter", when: "A large response holds the few values you need, and you want them with a JSONPath query instead of scrolling or writing code." },
       { slug: "json-compare", when: "You have two API responses or config versions and need a list of exactly which values changed, by path." },
+      { slug: "json5-formatter", when: "A hand-edited config file uses comments, trailing commas or unquoted keys, and you need it tidied, checked or turned into strict JSON." },
     ],
     faq: [
       {
@@ -110,6 +111,7 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "json-to-csv", when: "You need an API response or export in Excel or Google Sheets, one row per object." },
       { slug: "csv-viewer", when: "You received a CSV export and want to read, sort or search it as a table without opening a spreadsheet program." },
       { slug: "csv-to-json", when: "You have a spreadsheet export and need an array of objects for code, fixtures or an import script." },
+      { slug: "rss-to-json", when: "A blog, podcast or changelog publishes an RSS or Atom feed and your code wants its items as JSON." },
       { slug: "json-to-xml", when: "A legacy system, SOAP service or feed format requires XML and your data is in JSON." },
       { slug: "xml-to-json", when: "You received XML (a feed, a config or a SOAP response) and want to read or process it as JSON." },
       { slug: "yaml-to-json", when: "A Kubernetes manifest, Compose file or CI config has to be fed to a JSON tool, API or schema validator." },
@@ -235,6 +237,7 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "word-counter", when: "You need word, character, sentence or paragraph counts, for example for a meta description or an essay limit." },
       { slug: "text-case-converter", when: "You need a list of labels as snake_case columns, camelCase variables or Title Case headings." },
       { slug: "lorem-ipsum-generator", when: "A wireframe, mock-up or test fixture needs a few paragraphs, sentences or words of filler text." },
+      { slug: "number-to-words", when: "A cheque, invoice or contract needs an amount spelled out, or a puzzle uses the 1 = A letter code." },
     ],
     faq: [
       {

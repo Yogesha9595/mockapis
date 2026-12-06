@@ -34,6 +34,9 @@ import { jsonPathQuery } from "./jsonPath"
 import { base64ToImage } from "./base64Image"
 import { csharpEscape, csharpUnescape, csharpVerbatim, csvEscape, csvUnescape, javaEscape, javaUnescape, xmlEscape, xmlUnescape } from "./langEscape"
 import { csvToHtml, csvToXml, csvToYaml, xmlToCsv, xmlToYaml, yamlToCsv, yamlToXml } from "./dataConvert"
+import { formatJson5, json5ToJson, validateJson5 } from "./json5"
+import { rssToJson } from "./rss"
+import { lettersToNumbers, numbersToLetters, numbersToWords, type WordCase, type WordStyle } from "./numberWords"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
@@ -48,7 +51,7 @@ export type TreeSource = {
 export type EditorLanguage =
   | "json" | "plaintext" | "html" | "css" | "xml" | "yaml"
   | "javascript" | "typescript" | "scss" | "less" | "markdown" | "graphql"
-  | "go" | "java" | "csharp" | "python" | "kotlin" | "swift" | "rust" | "dart"
+  | "go" | "java" | "csharp" | "python" | "kotlin" | "swift" | "rust" | "dart" | "json5"
 
 export type ToolAction = {
   label: string
@@ -908,6 +911,123 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     ...codegenTool("typescript", "JSON Schema", "json"),
     primary: { label: "Generate JSON Schema", run: jsonToSchema },
     inputPlaceholder: '{ "id": 1, "email": "ada@example.com" }',
+  },
+
+  "json5-formatter": {
+    ...jsonBase,
+    primary: { label: "Format", run: (i, o) => formatJson5(i, indentOf(o), o?.quotes === "single") },
+    extra: [
+      { label: "Validate", run: validateJson5 },
+      { label: "Convert to JSON", run: (i, o) => json5ToJson(i, indentOf(o)) },
+    ],
+    buttonLabel: "Format JSON5",
+    inputLabel: "JSON5 input",
+    outputLabel: "Result",
+    inputLanguage: "json5",
+    outputLanguage: "json5",
+    options: [
+      indentOption,
+      { id: "quotes", label: "Quotes", type: "select", choices: [{ value: "double", label: "Double" }, { value: "single", label: "Single" }], default: "double" },
+    ],
+    inputPlaceholder: "{ name: 'value', list: [1, 2,], // comments are fine\n}",
+    sample: [
+      "// Build settings for the docs site",
+      "{",
+      "  name: 'devutilities-lab', siteUrl: \"https://devutilitieslab.com\",",
+      "  features: ['json', 'yaml', 'regex',],",
+      "  limits: {maxUploadBytes: 0x500000, ratio: .75, retries: +3},",
+      "  /* shown on the home page */",
+      "  greeting: 'Grüße 👋',",
+      "}",
+    ].join("\n"),
+    accept: ".json5,.json,application/json5,text/plain",
+  },
+
+  "rss-to-json": {
+    primary: { label: "Convert to JSON", run: (i, o) => rssToJson(i, indentOf(o)) },
+    inputLabel: "RSS or Atom XML",
+    outputLabel: "JSON Feed",
+    inputLanguage: "xml",
+    outputLanguage: "json",
+    options: [indentOption],
+    inputPlaceholder: '<rss version="2.0"><channel>…</channel></rss>',
+    sample: [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">',
+      "  <channel>",
+      "    <title>Example Dev Blog</title>",
+      "    <link>https://blog.example.com/</link>",
+      "    <description>Notes on web development</description>",
+      "    <language>en</language>",
+      "    <item>",
+      "      <title>Parsing JSON safely</title>",
+      "      <link>https://blog.example.com/parsing-json</link>",
+      "      <guid>https://blog.example.com/parsing-json</guid>",
+      "      <pubDate>Mon, 30 Nov 2026 08:00:00 +0100</pubDate>",
+      "      <dc:creator>Zoë O'Brien</dc:creator>",
+      "      <category>JSON</category>",
+      "      <description>Why JSON.parse needs a try/catch.</description>",
+      "      <content:encoded><![CDATA[<p>Always wrap <code>JSON.parse</code> in try/catch.</p>]]></content:encoded>",
+      "    </item>",
+      "    <item>",
+      "      <title>Episode 12: Regular expressions</title>",
+      '      <guid isPermaLink="false">episode-12</guid>',
+      "      <pubDate>Fri, 27 Nov 2026 16:30:00 GMT</pubDate>",
+      "      <description>Lookaheads and named groups, explained.</description>",
+      '      <enclosure url="https://cdn.example.com/ep12.mp3" length="24986239" type="audio/mpeg"/>',
+      "    </item>",
+      "  </channel>",
+      "</rss>",
+    ].join("\n"),
+    accept: ".xml,.rss,.atom,application/rss+xml,application/atom+xml,text/xml,text/plain",
+  },
+
+  "number-to-words": {
+    ...textInput,
+    primary: {
+      label: "Convert to words",
+      run: (i, o) =>
+        numbersToWords(i, {
+          style: (["words", "ordinal", "cheque"].includes(String(o?.style)) ? o?.style : "words") as WordStyle,
+          letterCase: (["lower", "sentence", "title", "upper"].includes(String(o?.case)) ? o?.case : "lower") as WordCase,
+          british: o?.british === true,
+        }),
+    },
+    extra: [
+      { label: "Numbers to letters (1 = A)", run: numbersToLetters },
+      { label: "Letters to numbers (A = 1)", run: lettersToNumbers },
+    ],
+    inputLabel: "Numbers (one per line)",
+    outputLabel: "Result",
+    inputPlaceholder: "1234\n-42.5\n1,000,000",
+    // whole positive numbers, so the sample works in every style (ordinals and cheques reject some others)
+    sample: "7\n42\n1,250\n2026\n1000001",
+    options: [
+      {
+        id: "style",
+        label: "Style",
+        type: "select",
+        choices: [
+          { value: "words", label: "Words" },
+          { value: "ordinal", label: "Ordinal (first)" },
+          { value: "cheque", label: "Cheque amount" },
+        ],
+        default: "words",
+      },
+      {
+        id: "case",
+        label: "Case",
+        type: "select",
+        choices: [
+          { value: "lower", label: "lower case" },
+          { value: "sentence", label: "Sentence case" },
+          { value: "title", label: "Title Case" },
+          { value: "upper", label: "UPPER CASE" },
+        ],
+        default: "lower",
+      },
+      { id: "british", label: "British “and”", type: "toggle", default: false },
+    ],
   },
 
   /* ---------------- ESCAPERS ---------------- */

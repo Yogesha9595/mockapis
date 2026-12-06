@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic"
 import { useSyncExternalStore } from "react"
-import type { OnMount } from "@monaco-editor/react"
+import type { BeforeMount, OnMount } from "@monaco-editor/react"
 
 /* Monaco is large; load it only when a code editor is actually rendered */
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
@@ -21,6 +21,58 @@ function subscribeTheme(onChange: () => void) {
   return () => observer.disconnect()
 }
 const siteIsDark = () => document.documentElement.classList.contains("dark")
+
+/*
+ * JSON5 has no Monaco language, and JSON mode marks its comments and unquoted
+ * keys as errors. This highlight-only definition reuses the JSON colours and
+ * never validates (the tool's own parser reports errors).
+ */
+type Monarch = Parameters<Parameters<BeforeMount>[0]["languages"]["setMonarchTokensProvider"]>[1]
+const ID = "[A-Za-z_$\\u00c0-\\uffff][\\w$\\u00c0-\\uffff]*"
+const JSON5_TOKENS: Monarch = {
+  tokenizer: {
+    root: [
+      [/\/\/.*$/, "comment"],
+      [/\/\*/, "comment", "@comment"],
+      [/"(?:[^"\\]|\\.)*"(?=\s*:)/, "string.key.json"],
+      [/'(?:[^'\\]|\\.)*'(?=\s*:)/, "string.key.json"],
+      [new RegExp(`${ID}(?=\\s*:)`), "string.key.json"],
+      [/"/, "string.value.json", "@dquote"],
+      [/'/, "string.value.json", "@squote"],
+      [/[+-]?(?:0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|Infinity|NaN)/, "number"],
+      [/\b(?:true|false|null)\b/, "keyword"],
+      [/[{}[\]]/, "@brackets"],
+      [/[,:]/, "delimiter"],
+    ],
+    comment: [
+      [/[^*]+/, "comment"],
+      [/\*\//, "comment", "@pop"],
+      [/\*/, "comment"],
+    ],
+    dquote: [
+      [/[^\\"]+/, "string.value.json"],
+      [/\\./, "string.escape"],
+      [/\\$/, "string.escape"],
+      [/"/, "string.value.json", "@pop"],
+    ],
+    squote: [
+      [/[^\\']+/, "string.value.json"],
+      [/\\./, "string.escape"],
+      [/\\$/, "string.escape"],
+      [/'/, "string.value.json", "@pop"],
+    ],
+  },
+}
+const registerLanguages: BeforeMount = (monaco) => {
+  if (monaco.languages.getLanguages().some((l: { id: string }) => l.id === "json5")) return
+  monaco.languages.register({ id: "json5", extensions: [".json5"] })
+  monaco.languages.setMonarchTokensProvider("json5", JSON5_TOKENS)
+  monaco.languages.setLanguageConfiguration("json5", {
+    comments: { lineComment: "//", blockComment: ["/*", "*/"] },
+    brackets: [["{", "}"], ["[", "]"]],
+    autoClosingPairs: [{ open: "{", close: "}" }, { open: "[", close: "]" }, { open: '"', close: '"' }, { open: "'", close: "'" }],
+  })
+}
 
 interface Props {
   value: string
@@ -92,6 +144,7 @@ export default function CodeEditor({
         theme={theme === "auto" ? (dark ? "vs-dark" : "vs") : "vs-dark"}
         value={value}
         onChange={(v) => onChange?.(v ?? "")}
+        beforeMount={registerLanguages}
         onMount={onReady}
         options={{
           readOnly,

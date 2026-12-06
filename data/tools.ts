@@ -36,6 +36,7 @@ export const tools: Tool[] = [
 { slug:"json-filter", name:"JSON Filter (JSONPath)", description:"Query JSON with JSONPath: pick keys, array items and filtered matches, with their paths.", category:"json", status:"live"},
 { slug:"json-schema-validator", name:"JSON Schema Validator", description:"Validate JSON data against a JSON Schema (draft-04 to 2020-12) and list every error with its path.", category:"json", status:"live"},
 { slug:"json-compare", name:"JSON Compare (Diff)", description:"Compare two JSON documents and list every changed, added and removed value by path.", category:"json", status:"live"},
+{ slug:"json5-formatter", name:"JSON5 Formatter & Validator", description:"Format JSON5 with comments kept, validate it against the spec and convert it to strict JSON.", category:"json", status:"live"},
 // placeholder: engine returns "Conversion ... initiated (Library required)"
 { slug:"json-to-csv", name:"JSON to CSV Converter", description:"Turn a JSON array of objects into CSV, with nested fields flattened into columns.", category:"converter", status:"live"},
 { slug:"json-to-typescript", name:"JSON to TypeScript", description:"Generate TypeScript interfaces from a JSON sample, with optional and nested types.", category:"codegen", status:"live"},
@@ -53,6 +54,7 @@ export const tools: Tool[] = [
 { slug:"json-to-tsv", name:"JSON to TSV Converter", description:"Convert a JSON array of objects to tab-separated values for spreadsheets and databases.", category:"converter", status:"live"},
 { slug:"json-to-xml", name:"JSON to XML Converter", description:"Convert JSON to XML, with @keys as attributes and arrays as repeated elements.", category:"converter", status:"live"},
 { slug:"xml-to-json", name:"XML to JSON Converter", description:"Convert XML to JSON, keeping attributes and turning repeated elements into arrays.", category:"converter", status:"live"},
+{ slug:"rss-to-json", name:"RSS to JSON Converter", description:"Convert RSS 2.0, RSS 1.0 and Atom feeds to JSON Feed 1.1 with items, authors, tags and enclosures.", category:"converter", status:"live"},
 { slug:"html-to-markdown", name:"HTML to Markdown Converter", description:"Turn HTML into clean Markdown with headings, lists, links, code blocks and GitHub tables.", category:"converter", status:"live"},
 { slug:"json-to-yaml", name:"JSON to YAML Converter", description:"Convert JSON to clean, readable YAML with 2- or 4-space indentation.", category:"converter", status:"live"},
 { slug:"xml-to-csv", name:"XML to CSV Converter", description:"Turn repeated XML elements into CSV rows, with attributes and child elements as columns.", category:"converter", status:"live"},
@@ -122,6 +124,7 @@ export const tools: Tool[] = [
 { slug:"lorem-ipsum-generator", name:"Lorem Ipsum Generator", description:"Generate lorem ipsum placeholder paragraphs, sentences or words.", category:"text", status:"live"},
 { slug:"text-case-converter", name:"Text Case Converter", description:"Convert text to UPPER, lower, Title, Sentence, camelCase, snake_case and more.", category:"text", status:"live"},
 { slug:"word-counter", name:"Word Counter Tool", description:"Count words, characters, and sentences.", category:"text", status:"live"},
+{ slug:"number-to-words", name:"Number to Words Converter", description:"Spell numbers out in English words, ordinals or cheque amounts, and convert numbers to letters (1 = A).", category:"text", status:"live"},
 
 /* ---------------- XML TOOLS ---------------- */
 
