@@ -176,6 +176,7 @@ export const categoryPages: Record<string, CategoryPage> = {
     ],
     picks: [
       { slug: "regex-tester", when: "You are writing a regular expression for validation, search or a log filter and want to see what it matches before it goes into code." },
+      { slug: "cron-expression-parser", when: "A crontab line or CI schedule needs checking, and you want it in plain words with the next run times before it goes live." },
       { slug: "uuid-generator", when: "You need one or up to 1,000 random version 4 UUIDs for database rows, test fixtures or request IDs." },
       { slug: "jwt-decoder", when: "A request is rejected and you want to read a token's claims, such as exp, iss and aud, and see when it expires." },
       { slug: "timestamp-converter", when: "A log or database shows 1735689600 or 1735689600000 and you need the date in UTC and your time zone." },

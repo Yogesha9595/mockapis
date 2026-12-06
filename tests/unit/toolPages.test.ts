@@ -68,6 +68,8 @@ test("every worked example shows exactly what the tool produces", async () => {
         for (const line of [...lines, ...ex.output.split("\n")]) assert.match(line, UUID_V4, where)
       } else if (ex.variable === "local-time") {
         assert.equal(withoutLocalTime(r.output), withoutLocalTime(ex.output), where)
+      } else if (ex.variable === "next-runs") {
+        assert.equal(r.output.split("\n\nNext ")[0], ex.output.split("\n\nNext ")[0], where)
       } else {
         assert.equal(r.output, ex.output, where)
       }

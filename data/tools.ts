@@ -60,6 +60,7 @@ export const tools: Tool[] = [
 
 { slug:"uuid-generator", name:"UUID Generator Tool", description:"Generate random UUID (v4) instantly.", category:"developer", status:"live"},
 { slug:"jwt-decoder", name:"JWT Decoder Tool", description:"Decode and inspect JWT tokens easily.", category:"developer", status:"live"},
+{ slug:"cron-expression-parser", name:"Cron Expression Parser", description:"Explain a cron schedule in plain English and list its next run times.", category:"developer", status:"live"},
 { slug:"regex-tester", name:"Regex Tester", description:"Test a JavaScript regular expression live: highlighted matches, capture groups and replace.", category:"developer", status:"live"},
 { slug:"timestamp-converter", name:"Unix Timestamp Converter", description:"Convert Unix timestamps to readable dates.", category:"developer", status:"live"},
 { slug:"number-base-converter", name:"Number Base Converter", description:"Convert integers between decimal, hexadecimal, octal and binary.", category:"developer", status:"live"},

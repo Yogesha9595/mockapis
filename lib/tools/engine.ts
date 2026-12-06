@@ -25,6 +25,7 @@ import { validateXml } from "./xmlValidate"
 import { compareText } from "./diff"
 import { compareJson } from "./jsonDiff"
 import { REGEX_FLAGS, replaceRegex, testRegex } from "./regex"
+import { explainCron } from "./cron"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
@@ -676,6 +677,15 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     layout: "regex",
     accept: ".txt,.log,.csv,.md,.json,.xml,.html,text/plain",
     options: REGEX_FLAGS.map((f) => ({ id: f, label: FLAG_LABELS[f], type: "toggle" as const, default: f === "g" })),
+  },
+  "cron-expression-parser": {
+    ...textInput,
+    primary: { label: "Explain", run: (i, o) => explainCron(i, { utc: o?.utc === true }) },
+    inputLabel: "Cron expression",
+    outputLabel: "Schedule",
+    inputPlaceholder: "*/15 * * * *",
+    sample: "*/15 9-17 * * 1-5",
+    options: [{ id: "utc", label: "Show times in UTC", type: "toggle", default: false }],
   },
 
 

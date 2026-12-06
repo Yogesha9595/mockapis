@@ -30,10 +30,12 @@ export type ToolExample = {
   error?: boolean
   /**
    * The output can't be identical for every reader: "uuid" = random,
-   * "local-time" = the Local time line depends on the viewer's time zone.
-   * Tests then check the shape (uuid) or every other line (local-time).
+   * "local-time" = the Local time line depends on the viewer's time zone,
+   * "next-runs" = the run times depend on today's date.
+   * Tests then check the shape (uuid), every other line (local-time) or
+   * everything above the "Next … runs" list (next-runs).
    */
-  variable?: "uuid" | "local-time"
+  variable?: "uuid" | "local-time" | "next-runs"
 }
 
 export type ToolError = {
@@ -3908,6 +3910,98 @@ export const toolPages: Record<string, ToolPageContent> = {
       },
     ],
     related: ["text-diff", "url-parser", "javascript-escape", "text-case-converter"],
+  },
+  "cron-expression-parser": {
+    title: "Cron Expression Parser – Explain Cron and Next Run Times",
+    h1: "Cron Expression Parser",
+    metaDescription:
+      "Paste a cron schedule to read it in plain English, see what each of the five fields matches and list the next 10 run times in your time zone or UTC.",
+    intro:
+      "Find out when a crontab line really runs: a plain-English summary, every field expanded, and the next 10 run times.",
+    about: [
+      "Cron syntax is compact enough that a misplaced field turns a nightly backup into one that runs every minute, or never. This parser follows standard Vixie cron and cronie, the cron found on most Linux servers: five fields, names such as MON or JAN, steps, ranges, lists and macros such as @daily.",
+      "It also applies the rule that surprises most people: when both the day-of-month and day-of-week fields are restricted, a job runs on days matching either field, not only days matching both. The run list makes that visible before the schedule reaches production.",
+    ],
+    howTo: [
+      "Paste a cron expression, or a whole crontab line including its command.",
+      "Press Explain.",
+      "Check the summary and the value list for each field.",
+      "Compare the next 10 runs with what you expected; switch on Show times in UTC if the server runs on UTC.",
+    ],
+    formats: [
+      "Input: five fields (minute, hour, day of month, month, day of week) separated by spaces, or a macro: @yearly, @annually, @monthly, @weekly, @daily, @midnight, @hourly or @reboot.",
+      "Each field accepts *, single values, lists (1,15), ranges (9-17), steps (*/15, 10-50/20, 5/20) and, for months and weekdays, three-letter names. Both 0 and 7 mean Sunday.",
+      "Anything after the fifth field is shown as the command, so a line copied from a crontab file works as it is. Lines starting with # are ignored.",
+      "Output: a summary, the values each field matches, and the next 10 run times as weekday, date and 24-hour time.",
+    ],
+    limitations: [
+      "Only standard 5-field cron is supported. Quartz, Spring and AWS EventBridge expressions, with a seconds or year field and the ?, L, W and # characters, are rejected with an explanation.",
+      "Run times are computed in your browser's time zone or in UTC. A server's cron uses its own time zone (or CRON_TZ), so pick the one that matches it.",
+      "Around daylight-saving changes, a time that doesn't exist locally is skipped, and a repeated hour is listed once. Real cron daemons handle those hours in different ways.",
+      "Environment variable lines and per-user crontab fields (as in /etc/crontab) aren't parsed.",
+    ],
+    examples: [
+      {
+        title: "A weekday backup line from a crontab",
+        note: "The command after the five fields is kept and shown separately. The tool also lists the next 10 run times from today, which are left out here.",
+        input: "30 2 * * 1-5 /usr/local/bin/backup.sh",
+        output:
+          "Runs: At 02:30 on Monday through Friday.\n\nMinute:       30\nHour:         2\nDay of month: * (every day)\nMonth:        * (every month)\nDay of week:  1-5 → Monday, Tuesday, Wednesday, Thursday, Friday\nCommand:      /usr/local/bin/backup.sh",
+        variable: "next-runs",
+      },
+      {
+        title: "Both day fields set",
+        note: "Day 1 and Monday are both restricted, so the job runs on the 1st of every month and on every Monday, which the summary and a note point out.",
+        input: "0 9 1 * MON",
+        output:
+          "Runs: At 09:00 on day 1 of the month, or on Monday.\n\nMinute:       0\nHour:         9\nDay of month: 1\nMonth:        * (every month)\nDay of week:  MON → Monday",
+        variable: "next-runs",
+      },
+    ],
+    errors: [
+      {
+        message:
+          "This looks like a 6- or 7-field expression with seconds or years (Quartz, Spring or AWS style). Standard cron has 5 fields: minute, hour, day of month, month and day of week.",
+        cause: "The expression comes from a Java scheduler or a cloud service that adds a seconds field at the start, a year field at the end, or both.",
+        fix: "Drop the seconds field (and the year field) to get the 5-field form, and replace any ? with *.",
+        verifyWith: "0 0 9 * * MON-FRI",
+      },
+      {
+        message: '"?" uses ?, L, W or #, which are Quartz extensions. Standard cron doesn\'t support them; use * for "any" instead of ?.',
+        cause: "A Quartz-style character was used in a 5-field expression. Linux cron has no ?, last-day (L), weekday (W) or nth-weekday (#) syntax.",
+        fix: "Use * where you had ?. For the last day of the month, schedule days 28-31 and check the date in the command.",
+        verifyWith: "0 9 * * ?",
+      },
+      {
+        message: "Hour value 24 is out of range; use 0–23.",
+        cause: "Cron uses a 24-hour clock that starts at 0, so midnight is 0, not 24.",
+        fix: "Write 0 for midnight, and check minute values, which also stop at 59.",
+        verifyWith: "0 24 * * *",
+      },
+    ],
+    faq: [
+      {
+        question: "What does */15 mean in cron?",
+        answer:
+          "It is a step: starting from the lowest value of the field, every 15th value. In the minute field */15 matches minutes 0, 15, 30 and 45, so the job runs four times an hour.",
+      },
+      {
+        question: "Why does my job run on more days than I expected?",
+        answer:
+          "When both day of month and day of week are restricted, as in 0 9 1 * MON, cron runs on days that match either field. To get days matching both, restrict one field and test the other inside the command.",
+      },
+      {
+        question: "Which time zone does cron use?",
+        answer:
+          "The time zone of the server or container running the cron daemon, often UTC on cloud machines. Some versions accept a CRON_TZ line in the crontab; Kubernetes CronJobs have a timeZone field.",
+      },
+      {
+        question: "How do I run a job every 90 minutes?",
+        answer:
+          "A single expression can't, because steps restart at the start of every hour and every day. Use two lines, 0 0-21/3 * * * and 30 1-22/3 * * *, which together run every 90 minutes.",
+      },
+    ],
+    related: ["timestamp-converter", "regex-tester", "url-parser"],
   },
 
   "text-case-converter": {
