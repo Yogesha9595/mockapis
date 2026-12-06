@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { validateSchemaInput, extractJsonLdBlocks } from "@/lib/tools/schemaValidator"
+import { validateSchemaInput, extractJsonLdBlocks, validateSchemaMarkup } from "@/lib/tools/schemaValidator"
 
 type Report = Exclude<ReturnType<typeof validateSchemaInput>, { error: string }>
 const report = (input: string, mode: "json" | "html" = "json"): Report => {
@@ -79,4 +79,35 @@ test("HTML mode extracts every JSON-LD block", () => {
   assert.equal(r.results[0].valid, true)
   assert.equal(r.results[1].valid, false)
   assert.equal("error" in validateSchemaInput("<html>no schema</html>", "html"), true)
+})
+
+test("schema markup report: valid JSON-LD, suggestions and Unicode", () => {
+  const r = validateSchemaMarkup('{"@context":"https://schema.org","@type":"Person","name":"Zoë 👋"}')
+  assert.deepEqual(r, { ok: true, output: "Valid structured data: no errors in 1 item.\nSource: JSON-LD\nItems: Person", note: "No errors or suggestions." })
+  const s = validateSchemaMarkup('{"@context":"https://schema.org","@type":"Organization","name":"Café"}')
+  assert.ok(s.ok)
+  assert.match(s.output, /Suggestions \(2\):\n- Organization: add recommended property "url" \(Organization\)/)
+  assert.equal(s.note, "No errors, 2 suggestions.")
+})
+
+test("schema markup report: HTML blocks, block labels and errors", () => {
+  const html = '<head>\n<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"A","url":"https://a.test"}</script>\n<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Meetup"}</script>'
+  const r = validateSchemaMarkup(html)
+  assert.ok(!r.ok)
+  assert.match(r.error, /^Invalid structured data \(2 errors\):\n- Block 2, Event: required property "startDate" is missing \(Event\)/)
+  assert.match(r.error, /Suggestions \(5\):\n- Block 2, Event: add recommended property "endDate"/)
+  assert.deepEqual(validateSchemaMarkup("<p>none</p>"), {
+    ok: false,
+    error: 'No <script type="application/ld+json"> blocks were found in this HTML. Microdata and RDFa markup are not checked.',
+  })
+  assert.deepEqual(validateSchemaMarkup(" "), { ok: false, error: "Paste JSON-LD, or the HTML source of a page that contains it." })
+})
+
+test("schema markup report: JSON syntax errors point to the line in the pasted text", () => {
+  const json = validateSchemaMarkup('{\n  "@type": "Person",\n}')
+  assert.deepEqual(json, { ok: false, error: "Invalid JSON: Expected double-quoted property name in JSON (line 3 column 1)" })
+  const html = validateSchemaMarkup('<head>\n<script type="application/ld+json">\n{\n  "@type": "Person",\n}\n</script>')
+  assert.deepEqual(html, { ok: false, error: "Invalid JSON: Expected double-quoted property name in JSON (line 5 column 1)" })
+  const firstLine = validateSchemaMarkup('<script type="application/ld+json">{"@type": "Person" "name": "A"}</script>')
+  assert.match((firstLine as { error: string }).error, /\(line 1 column 55\)$/)
 })

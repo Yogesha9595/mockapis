@@ -93,13 +93,14 @@ export const tools: Tool[] = [
 { slug:"timestamp-converter", name:"Unix Timestamp Converter", description:"Convert Unix timestamps to readable dates.", category:"developer", status:"live"},
 { slug:"number-base-converter", name:"Number Base Converter", description:"Convert integers between decimal, hexadecimal, octal and binary.", category:"developer", status:"live"},
 { slug:"hash-generator", name:"Hash Generator (MD5, SHA-256)", description:"MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes of any text, at once.", category:"developer", status:"live"},
+{ slug:"schema-validator", name:"Schema Markup Validator", description:"Check Schema.org JSON-LD for syntax errors and missing required properties, from JSON or a page's HTML.", category:"developer", status:"live"},
 
 /* ---------------- HTML TOOLS ---------------- */
 
 { slug:"html-formatter", name:"HTML Formatter & Beautifier", description:"Beautify HTML with Prettier, including the CSS and JavaScript inside it.", category:"formatter", status:"live"},
 // live: lib/tools/htmlMinify.ts — unit-tested; browser-verified rendered text/structure unchanged
 { slug:"html-minify", name:"HTML Minifier Tool", description:"Remove comments and extra whitespace from HTML without changing how it renders.", category:"formatter", status:"live"},
-{ slug:"html-validator", name:"HTML Validator Online", description:"Validate HTML markup and fix errors.", category:"formatter", status:"planned"},
+{ slug:"html-validator", name:"HTML Validator", description:"Check HTML for unclosed and stray tags, invalid nesting, duplicate ids and missing alt text, with line numbers.", category:"formatter", status:"live"},
 { slug:"html-viewer", name:"HTML Viewer", description:"Preview HTML live in a sandbox where scripts don't run and nothing loads from the network.", category:"formatter", status:"live"},
 
 /* ---------------- CSS TOOLS ---------------- */
@@ -164,10 +165,6 @@ export const standaloneTools: StandaloneTool[] = [
   // live: paste-HTML beautify, sandboxed preview, DOM tree and SEO insights, all client-side.
   // (Fetching a page by URL is not offered: it needs a server.)
   { slug:"view-source", href:"/tools/view-source", name:"View Source & HTML Beautifier", description:"Beautify pasted HTML and inspect its structure and SEO tags.", category:"formatter", status:"live"},
-  // partial: validation logic browser-tested OK (2026-11-22, Product/FAQPage/Article, valid and broken),
-  // but the page fails the UI checks: unreadable H1 in dark theme, tool card clipped at phone width.
-  // The route stays noindex and unlinked until those are fixed.
-  { slug:"schema-validator", href:"/tools/schema-validator", name:"Schema Markup Validator", description:"Validate JSON-LD structured data.", category:"developer", status:"partial"},
 ]
 
 /* ---------------- CATEGORIES ---------------- */

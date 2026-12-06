@@ -199,6 +199,7 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "jwt-decoder", when: "A request is rejected and you want to read a token's claims, such as exp, iss and aud, and see when it expires." },
       { slug: "timestamp-converter", when: "A log or database shows 1735689600 or 1735689600000 and you need the date in UTC and your time zone." },
       { slug: "hash-generator", when: "You need the MD5 or SHA-256 checksum of a string, or want to check one against a value you were given." },
+      { slug: "schema-validator", when: "You added structured data for products, FAQs, articles or events and want to catch missing required properties before Google does." },
       { slug: "color-converter", when: "A design hands you a hex code and the stylesheet needs rgb() or hsl(), or you want to know if text on it is readable." },
       { slug: "number-base-converter", when: "A bit mask, memory address or permission value is written in hex, binary or octal and you want it in decimal." },
     ],
@@ -263,7 +264,7 @@ export const categoryPages: Record<string, CategoryPage> = {
     title: "Code Formatters – Beautify JS, TypeScript, CSS and More",
     h1: "Code Formatters and Minifiers",
     metaDescription:
-      "Beautify HTML, JavaScript, TypeScript, CSS, Markdown, GraphQL, Vue, Angular, MDX and more with Prettier, preview HTML safely, or minify HTML and CSS.",
+      "Beautify HTML, JavaScript, TypeScript, CSS, Markdown, GraphQL, Vue, Angular, MDX and more with Prettier, validate and preview HTML, or minify HTML and CSS.",
     intro: [
       "Code is written to be read but shipped to be small. These tools go both ways: the formatters turn cramped or minified code into consistently indented source, and the minifiers strip comments and whitespace from HTML and CSS before deployment.",
       "The HTML, JavaScript, TypeScript, CSS, Markdown, GraphQL, Vue, Angular, LWC, MDX, Flow and Handlebars formatters run Prettier 3, the formatter most JavaScript projects use, so the output matches what your team's tooling produces. Each one parses the code first and reports syntax errors with a line and column.",
@@ -281,6 +282,7 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "mdx-formatter", when: "A docs page or blog post in MDX mixes Markdown with JSX components and imports." },
       { slug: "flow-formatter", when: "A React Native or legacy codebase uses Flow types that TypeScript tools can't parse." },
       { slug: "handlebars-formatter", when: "An Ember, Express or email template in Handlebars has nested blocks that are hard to follow." },
+      { slug: "html-validator", when: "A page renders oddly or fails an audit and you need to find unclosed tags, bad nesting or duplicate ids." },
       { slug: "html-viewer", when: "You want to see how an HTML snippet, email or saved page renders, safely and without creating a file." },
       { slug: "html-minify", when: "You want to shrink an HTML page or email template by removing comments and indentation." },
       { slug: "css-minify", when: "You need a compact stylesheet for production without a build step." },

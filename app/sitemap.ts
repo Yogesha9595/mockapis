@@ -12,8 +12,7 @@ export const dynamic = "force-static"
  * Entries get a lastModified date from Git history (see lib/lastModified.ts), or none if the history is missing.
  *
  * /tools/[slug] and category pages are only built for live tools, so all of them are listed.
- * Deliberately excluded: standalone tools whose status isn't "live" (/tools/schema-validator,
- * which still exists but is noindex).
+ * Standalone tools are listed only when their status is "live".
  */
 
 /* Source paths that make up each kind of page (shared UI is included, as it changes the page) */

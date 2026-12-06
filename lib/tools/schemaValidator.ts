@@ -12,6 +12,8 @@
  * actually show a rich result. The UI states these limits.
  */
 
+import { fail, lineAt, ok, type ToolResult } from "./types"
+
 type Json = Record<string, unknown>
 
 type TypeRule = {
@@ -217,4 +219,74 @@ export function validateSchemaInput(input: string, mode: "json" | "html"): Valid
     return validateJsonLd(blocks)
   }
   return validateJsonLd([input])
+}
+
+/* ---------------- TEXT REPORT FOR THE TOOL PAGE ---------------- */
+
+/**
+ * Validate pasted JSON-LD, or every JSON-LD block in pasted page HTML (detected
+ * by a leading "<"), and describe the result as text. A lone JSON syntax error
+ * is reported as "Invalid JSON: … (line L column C)" with the line counted in
+ * the pasted text, so the editor can jump to it.
+ */
+export function validateSchemaMarkup(input: string): ToolResult {
+  if (!input.trim()) return fail("Paste JSON-LD, or the HTML source of a page that contains it.")
+  const isHtml = input.trimStart().startsWith("<")
+
+  const blocks: { text: string; start: number }[] = []
+  if (isHtml) {
+    const regex = /<script\b[^>]*\btype\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script\s*>/gi
+    for (const m of input.matchAll(regex)) {
+      const text = m[1].trim()
+      if (!text) continue
+      const open = m.index + m[0].indexOf(">") + 1
+      blocks.push({ text, start: open + (m[1].length - m[1].trimStart().length) })
+    }
+    if (blocks.length === 0) {
+      return fail('No <script type="application/ld+json"> blocks were found in this HTML. Microdata and RDFa markup are not checked.')
+    }
+  } else {
+    blocks.push({ text: input.trim(), start: input.length - input.trimStart().length })
+  }
+
+  const errors: string[] = []
+  const suggestions: string[] = []
+  const types: string[] = []
+  let syntax: string | null = null
+  for (const [b, block] of blocks.entries()) {
+    const report = validateJsonLd([block.text])
+    if ("error" in report) continue
+    const prefix = blocks.length > 1 ? `Block ${b + 1}, ` : ""
+    for (const r of report.results) {
+      if (r.type.endsWith("(invalid JSON)")) {
+        // move the parser's location from the block to the pasted text
+        const located = r.missing[0].replace(/^JSON syntax error: /, "").replace(/ at position \d+(?= \(line)/, "").replace(/\(?line (\d+) column (\d+)\)?/, (_, l: string, c: string) => {
+          const line = lineAt(input, block.start) + Number(l) - 1
+          const column = Number(l) === 1 ? Number(c) + block.start - (input.lastIndexOf("\n", block.start - 1) + 1) : Number(c)
+          return `(line ${line} column ${column})`
+        })
+        syntax = located
+        errors.push(`${prefix}JSON syntax error: ${located.replace(/\(line (\d+) column (\d+)\)/, "(line $1, column $2)")}`)
+        continue
+      }
+      types.push(r.type)
+      errors.push(...r.missing.map((m) => prefix + m))
+      suggestions.push(...r.suggestions.map((s) => prefix + s))
+    }
+  }
+
+  if (syntax && errors.length === 1 && /\(line \d+ column \d+\)/.test(syntax)) return fail(`Invalid JSON: ${syntax}`)
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
+  const source = isHtml ? `${plural(blocks.length, "JSON-LD block")} in the HTML` : "JSON-LD"
+  const suggestionBlock = suggestions.length ? `\nSuggestions (${suggestions.length}):\n${suggestions.map((s) => `- ${s}`).join("\n")}` : ""
+
+  if (errors.length) {
+    return fail(`Invalid structured data (${plural(errors.length, "error")}):\n${errors.map((e) => `- ${e}`).join("\n")}${suggestionBlock}`)
+  }
+  const lines = [
+    `Valid structured data: no errors in ${plural(types.length, "item")}.`,
+    `Source: ${source}`,
+    `Items: ${types.join("; ")}`,
+  ]
+  return ok(lines.join("\n") + suggestionBlock, suggestions.length ? `No errors, ${plural(suggestions.length, "suggestion")}.` : "No errors or suggestions.")
 }

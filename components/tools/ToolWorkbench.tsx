@@ -555,7 +555,7 @@ export default function ToolWorkbench({ slug, trackUsage = false }: { slug: stri
                 editorRef.current = editor
               }}
               tabMovesFocus={editorLayout}
-              language={definition.inputLanguage}
+              language={definition.inputLanguageFor?.(input) ?? definition.inputLanguage}
               ariaLabel={definition.inputLabel}
               placeholder={definition.inputPlaceholder}
               height={height}

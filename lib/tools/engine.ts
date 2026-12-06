@@ -22,6 +22,8 @@ import { parseUrl } from "./urlParse"
 import { generateLorem, type LoremUnit } from "./lorem"
 import { jsonToYaml, validateYaml, yamlToJson } from "./yamlConvert"
 import { validateXml } from "./xmlValidate"
+import { validateHtml } from "./htmlValidate"
+import { validateSchemaMarkup } from "./schemaValidator"
 import { compareText } from "./diff"
 import { compareJson } from "./jsonDiff"
 import { REGEX_FLAGS, replaceRegex, testRegex } from "./regex"
@@ -75,6 +77,8 @@ export type ToolDefinition = {
   inputLabel: string
   outputLabel: string
   inputLanguage: EditorLanguage
+  /** Picks the input highlighting from the text, when a tool accepts two languages (JSON-LD or page HTML) */
+  inputLanguageFor?: (input: string) => EditorLanguage
   outputLanguage: EditorLanguage
   inputPlaceholder: string
   /** Sample input loaded by the "Load example" button */
@@ -1155,6 +1159,37 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     sample: "DevUtilities Lab 🚀",
     options: [{ id: "uppercase", label: "Uppercase hex", type: "toggle", default: false }],
   },
+  "schema-validator": {
+    primary: { label: "Validate schema", run: validateSchemaMarkup },
+    inputLabel: "JSON-LD or page HTML",
+    outputLabel: "Result",
+    inputLanguage: "json",
+    inputLanguageFor: (input) => (input.trimStart().startsWith("<") ? "html" : "json"),
+    outputLanguage: "plaintext",
+    inputPlaceholder: '{ "@context": "https://schema.org", "@type": "Product", … }  or paste a page\'s HTML source',
+    sample: JSON.stringify(
+      {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: "Ceramic pour-over coffee dripper",
+        image: "https://example.com/images/dripper.jpg",
+        description: "Hand-glazed ceramic dripper for one or two cups.",
+        sku: "DRP-02",
+        brand: { "@type": "Brand", name: "Café Zoë" },
+        aggregateRating: { "@type": "AggregateRating", ratingValue: "4.7", reviewCount: "128" },
+        offers: {
+          "@type": "Offer",
+          price: "24.90",
+          priceCurrency: "EUR",
+          availability: "https://schema.org/InStock",
+          url: "https://example.com/dripper",
+        },
+      },
+      null,
+      2,
+    ),
+    accept: ".json,.jsonld,.html,.htm,application/ld+json,application/json,text/html,text/plain",
+  },
   "text-case-converter": {
     ...textInput,
     primary: { label: "Convert", run: (i, o) => convertCase(i, caseOf(o)) },
@@ -1537,6 +1572,50 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
         default: "double",
       },
     ],
+  },
+  "html-validator": {
+    primary: { label: "Validate HTML", run: validateHtml },
+    inputLabel: "HTML to check",
+    outputLabel: "Result",
+    inputLanguage: "html",
+    outputLanguage: "plaintext",
+    inputPlaceholder: "<!DOCTYPE html>\n<html lang=\"en\"> …",
+    sample: [
+      "<!DOCTYPE html>",
+      '<html lang="en">',
+      "<head>",
+      '  <meta charset="utf-8">',
+      '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+      "  <title>Menu – Café Zoë</title>",
+      "</head>",
+      "<body>",
+      "  <header>",
+      '    <a href="/"><img src="/logo.svg" alt="Café Zoë"></a>',
+      "    <nav>",
+      "      <ul>",
+      '        <li><a href="/menu">Menu</a>',
+      '        <li><a href="/visit">Visit us</a>',
+      "      </ul>",
+      "    </nav>",
+      "  </header>",
+      "  <main>",
+      '    <h1 id="menu">Today\'s menu ☕</h1>',
+      "    <p>Fresh every morning.",
+      "    <table>",
+      "      <tr><th>Item<th>Price",
+      "      <tr><td>Flat white<td>€3.40",
+      "      <tr><td>Croissant<td>€2.10",
+      "    </table>",
+      '    <form action="/order" method="post">',
+      '      <label for="qty">Quantity</label>',
+      '      <input id="qty" name="qty" type="number" min="1" value="1">',
+      "      <button>Order</button>",
+      "    </form>",
+      "  </main>",
+      "</body>",
+      "</html>",
+    ].join("\n"),
+    accept: ".html,.htm,.xhtml,text/html,text/plain",
   },
   "html-viewer": {
     primary: { label: "Preview", run: describeHtml },

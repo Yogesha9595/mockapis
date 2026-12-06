@@ -6730,6 +6730,210 @@ export const toolPages: Record<string, ToolPageContent> = {
       "html-escape",
     ],
   },
+  "schema-validator": {
+    title: "Schema Markup Validator – Check JSON-LD Structured Data",
+    h1: "Schema Markup Validator",
+    metaDescription:
+      "Validate Schema.org JSON-LD for Product, FAQPage, Article, Event, Recipe, JobPosting and more: syntax errors, missing @context and required properties.",
+    intro:
+      "Paste JSON-LD, or a whole page's HTML source, to find syntax errors, a missing @context or @type, and the required properties Google expects for each type.",
+    about: [
+      "Structured data fails quietly. A trailing comma, a Question without an acceptedAnswer or an Offer without priceCurrency doesn't break the page; the markup is simply ignored, and the rich result you expected never appears. This validator parses every JSON-LD block and walks through each entity, including nested ones such as offers, mainEntity and itemListElement, and reports exactly which property is missing and where.",
+      "Required properties are reported as errors and recommended ones as suggestions, based on Google's structured data documentation for 21 types: Product, Offer, FAQPage, Question, Answer, Article, NewsArticle, BlogPosting, BreadcrumbList, ListItem, Organization, LocalBusiness, Event, Recipe, JobPosting, VideoObject, SoftwareApplication, WebApplication, WebSite, WebPage and Person. Other types are still checked for valid JSON, @context and @type.",
+      "Paste a page's HTML source (Ctrl+U or ⌘⌥U in most browsers, then select all) and every <script type=\"application/ld+json\"> block on the page is found and checked. A JSON syntax error points to its line in what you pasted.",
+    ],
+    howTo: [
+      "Paste JSON-LD, or the HTML source of a page, or press Load example.",
+      "Press Validate schema.",
+      "Fix each error first: it names the entity path, such as FAQPage.mainEntity[1], and the missing property.",
+      "Add the suggested properties where you have the data, then confirm the live page with Google's Rich Results Test.",
+    ],
+    formats: [
+      "Input: JSON-LD as one object, an array, or an @graph container; or HTML with any number of application/ld+json script blocks. HTML is detected when the input starts with <.",
+      "Errors: invalid JSON, a missing @context or @type, a required property that is missing or empty, and Product markup with none of offers, review or aggregateRating.",
+      "Valid input: the number of items, where they came from and their types, followed by any recommended properties that are missing.",
+    ],
+    limitations: [
+      "Only JSON-LD is read. Microdata (itemprop) and RDFa attributes in HTML are not checked.",
+      "Property values are not checked against Schema.org: a price written as \"€24\" or a date in the wrong format passes.",
+      "Passing here doesn't guarantee a rich result. Google also applies content policies and decides per page; its Rich Results Test is the final word.",
+      "Pages are not fetched by URL, because that would need a server. Copy the page source from your browser instead.",
+    ],
+    examples: [
+      {
+        title: "An FAQ with an empty answer",
+        note: "The first question has an Answer without text, and the second has no acceptedAnswer at all. Google drops an FAQ rich result when any question is incomplete.",
+        input:
+          '{\n  "@context": "https://schema.org",\n  "@type": "FAQPage",\n  "mainEntity": [\n    {\n      "@type": "Question",\n      "name": "Do you ship to Germany?",\n      "acceptedAnswer": { "@type": "Answer" }\n    },\n    {\n      "@type": "Question",\n      "name": "Can I return an opened item?"\n    }\n  ]\n}',
+        output:
+          'Invalid structured data (2 errors):\n- FAQPage.mainEntity[0].acceptedAnswer: required property "text" is missing (Answer)\n- FAQPage.mainEntity[1]: required property "acceptedAnswer" is missing (Question)',
+        error: true,
+      },
+      {
+        title: "Breadcrumbs found in page HTML",
+        note: "The JSON-LD block was picked out of the <head>. The last crumb has no item URL, which Google allows for the current page, so that suggestion can be ignored here.",
+        input:
+          '<head>\n  <title>Fish & chips – Bistro Zoë</title>\n  <script type="application/ld+json">\n  {\n    "@context": "https://schema.org",\n    "@type": "BreadcrumbList",\n    "itemListElement": [\n      { "@type": "ListItem", "position": 1, "name": "Menu", "item": "https://example.com/menu" },\n      { "@type": "ListItem", "position": 2, "name": "Fish & chips" }\n    ]\n  }\n  </script>\n</head>',
+        output:
+          'Valid structured data: no errors in 1 item.\nSource: 1 JSON-LD block in the HTML\nItems: BreadcrumbList\nSuggestions (1):\n- BreadcrumbList.itemListElement[1]: add recommended property "item" (ListItem)',
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON: Expected double-quoted property name in JSON (line 6 column 1)",
+        cause: "A comma after the last property. JavaScript allows it, but JSON-LD must be strict JSON, and search engines skip a block they can't parse.",
+        fix: "Delete the comma before the closing }; the line in the message is the one with the brace, so the comma sits at the end of the line above it.",
+        verifyWith:
+          '{\n  "@context": "https://schema.org",\n  "@type": "Event",\n  "name": "Berlin JS meetup",\n  "startDate": "2027-01-21T19:00+01:00",\n}',
+      },
+      {
+        message: 'Invalid structured data (1 error):\n- Person: missing @context (use "https://schema.org")',
+        cause: "Without @context, \"Person\" and \"name\" are just JSON keys; nothing says they are Schema.org terms.",
+        fix: 'Add "@context": "https://schema.org" as the first property of the top-level object.',
+        verifyWith: '{\n  "@type": "Person",\n  "name": "Zoë Martin"\n}',
+      },
+      {
+        message: 'No <script type="application/ld+json"> blocks were found in this HTML. Microdata and RDFa markup are not checked.',
+        cause: "The pasted HTML has no JSON-LD. Either the page has no structured data, it uses Microdata, or a script adds the JSON-LD after the page loads.",
+        fix: "For markup added by JavaScript, copy the rendered HTML from the Elements panel of your browser's developer tools instead of View Source.",
+        verifyWith: "<p>Our menu</p>",
+      },
+      {
+        message: "Paste JSON-LD, or the HTML source of a page that contains it.",
+        cause: "Validate schema was pressed with nothing in the input box.",
+        fix: "Paste the markup, or upload a .json, .jsonld or .html file.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "What is the difference between required and recommended properties?",
+        answer:
+          "Google won't show a rich result when a required property is missing, so those are errors here. Recommended properties, such as a product's brand or an event's endDate, make the result richer and more likely to be chosen, so they are listed as suggestions.",
+      },
+      {
+        question: "Can it check the structured data of a live URL?",
+        answer:
+          "Not directly: fetching another site's page needs a server, and this tool runs only in your browser. Open the page, view its source, and paste it here; for JSON-LD that a script inserts, copy the rendered HTML from the developer tools.",
+      },
+      {
+        question: "Should I use JSON-LD, Microdata or RDFa?",
+        answer:
+          "Google recommends JSON-LD, because it sits in one script block separate from the visible HTML and is easy to generate and maintain. Microdata and RDFa still work but are spread across the markup, which is why this validator focuses on JSON-LD.",
+      },
+      {
+        question: "Is the markup I paste sent to Google or anyone else?",
+        answer:
+          "Nothing is sent: parsing and checking happen in JavaScript on this page. Unpublished product data or a staging page's source never leaves your machine.",
+      },
+    ],
+    related: ["json-validator", "json-formatter", "html-validator", "json-schema-validator"],
+  },
+  "html-validator": {
+    title: "HTML Validator – Find Unclosed Tags and Nesting Errors",
+    h1: "HTML Validator",
+    metaDescription:
+      "Validate HTML in your browser: unclosed and stray tags, a <div> inside a <p>, duplicate ids, missing alt text, obsolete elements and a missing doctype, by line.",
+    intro:
+      "Paste a page or a snippet to find the markup mistakes browsers silently repair: unclosed elements, stray end tags, invalid nesting, duplicate ids and missing alt text.",
+    about: [
+      "Browsers never refuse broken HTML. They guess what you meant, close elements for you and move content around, so a missing </div> or a list inside a paragraph often shows up only as a layout bug, an accessibility audit failure or a script that can't find its element. This validator reads the markup with the same parsing rules a browser uses and reports every place where it had to guess.",
+      "Because it follows those rules, it knows which end tags HTML lets you leave out: <li>, <p>, <td>, <tr> and <option> without a closing tag are valid and are not reported. It does report the less obvious cases, such as a </p> left over after a <ul> or <div> ended the paragraph automatically, a <div/> that HTML treats as an open tag, and a button inside a link.",
+      "A full document (one with a doctype, <html>, <head> or <body>) is also checked for the doctype and a single non-empty <title>, with warnings for a missing lang attribute or <meta charset>. A snippet is checked as a fragment, so it isn't asked for a doctype.",
+    ],
+    howTo: [
+      "Paste HTML, upload an .html file, or press Load example to see a valid page.",
+      "Press Validate HTML.",
+      "Work through the list from the top: each line names the problem and the line it is on.",
+      "Validate again after each fix, because one unclosed tag can cause several of the errors below it.",
+    ],
+    formats: [
+      "Input: a complete HTML5 document or any fragment, including inline <svg> and <math>, custom elements such as <my-widget>, and legacy HTML 4 or XHTML pages.",
+      "Errors: up to 20 per run, sorted by line, each with the line number.",
+      "Valid input: whether it was checked as a document or a fragment, the page title, element counts (headings, links, images, forms) and the number of unique ids.",
+    ],
+    limitations: [
+      "This is a syntax and structure check, not the full W3C Nu checker: attribute values (such as a misspelled type=\"emial\"), ARIA roles and most per-element content rules are not checked.",
+      "Inline CSS and JavaScript are skipped; use the CSS and JavaScript formatters to find syntax errors in them.",
+      "Template syntax such as {{ }}, {% %} or <?php ?> is not understood; validate the rendered HTML instead.",
+      "Named character references such as &nbsp; are not checked against the list of valid names.",
+    ],
+    examples: [
+      {
+        title: "A list inside a paragraph",
+        note: "A <ul> can't be inside a <p>, so the browser ends the paragraph before the list. The </p> at the end then has nothing to close.",
+        input: "<p>Our opening hours:\n<ul>\n  <li>Mon–Fri: 8–18</li>\n</ul>\n</p>",
+        output:
+          "Invalid HTML (1 error):\n- </p> has no open <p> to close: the <ul> on line 2 ended the paragraph automatically, because a <p> can't contain it (line 5)",
+        error: true,
+      },
+      {
+        title: "A card with two accessibility problems",
+        note: "The image has no text alternative for screen readers, and a button nested in a link is announced and focused twice. Use a link styled as a button instead.",
+        input: '<div class="card">\n  <img src="team.jpg">\n  <a href="/about"><button>Read more</button></a>\n</div>',
+        output:
+          'Invalid HTML (2 errors):\n- <img> needs an alt attribute that describes the image, or alt="" if it is decorative (line 2)\n- <button> can\'t be inside <a>: links and buttons can\'t contain other links or buttons (line 3)',
+        error: true,
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid HTML (1 error):\n- <div> is never closed (line 1)",
+        cause: "An element that needs an end tag reached the end of the input still open. The line points to where it starts.",
+        fix: "Add the missing </div> where the element should end. Formatting the HTML first makes the missing tag easier to see.",
+        verifyWith: '<div class="hero">\n  <h1>Welcome</h1>\n',
+      },
+      {
+        message: "Invalid HTML (1 error):\n- <a> is not allowed directly inside <ul>; only <li> elements can be its children (line 2)",
+        cause: "A link, <div> or text was placed straight inside a list instead of inside a list item.",
+        fix: "Wrap it in <li>…</li>, or move it outside the list.",
+        verifyWith: '<ul>\n  <a href="/">Home</a>\n</ul>',
+      },
+      {
+        message:
+          'Invalid HTML (2 errors):\n- <textarea> can\'t be self-closing: HTML ignores the "/>", so the element stays open. Write <textarea></textarea> (line 2)\n- <textarea> is never closed, so the rest of the file is treated as its content (line 2)',
+        cause: "The XML-style /> works only on void elements such as <input> and <br>. On a <textarea>, <div> or <script>, HTML ignores it and keeps the element open.",
+        fix: "Write an explicit end tag, as in <textarea></textarea>.",
+        verifyWith: '<input type="text" name="q"/>\n<textarea/>',
+      },
+      {
+        message:
+          "Invalid HTML (2 errors):\n- The document has no <!DOCTYPE html>, so browsers render it in quirks mode; add it as the first line (line 1)\n- The document has no <title>; every page needs one inside <head> (line 1)\nWarnings (2):\n- Add a lang attribute to <html>, such as lang=\"en\", for screen readers and translation tools (line 1)\n- Add <meta charset=\"utf-8\"> at the start of <head>, so the text encoding never has to be guessed (line 1)",
+        cause: "The input has <html> and <body>, so it is checked as a whole page, but it lacks the parts every page needs.",
+        fix: "Start the file with <!DOCTYPE html>, and add <html lang=\"en\">, <meta charset=\"utf-8\"> and a <title> inside <head>.",
+        verifyWith: "<html><body><p>Hi</p></body></html>",
+      },
+      {
+        message: "Paste the HTML you want to validate first.",
+        cause: "The input box was empty when Validate HTML was pressed.",
+        fix: "Paste markup, or upload an .html file.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "Is a missing </li> or </p> an error?",
+        answer:
+          "Not in HTML5. The standard lets you omit the end tag of <li>, <p>, <td>, <th>, <tr>, <dt>, <dd> and <option>, because the next item or the parent's end tag closes them, so this validator accepts it. It reports an omitted end tag only for elements that need one, such as <div>, <span> or <section>.",
+      },
+      {
+        question: "How is this different from the W3C Markup Validation Service?",
+        answer:
+          "The W3C Nu checker validates every attribute value and content rule in the specification and needs your HTML sent to its server. This tool covers the structural errors that cause most real bugs, runs locally, and leaves attribute values and ARIA to the W3C checker or an accessibility audit.",
+      },
+      {
+        question: "Why can't a <div> go inside a <p>?",
+        answer:
+          "A paragraph may only contain inline (phrasing) content. When the parser meets a <div>, <ul>, <table> or heading inside a <p>, it closes the paragraph first, so the block ends up after it, and the later </p> creates an extra empty paragraph.",
+      },
+      {
+        question: "Does my HTML leave my computer?",
+        answer:
+          "It stays in this browser tab: the validator is JavaScript running on the page, and it sends nothing anywhere. That makes it safe for unpublished pages, intranet templates and emails with customer data.",
+      },
+    ],
+    related: ["html-formatter", "html-viewer", "xml-validator", "html-minify"],
+  },
   "html-viewer": {
     title: "HTML Viewer – Preview HTML Code Online, Safely",
     h1: "HTML Viewer",
