@@ -36,6 +36,7 @@ import { csharpEscape, csharpUnescape, csharpVerbatim, csvEscape, csvUnescape, j
 import { csvToHtml, csvToXml, csvToYaml, xmlToCsv, xmlToYaml, yamlToCsv, yamlToXml } from "./dataConvert"
 import { formatJson5, json5ToJson, validateJson5 } from "./json5"
 import { rssToJson } from "./rss"
+import { describeHtml } from "./htmlPreview"
 import { lettersToNumbers, numbersToLetters, numbersToWords, type WordCase, type WordStyle } from "./numberWords"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
@@ -51,7 +52,7 @@ export type TreeSource = {
 export type EditorLanguage =
   | "json" | "plaintext" | "html" | "css" | "xml" | "yaml"
   | "javascript" | "typescript" | "scss" | "less" | "markdown" | "graphql"
-  | "go" | "java" | "csharp" | "python" | "kotlin" | "swift" | "rust" | "dart" | "json5"
+  | "go" | "java" | "csharp" | "python" | "kotlin" | "swift" | "rust" | "dart" | "json5" | "handlebars"
 
 export type ToolAction = {
   label: string
@@ -92,7 +93,9 @@ export type ToolDefinition = {
    * "editor" = the JSON tool layout: one labelled main button, secondary actions
    * set apart, results and errors with line and column. Omitted = the standard layout.
    */
-  layout?: "editor" | "regex" | "table" | "image"
+  layout?: "editor" | "regex" | "table" | "image" | "preview"
+  /** Extension of downloaded results when it differs from the output language's (e.g. .vue for HTML-highlighted output) */
+  fileExtension?: string
   /** Text of the main button, when it differs from the primary action's label ("editor" layout) */
   buttonLabel?: string
   /** Show a valid/invalid verdict instead of an output editor ("editor" layout) */
@@ -1388,6 +1391,193 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     sample:
       "Release notes\n===\n* Faster search\n* Dark mode 🌙\n\n|Version|Date|\n|-|-|\n|2.1|2026-11-30|\n\n```js\nconsole.log('hi')\n```",
     accept: ".md,.markdown,text/markdown,text/plain",
+  },
+  "vue-formatter": {
+    primary: { label: "Format", run: (i, o) => formatCode(i, "vue", scriptOptions(o)) },
+    inputLabel: "Vue component",
+    outputLabel: "Formatted Vue",
+    inputLanguage: "html",
+    outputLanguage: "html",
+    fileExtension: "vue",
+    inputPlaceholder: "<template><p>{{ message }}</p></template>",
+    sample: [
+      '<template><div class="cart"><h2 v-if="title">{{title}}</h2><ul><li v-for="item in items" :key="item.id">{{item.name}} – {{item.price.toFixed(2)}} €</li></ul><button @click="count++" :disabled="count>=max">Add 👍 ({{count}})</button></div></template>',
+      '<script setup lang="ts">import {ref} from \'vue\'',
+      "const props=defineProps<{title?:string,max:number,items:{id:number,name:string,price:number}[]}>()",
+      "const count=ref<number>(0)</script>",
+      "<style scoped>.cart{padding:1rem;border:1px solid #e5e7eb}.cart button{margin-top:.5rem}</style>",
+    ].join("\n"),
+    accept: ".vue,text/plain",
+    options: scriptOptionList,
+  },
+  "angular-formatter": {
+    primary: { label: "Format", run: (i, o) => formatCode(i, "angular", { indent: indentOf(o), whitespace: o?.whitespace === "ignore" ? "ignore" : "css" }) },
+    inputLabel: "Angular template",
+    outputLabel: "Formatted template",
+    inputLanguage: "html",
+    outputLanguage: "html",
+    inputPlaceholder: '<li *ngFor="let item of items">{{item.name}}</li>',
+    sample: [
+      '<h2>{{title|uppercase}}</h2><ul class="list"><li *ngFor="let item of items;trackBy:trackById" [class.active]="item.id===selectedId" (click)="select(item)">{{item.name|titlecase}} – {{item.price|currency:\'EUR\'}}</li></ul>',
+      "@if (items.length===0){<p>No items yet 👋</p>} @else {<button type=\"button\" (click)=\"clear()\" [disabled]=\"busy\">Clear all</button>}",
+    ].join("\n"),
+    accept: ".html,.component.html,text/html,text/plain",
+    options: [
+      indentOption,
+      {
+        id: "whitespace",
+        label: "Whitespace",
+        type: "select",
+        choices: [
+          { value: "css", label: "Keep inline spacing" },
+          { value: "ignore", label: "Ignore (cleaner)" },
+        ],
+        default: "css",
+      },
+    ],
+  },
+  "lwc-formatter": {
+    primary: { label: "Format", run: (i, o) => formatCode(i, "lwc", { indent: indentOf(o), whitespace: o?.whitespace === "css" ? "css" : "ignore" }) },
+    inputLabel: "LWC template",
+    outputLabel: "Formatted template",
+    inputLanguage: "html",
+    outputLanguage: "html",
+    inputPlaceholder: "<template><p>{greeting}</p></template>",
+    sample:
+      '<template><lightning-card title={cardTitle} icon-name="standard:contact"><template lwc:if={contacts}><template for:each={contacts} for:item="contact"><p key={contact.Id} class="slds-p-horizontal_small">{contact.Name} – {contact.Email}</p></template></template><template lwc:else><p class="slds-text-color_weak">No contacts found 🔍</p></template><lightning-button label="Refresh" onclick={handleRefresh}></lightning-button></lightning-card></template>',
+    accept: ".html,text/html,text/plain",
+    options: [
+      indentOption,
+      {
+        id: "whitespace",
+        label: "Whitespace",
+        type: "select",
+        choices: [
+          { value: "ignore", label: "Ignore (cleaner)" },
+          { value: "css", label: "Keep inline spacing" },
+        ],
+        default: "ignore",
+      },
+    ],
+  },
+  "mdx-formatter": {
+    primary: { label: "Format", run: (i) => formatCode(i, "mdx") },
+    inputLabel: "MDX input",
+    outputLabel: "Formatted MDX",
+    inputLanguage: "markdown",
+    outputLanguage: "markdown",
+    fileExtension: "mdx",
+    inputPlaceholder: "# Title\n\n<Callout>Hello</Callout>",
+    sample: [
+      "import {Chart} from '../components/Chart'",
+      "import Callout from '../components/Callout'",
+      "export const meta={title:'Q4 report',author:'Zoë'}",
+      "",
+      "Q4 report",
+      "===",
+      "* Revenue up **12%**",
+      "* New users: 4,210 🚀",
+      "",
+      "<Chart data={[12,19,7]} color=\"green\" height={240}/>",
+      "",
+      "<Callout type=\"warning\">Figures are *unaudited*.</Callout>",
+    ].join("\n"),
+    accept: ".mdx,.md,text/markdown,text/plain",
+  },
+  "flow-formatter": {
+    primary: { label: "Format", run: (i, o) => formatCode(i, "flow", scriptOptions(o)) },
+    inputLabel: "Flow code",
+    outputLabel: "Formatted code",
+    inputLanguage: "javascript",
+    outputLanguage: "javascript",
+    inputPlaceholder: "// @flow\nfunction add(a: number, b: number): number { return a + b }",
+    sample: [
+      "// @flow",
+      "import type {Node} from 'react'",
+      "type User={|id:number,name:string,email?:?string|}",
+      "export type Status='active'|'invited'|'blocked'",
+      "function greet(user:User,status:Status='active'):string{if(status==='blocked'){return 'Access denied'}return `Hi ${user.name} 👋`}",
+      "export default greet",
+    ].join("\n"),
+    accept: ".js,.jsx,.mjs,.flow,text/javascript,text/plain",
+    options: scriptOptionList,
+  },
+  "handlebars-formatter": {
+    primary: { label: "Format", run: (i, o) => formatCode(i, "handlebars", { indent: indentOf(o), singleQuote: o?.quotes === "single" }) },
+    inputLabel: "Handlebars template",
+    outputLabel: "Formatted template",
+    inputLanguage: "handlebars",
+    outputLanguage: "handlebars",
+    inputPlaceholder: "{{#if user}}<p>Hello {{user.name}}</p>{{/if}}",
+    sample: [
+      '<div class="entry">',
+      "{{#if author}}",
+      "<h1>{{author.firstName}}   {{author.lastName}}</h1>",
+      "{{else}}",
+      "<h1>Unknown author</h1>",
+      "{{/if}}",
+      "<ul>",
+      "{{#each comments as |comment index|}}",
+      '<li class="{{if comment.pinned \'pinned\'}}">{{comment.body}} 💬</li>',
+      "{{/each}}",
+      "</ul>",
+      "</div>",
+    ].join("\n"),
+    accept: ".hbs,.handlebars,.html,text/plain",
+    options: [
+      indentOption,
+      {
+        id: "quotes",
+        label: "Quotes",
+        type: "select",
+        choices: [
+          { value: "double", label: "Double" },
+          { value: "single", label: "Single" },
+        ],
+        default: "double",
+      },
+    ],
+  },
+  "html-viewer": {
+    primary: { label: "Preview", run: describeHtml },
+    inputLabel: "HTML input",
+    outputLabel: "Preview",
+    inputLanguage: "html",
+    outputLanguage: "plaintext",
+    layout: "preview",
+    inputPlaceholder: "<h1>Hello</h1>\n<p>Paste or type HTML to see it rendered.</p>",
+    sample: [
+      "<!DOCTYPE html>",
+      '<html lang="en">',
+      "<head>",
+      '  <meta charset="utf-8">',
+      "  <title>Order confirmation</title>",
+      "  <style>",
+      "    body { font-family: system-ui, sans-serif; margin: 2rem; color: #1f2937; }",
+      "    .card { max-width: 32rem; padding: 1.5rem; border: 1px solid #e5e7eb; border-radius: .75rem; }",
+      "    h1 { color: #15803d; margin-top: 0; }",
+      "    table { width: 100%; border-collapse: collapse; }",
+      "    td { padding: .4rem 0; border-bottom: 1px solid #f3f4f6; }",
+      "    td:last-child { text-align: right; }",
+      "    .button { display: inline-block; margin-top: 1rem; padding: .6rem 1rem; background: #15803d; color: #fff; border-radius: .5rem; text-decoration: none; }",
+      "  </style>",
+      "</head>",
+      "<body>",
+      '  <div class="card">',
+      "    <h1>Thanks for your order, Zoë! 🎉</h1>",
+      "    <p>Order <strong>#A-1042</strong> is on its way.</p>",
+      "    <table>",
+      "      <tr><td>Notebook × 2</td><td>€25.00</td></tr>",
+      "      <tr><td>Fountain pen</td><td>€48.00</td></tr>",
+      "      <tr><td><strong>Total</strong></td><td><strong>€73.00</strong></td></tr>",
+      "    </table>",
+      '    <a class="button" href="https://example.com/orders/A-1042">Track your parcel</a>',
+      "  </div>",
+      '  <script>console.log("tracking pixel")</script>',
+      "</body>",
+      "</html>",
+    ].join("\n"),
+    accept: ".html,.htm,.xhtml,.svg,text/html,text/plain",
   },
   "graphql-formatter": {
     ...codeTool("graphql", "GraphQL"),

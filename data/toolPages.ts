@@ -6249,6 +6249,565 @@ export const toolPages: Record<string, ToolPageContent> = {
       "lorem-ipsum-generator",
     ],
   },
+  "vue-formatter": {
+    title: "Vue Formatter – Format Vue Single-File Components Online",
+    h1: "Vue Formatter",
+    metaDescription: "Format Vue single-file components with Prettier: template, <script setup> with TypeScript and scoped styles in one pass, with directives and interpolations tidied.",
+    intro: "Paste a .vue file and get the template, script and style blocks formatted together, the way Prettier formats them in a Vue project.",
+    about: [
+      "A Vue single-file component mixes three languages, and each block needs its own rules. This formatter runs Prettier's Vue parser, which indents the template, adds spaces inside {{ }} interpolations and around operators in v-bind, v-if and @event expressions, formats <script> or <script setup> as JavaScript or TypeScript, and formats <style> as CSS.",
+      "The result matches what the Prettier extension in VS Code or a prettier --write run would produce with default settings, so pasting it back into a project won't create a noisy diff. Indent, quote style and semicolons can be changed to match your .prettierrc.",
+    ],
+    howTo: [
+      "Paste the full contents of a .vue file, or upload it.",
+      "Choose the indent, quote style and semicolon setting your project uses.",
+      "Press Format to tidy the template, script and style blocks in one go.",
+      "Copy the result or download it as a .vue file.",
+    ],
+    formats: [
+      "Input: a Vue 2 or Vue 3 single-file component with <template>, <script> or <script setup>, and <style> blocks, up to 5 MB.",
+      "Scripts in plain JavaScript or with lang=\"ts\" are formatted; style blocks are formatted as CSS.",
+      "Output: the formatted component, ready to save as .vue.",
+    ],
+    limitations: [
+      "Style blocks with lang=\"scss\" or lang=\"less\" and templates with lang=\"pug\" are left exactly as written.",
+      "A script block that doesn't parse is left unformatted rather than reported, so check the script if it comes back unchanged.",
+      "Long attribute lists are wrapped at 80 characters, Prettier's default print width; there is no setting to change it.",
+    ],
+    examples: [
+      {
+        title: "A component with <script setup lang=\"ts\">",
+        note: "The TypeScript props type is split over several lines because it passes 80 characters, interpolations get spaces inside the braces, and .5rem becomes 0.5rem.",
+        input: "<template><div class=\"cart\"><h2 v-if=\"title\">{{title}}</h2><ul><li v-for=\"item in items\" :key=\"item.id\">{{item.name}} – {{item.price.toFixed(2)}} €</li></ul><button @click=\"count++\" :disabled=\"count>=max\">Add 👍 ({{count}})</button></div></template>\n<script setup lang=\"ts\">import {ref} from 'vue'\nconst props=defineProps<{title?:string,max:number,items:{id:number,name:string,price:number}[]}>()\nconst count=ref<number>(0)</script>\n<style scoped>.cart{padding:1rem;border:1px solid #e5e7eb}.cart button{margin-top:.5rem}</style>",
+        output: "<template>\n  <div class=\"cart\">\n    <h2 v-if=\"title\">{{ title }}</h2>\n    <ul>\n      <li v-for=\"item in items\" :key=\"item.id\">\n        {{ item.name }} – {{ item.price.toFixed(2) }} €\n      </li>\n    </ul>\n    <button @click=\"count++\" :disabled=\"count >= max\">\n      Add 👍 ({{ count }})\n    </button>\n  </div>\n</template>\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nconst props = defineProps<{\n  title?: string;\n  max: number;\n  items: { id: number; name: string; price: number }[];\n}>();\nconst count = ref<number>(0);\n</script>\n<style scoped>\n.cart {\n  padding: 1rem;\n  border: 1px solid #e5e7eb;\n}\n.cart button {\n  margin-top: 0.5rem;\n}\n</style>",
+      },
+      {
+        title: "An Options API form with single quotes",
+        note: "With Quotes set to Single, string literals in the script use single quotes, while the template's attributes keep the double quotes HTML expects.",
+        options: {
+          quotes: "single",
+        },
+        input: "<template><form @submit.prevent=\"save\"><input v-model.trim=\"form.email\" type=\"email\" placeholder=\"you@example.com\"><button :class=\"{busy:saving}\">Save</button></form></template>\n<script>export default{data(){return{form:{email:''},saving:false}},methods:{async save(){this.saving=true}}}</script>",
+        output: "<template>\n  <form @submit.prevent=\"save\">\n    <input\n      v-model.trim=\"form.email\"\n      type=\"email\"\n      placeholder=\"you@example.com\"\n    /><button :class=\"{ busy: saving }\">Save</button>\n  </form>\n</template>\n<script>\nexport default {\n  data() {\n    return { form: { email: '' }, saving: false };\n  },\n  methods: {\n    async save() {\n      this.saving = true;\n    },\n  },\n};\n</script>",
+      },
+    ],
+    errors: [
+      {
+        message: "Unexpected closing tag \"section\". It may happen when the tag has already been closed by another tag (line 1, column 28).",
+        verifyWith: "<template><section><span>Hi</section></template>",
+        cause: "A <span> was opened inside the <section> but never closed, so the parser meets </section> too early.",
+        fix: "Close every element in the template; Vue templates need explicit closing tags or self-closing />.",
+      },
+      {
+        message: "Opening tag \"input\" not terminated (line 1, column 11).",
+        verifyWith: "<template><input :value=\"email\"</template>",
+        cause: "The <input> tag has no closing >, so the parser runs into </template> while still reading its attributes.",
+        fix: "Finish the tag: <input :value=\"email\" /> or <input :value=\"email\">.",
+      },
+    ],
+    faq: [
+      {
+        question: "Does it support <script setup> and TypeScript?",
+        answer: "Both are supported: <script setup>, defineProps with generic types and lang=\"ts\" blocks are formatted with Prettier's TypeScript printer, exactly as in a Vite or Nuxt project.",
+      },
+      {
+        question: "Will the output match ESLint with eslint-plugin-vue?",
+        answer: "It matches Prettier, which most Vue projects use for formatting while eslint-plugin-vue checks correctness. If your ESLint config also enforces layout rules, such as attribute order, run eslint --fix afterwards.",
+      },
+      {
+        question: "Why are some attributes on separate lines?",
+        answer: "When an element with its attributes doesn't fit in 80 characters, Prettier puts each attribute on its own line and the closing > on the next line. Shorter elements stay on one line.",
+      },
+      {
+        question: "Can I format Vue 2 components?",
+        answer: "Vue 2 works too, because the single-file component syntax is the same, so Options API components, filters-free templates and Vue 2 directives all format the same way as in Vue 3.",
+      },
+    ],
+    related: [
+      "html-formatter",
+      "typescript-formatter",
+      "javascript-formatter",
+      "css-formatter",
+    ],
+  },
+  "angular-formatter": {
+    title: "Angular Formatter – Format Angular Templates Online",
+    h1: "Angular Template Formatter",
+    metaDescription: "Format Angular component templates with Prettier: *ngFor, @if and @for blocks, bindings, events and pipes tidied and indented, with HTML whitespace kept safe.",
+    intro: "Paste an Angular template and get it indented, with spacing fixed inside bindings, event handlers, pipes and the new @if and @for control flow blocks.",
+    about: [
+      "Angular templates are HTML with a small expression language inside attributes and interpolations. A plain HTML formatter treats [class.active]=\"a===b\" as an opaque string; this one uses Prettier's Angular parser, so expressions are parsed and printed properly: operators get spaces, pipes are written as value | pipe: arg, and microsyntax such as let item of items; trackBy: trackById is normalised.",
+      "Built-in control flow from Angular 17 onwards, such as @if, @else, @for and @switch, is indented like any other block. By default whitespace between inline elements is kept exactly, so the rendered page doesn't change; the Ignore setting gives a cleaner layout when that spacing doesn't matter.",
+    ],
+    howTo: [
+      "Paste the contents of a component's .component.html file, or an inline template string without its backticks.",
+      "Pick the indent, and Keep inline spacing or Ignore for whitespace.",
+      "Press Format to rewrite the template.",
+      "Copy it back into your component, or download it.",
+    ],
+    formats: [
+      "Input: Angular template HTML with bindings, events, two-way [(ngModel)], structural directives, pipes and @-blocks, up to 5 MB.",
+      "Expressions in bindings, event handlers, interpolations and directive microsyntax are reformatted.",
+      "Output: the formatted template as HTML.",
+    ],
+    limitations: [
+      "Only the template is formatted; format the component's TypeScript class with the TypeScript formatter.",
+      "An expression that can't be parsed, such as a half-written pipe, is kept as written instead of producing an error.",
+      "Inline template strings must be pasted without the surrounding backticks and template: property.",
+    ],
+    examples: [
+      {
+        title: "A list with *ngFor, pipes and @if / @else",
+        note: "Operators get spaces (item.id === selectedId), pipe arguments are written as currency: \"EUR\", and the @else block is indented like the @if block.",
+        input: "<h2>{{title|uppercase}}</h2><ul class=\"list\"><li *ngFor=\"let item of items;trackBy:trackById\" [class.active]=\"item.id===selectedId\" (click)=\"select(item)\">{{item.name|titlecase}} – {{item.price|currency:'EUR'}}</li></ul>\n@if (items.length===0){<p>No items yet 👋</p>} @else {<button type=\"button\" (click)=\"clear()\" [disabled]=\"busy\">Clear all</button>}",
+        output: "<h2>{{ title | uppercase }}</h2>\n<ul class=\"list\">\n  <li\n    *ngFor=\"let item of items; trackBy: trackById\"\n    [class.active]=\"item.id === selectedId\"\n    (click)=\"select(item)\"\n  >\n    {{ item.name | titlecase }} – {{ item.price | currency: \"EUR\" }}\n  </li>\n</ul>\n@if (items.length === 0) {\n  <p>No items yet 👋</p>\n} @else {\n  <button type=\"button\" (click)=\"clear()\" [disabled]=\"busy\">Clear all</button>\n}",
+      },
+      {
+        title: "A reactive form with whitespace set to Ignore",
+        note: "With Ignore, every element gets its own line. The line break between the hint and the button renders as the space that was already there, but the label and input, which touched before, now have a space between them; that is the trade-off of Ignore.",
+        options: {
+          whitespace: "ignore",
+        },
+        input: "<form [formGroup]=\"profileForm\" (ngSubmit)=\"onSubmit()\"><label for=\"name\">Name</label><input id=\"name\" formControlName=\"name\"><span class=\"hint\">Required</span> <button type=\"submit\" [disabled]=\"!profileForm.valid\">Save</button></form>",
+        output: "<form [formGroup]=\"profileForm\" (ngSubmit)=\"onSubmit()\">\n  <label for=\"name\">Name</label>\n  <input id=\"name\" formControlName=\"name\" />\n  <span class=\"hint\">Required</span>\n  <button type=\"submit\" [disabled]=\"!profileForm.valid\">Save</button>\n</form>",
+      },
+    ],
+    errors: [
+      {
+        message: "Unclosed block \"if\" (line 1, column 1).",
+        verifyWith: "@if (user) {<p>Welcome back</p>",
+        cause: "An @if block was opened but its closing brace } is missing.",
+        fix: "Add } after the block's content, and check @else or @for blocks for the same mistake.",
+      },
+      {
+        message: "Unexpected closing tag \"li\". It may happen when the tag has already been closed by another tag (line 1, column 40).",
+        verifyWith: "<ul><li *ngFor=\"let x of xs\">{{x}}</ul></li>",
+        cause: "The closing tags are in the wrong order, so </ul> arrives while <li> is still open.",
+        fix: "Close the inner element first: </li></ul>.",
+      },
+    ],
+    faq: [
+      {
+        question: "Does it format the new @if and @for syntax?",
+        answer: "It does. Angular's built-in control flow blocks, including @if, @else if, @else, @for with track, @empty and @switch, are parsed and indented, along with @defer blocks.",
+      },
+      {
+        question: "What does the Whitespace setting change?",
+        answer: "Keep inline spacing treats text and inline elements such as <span> or <a> as whitespace-sensitive, so no visible space is added or removed. Ignore lets the formatter break lines anywhere, which reads better but can join or separate inline words.",
+      },
+      {
+        question: "Is this the same as running Prettier in an Angular CLI project?",
+        answer: "Yes, with default settings. Prettier picks the Angular parser automatically for .component.html files, and this page uses that same parser and printer.",
+      },
+      {
+        question: "Can it format the TypeScript part of a component?",
+        answer: "Not on this page, which handles templates. Paste the component class into the TypeScript Formatter, which formats decorators, signals and RxJS code.",
+      },
+    ],
+    related: [
+      "html-formatter",
+      "typescript-formatter",
+      "vue-formatter",
+      "css-formatter",
+    ],
+  },
+  "lwc-formatter": {
+    title: "LWC Formatter – Format Lightning Web Component Templates",
+    h1: "Lightning Web Components (LWC) Formatter",
+    metaDescription: "Format Salesforce Lightning Web Component HTML templates with Prettier's LWC parser: unquoted {property} bindings kept, lwc:if and for:each blocks indented.",
+    intro: "Paste a Lightning Web Component template and get it cleanly indented, with LWC's unquoted {property} bindings preserved exactly.",
+    about: [
+      "Lightning Web Components use HTML templates in which attribute values like title={cardTitle} are written without quotes. A standard HTML formatter adds quotes and breaks the binding; Prettier's LWC parser, used here, knows the syntax and leaves those bindings unquoted while it indents nested <template> blocks, lwc:if and lwc:else directives, for:each loops and base components such as lightning-card.",
+      "Because LWC templates are mostly custom elements, which HTML treats as inline, the default whitespace setting here is Ignore: every element gets its own line, as in Salesforce's own sample code. Switch to Keep inline spacing when the template mixes text and inline tags where spacing is visible.",
+    ],
+    howTo: [
+      "Paste the component's .html template from your force-app folder.",
+      "Leave Whitespace on Ignore for a clean layout, or choose Keep inline spacing.",
+      "Press Format to indent the template.",
+      "Copy it back into VS Code with the Salesforce extensions, or download the file.",
+    ],
+    formats: [
+      "Input: an LWC HTML template starting with <template>, with {property} bindings, lwc:if, lwc:elseif, lwc:else, if:true, for:each and iterator directives.",
+      "Base components (lightning-*), custom child components (c-*) and slots are indented like other elements.",
+      "Output: the formatted template, saved as .html.",
+    ],
+    limitations: [
+      "Only the HTML template is formatted; the component's JavaScript and CSS files need the JavaScript and CSS formatters.",
+      "Aura component markup (.cmp files) uses a different syntax and isn't supported.",
+      "Ignore mode can remove the visible space between inline text and a tag; switch to Keep inline spacing for those templates.",
+    ],
+    examples: [
+      {
+        title: "A contact list in a lightning-card",
+        note: "The {contact.Name} bindings and onclick={handleRefresh} stay unquoted, each nested <template> gets its own level, and the long lightning-button tag is split by attribute.",
+        input: "<template><lightning-card title={cardTitle} icon-name=\"standard:contact\"><template lwc:if={contacts}><template for:each={contacts} for:item=\"contact\"><p key={contact.Id} class=\"slds-p-horizontal_small\">{contact.Name} – {contact.Email}</p></template></template><template lwc:else><p class=\"slds-text-color_weak\">No contacts found 🔍</p></template><lightning-button label=\"Refresh\" onclick={handleRefresh}></lightning-button></lightning-card></template>",
+        output: "<template>\n  <lightning-card title={cardTitle} icon-name=\"standard:contact\">\n    <template lwc:if={contacts}>\n      <template for:each={contacts} for:item=\"contact\">\n        <p key={contact.Id} class=\"slds-p-horizontal_small\">\n          {contact.Name} – {contact.Email}\n        </p>\n      </template>\n    </template>\n    <template lwc:else>\n      <p class=\"slds-text-color_weak\">No contacts found 🔍</p>\n    </template>\n    <lightning-button\n      label=\"Refresh\"\n      onclick={handleRefresh}\n    ></lightning-button>\n  </lightning-card>\n</template>",
+      },
+      {
+        title: "Inline text with Keep inline spacing",
+        note: "Keep inline spacing preserves the spaces around <b>{total}</b>, so the text still renders as \"Total: 3 items\"; the cost is the >< line breaks Prettier uses to avoid adding whitespace, which is why Ignore is the default here.",
+        options: {
+          whitespace: "css",
+        },
+        input: "<template><div class=\"slds-box\">Total: <b>{total}</b> items</div></template>",
+        output: "<template\n  ><div class=\"slds-box\">Total: <b>{total}</b> items</div></template\n>",
+      },
+    ],
+    errors: [
+      {
+        message: "Unexpected closing tag \"template\". It may happen when the tag has already been closed by another tag (line 1, column 50).",
+        verifyWith: "<template><lightning-card title={title}><p>Hi</p></template>",
+        cause: "The lightning-card element was never closed; custom elements always need an explicit closing tag.",
+        fix: "Add </lightning-card> before </template>.",
+      },
+      {
+        message: "Unexpected closing tag \"template\". It may happen when the tag has already been closed by another tag (line 1, column 39).",
+        verifyWith: "<template><p>{greeting}</p></template></template>",
+        cause: "There is one more </template> than opening tags, usually left over after deleting a nested block.",
+        fix: "Remove the extra closing tag.",
+      },
+    ],
+    faq: [
+      {
+        question: "Why not use a normal HTML formatter for LWC templates?",
+        answer: "An HTML formatter quotes attribute values, turning title={cardTitle} into title=\"{cardTitle}\", which LWC rejects. The LWC parser keeps the bindings unquoted.",
+      },
+      {
+        question: "Does it support lwc:if, lwc:elseif and lwc:else?",
+        answer: "Yes, along with the older if:true and if:false directives, for:each with for:item and key, and iterator:it loops. They are kept as written and indented with their content.",
+      },
+      {
+        question: "Is the output what Salesforce's Prettier setup produces?",
+        answer: "Salesforce DX projects include Prettier with the LWC parser for .html files in lwc folders. With default settings, this page gives the same result, apart from the whitespace setting, which you can match.",
+      },
+      {
+        question: "Can I format the component's JavaScript too?",
+        answer: "Use the JavaScript Formatter for the .js file, including decorators such as @api and @wire, and the CSS Formatter for the stylesheet.",
+      },
+    ],
+    related: [
+      "html-formatter",
+      "javascript-formatter",
+      "css-formatter",
+      "angular-formatter",
+    ],
+  },
+  "mdx-formatter": {
+    title: "MDX Formatter – Format MDX (Markdown + JSX) Online",
+    h1: "MDX Formatter",
+    metaDescription: "Format MDX files with Prettier: imports and exports, JSX components and props, Markdown headings, lists, tables and code blocks tidied in one pass.",
+    intro: "Paste an .mdx document and get its Markdown, JSX components and import or export lines formatted consistently.",
+    about: [
+      "MDX lets documentation sites built with Next.js, Docusaurus, Astro or Storybook put React components inside Markdown. Formatting it takes two formatters in one: Markdown rules for headings, lists and tables, and JavaScript rules for the import and export statements and the props of JSX elements such as <Chart data={[1,2]} />.",
+      "This page runs Prettier's MDX parser, which handles both. Setext headings become # headings, list markers become hyphens, imports get spaces inside braces and semicolons, and JSX props are printed like JavaScript. Front matter at the top of the file is kept, and code blocks are left alone.",
+    ],
+    howTo: [
+      "Paste the MDX file, including any front matter between --- lines.",
+      "Press Format.",
+      "Check that each JSX block still sits on its own lines, separated from Markdown by blank lines.",
+      "Copy the result or download it as .mdx.",
+    ],
+    formats: [
+      "Input: MDX documents with Markdown, import and export statements, JSX elements and expressions, and optional YAML front matter.",
+      "Markdown is normalised as by the Markdown formatter; JavaScript statements and JSX props are formatted like code.",
+      "Output: the formatted MDX, downloadable as an .mdx file.",
+    ],
+    limitations: [
+      "The parser follows MDX 1 rules, so some MDX 2 and 3 constructs, such as JSX nested inside a paragraph, may be left as written.",
+      "Paragraphs are never re-wrapped; line breaks inside prose stay where they are.",
+      "Broken JSX inside the document isn't always reported; a component that comes back unchanged usually has a syntax problem.",
+    ],
+    examples: [
+      {
+        title: "A report with imports, a meta export and components",
+        note: "The === heading becomes #, list items use hyphens, the imports and the meta object are printed as JavaScript, and the Chart props get spaces after commas.",
+        input: "import {Chart} from '../components/Chart'\nimport Callout from '../components/Callout'\nexport const meta={title:'Q4 report',author:'Zoë'}\n\nQ4 report\n===\n* Revenue up **12%**\n* New users: 4,210 🚀\n\n<Chart data={[12,19,7]} color=\"green\" height={240}/>\n\n<Callout type=\"warning\">Figures are *unaudited*.</Callout>",
+        output: "import { Chart } from \"../components/Chart\";\nimport Callout from \"../components/Callout\";\nexport const meta = { title: \"Q4 report\", author: \"Zoë\" };\n\n# Q4 report\n\n- Revenue up **12%**\n- New users: 4,210 🚀\n\n<Chart data={[12, 19, 7]} color=\"green\" height={240} />\n\n<Callout type=\"warning\">Figures are *unaudited*.</Callout>",
+      },
+      {
+        title: "Docs page with front matter and tabs",
+        note: "Front matter is kept, a blank line is added after the heading, and the numbered list with closing brackets is rewritten with dots.",
+        input: "---\ntitle: Getting started\n---\n\nimport {Tabs,Tab} from '@/components/Tabs'\n\n## Install\n<Tabs><Tab label=\"npm\">\n\n```bash\nnpm i devlab\n```\n\n</Tab></Tabs>\n\n1) Create a config\n2) Run `devlab init`",
+        output: "---\ntitle: Getting started\n---\n\nimport { Tabs, Tab } from \"@/components/Tabs\";\n\n## Install\n\n<Tabs><Tab label=\"npm\">\n\n```bash\nnpm i devlab\n```\n\n</Tab></Tabs>\n\n1. Create a config\n2. Run `devlab init`",
+      },
+    ],
+    errors: [
+      {
+        message: "Expected a closing tag for `<Callout>`",
+        cause: "Your MDX 2 or later build (Next.js, Docusaurus, Astro) found a component that is opened but never closed. This formatter leaves such JSX as written rather than reporting it.",
+        fix: "Close the component with </Callout>, or make it self-closing with <Callout />.",
+      },
+      {
+        message: "Could not parse expression with acorn",
+        cause: "A build tool using MDX 2 or later rejects a JSX expression or an unescaped { in the text.",
+        fix: "Escape literal braces as \\{ or put the text in backticks, and check the JSX props for typos.",
+      },
+    ],
+    faq: [
+      {
+        question: "What is MDX?",
+        answer: "MDX is Markdown that can also contain JSX and JavaScript import and export statements. Frameworks compile it to React components, which is why it's popular for docs sites, blogs and design systems.",
+      },
+      {
+        question: "Will formatting change how my MDX renders?",
+        answer: "It changes layout, not meaning: heading styles, list markers, spacing and JavaScript formatting. Content, component names and props stay the same, and code blocks are not touched.",
+      },
+      {
+        question: "How is this different from the Markdown formatter?",
+        answer: "The Markdown formatter treats JSX and import lines as plain text or HTML. The MDX parser recognises them as code, so props and statements are formatted instead of being left as they are or escaped.",
+      },
+      {
+        question: "Does it keep front matter?",
+        answer: "YAML front matter between --- lines at the start of the file is kept in place, and the rest of the document is formatted below it.",
+      },
+    ],
+    related: [
+      "markdown-formatter",
+      "javascript-formatter",
+      "html-to-markdown",
+      "typescript-formatter",
+    ],
+  },
+  "flow-formatter": {
+    title: "Flow Formatter – Format Flow-Typed JavaScript Online",
+    h1: "Flow Formatter",
+    metaDescription: "Format JavaScript with Flow type annotations using Prettier's Flow parser: exact objects, opaque types, maybe types and declare statements handled correctly.",
+    intro: "Paste JavaScript with Flow types and get it formatted with Prettier's Flow parser, which understands syntax that TypeScript tools reject.",
+    about: [
+      "Flow, Meta's static type checker for JavaScript, uses annotations that look like TypeScript but differ in important ways: exact object types {| |}, maybe types ?string, variance markers +id, opaque type, $ReadOnlyArray and declare export. A TypeScript formatter fails on several of them, and a plain JavaScript formatter doesn't accept type annotations at all.",
+      "This page uses Prettier's dedicated Flow parser, the one React Native and other Flow codebases rely on, so every construct is parsed and printed correctly. Indent, quotes and semicolons follow the options above the editor.",
+    ],
+    howTo: [
+      "Paste a file that uses Flow annotations; the // @flow comment is optional.",
+      "Choose the indent, quote style and semicolon setting.",
+      "Press Format to print the code with Prettier's Flow printer.",
+      "Copy the result or download it as a .js file.",
+    ],
+    formats: [
+      "Input: JavaScript or JSX with Flow annotations, type and interface declarations, import type, declare statements and generics, up to 5 MB.",
+      "Flow-specific syntax such as exact objects, maybe types, variance, opaque types, utility types and type casts (value: Type) is supported.",
+      "Output: formatted JavaScript with all Flow annotations kept.",
+    ],
+    limitations: [
+      "The code is formatted, not type-checked; run flow check to find type errors.",
+      "Newer Flow features added after the bundled parser, such as some component syntax, may fail to parse.",
+      "Comments are kept, but very long single-line comments aren't wrapped.",
+    ],
+    examples: [
+      {
+        title: "Exact object types, a union and a default parameter",
+        note: "The exact object type {| |} and the maybe type ?string are kept, the union of string literals switches to double quotes, and the if statement gets braces on separate lines.",
+        input: "// @flow\nimport type {Node} from 'react'\ntype User={|id:number,name:string,email?:?string|}\nexport type Status='active'|'invited'|'blocked'\nfunction greet(user:User,status:Status='active'):string{if(status==='blocked'){return 'Access denied'}return `Hi ${user.name} 👋`}\nexport default greet",
+        output: "// @flow\nimport type { Node } from \"react\";\ntype User = {| id: number, name: string, email?: ?string |};\nexport type Status = \"active\" | \"invited\" | \"blocked\";\nfunction greet(user: User, status: Status = \"active\"): string {\n  if (status === \"blocked\") {\n    return \"Access denied\";\n  }\n  return `Hi ${user.name} 👋`;\n}\nexport default greet;",
+      },
+      {
+        title: "Opaque types, variance and a declare export",
+        note: "Covariant properties marked with + and $ReadOnlyArray survive unchanged, and the long declare export function is wrapped once it passes 80 characters.",
+        input: "// @flow strict\nexport opaque type UserId=string\ndeclare export function fetchUser(id:UserId):Promise<{+id:UserId,+tags:$ReadOnlyArray<string>}>\nconst cache:Map<UserId,mixed>=new Map()",
+        output: "// @flow strict\nexport opaque type UserId = string;\ndeclare export function fetchUser(\n  id: UserId,\n): Promise<{ +id: UserId, +tags: $ReadOnlyArray<string> }>;\nconst cache: Map<UserId, mixed> = new Map();",
+      },
+    ],
+    errors: [
+      {
+        message: "Unexpected token `:`, expected the token `,` (line 1, column 29).",
+        verifyWith: "function total(price: number: string) { return price }",
+        cause: "A parameter has two type annotations, often from editing a signature by hand.",
+        fix: "Keep a single annotation per parameter, for example price: number.",
+      },
+      {
+        message: "Unexpected end of input, expected the token `,` (line 1, column 29).",
+        verifyWith: "type Props = {| name: string",
+        cause: "An exact object type was opened with {| but never closed.",
+        fix: "Close it with |} and check nested objects for the same problem.",
+      },
+    ],
+    faq: [
+      {
+        question: "Why not use the TypeScript formatter for Flow code?",
+        answer: "TypeScript's parser rejects Flow-only syntax such as {| exact |} objects, ?maybe types and opaque type, and it reads some generics differently. The Flow parser understands all of it.",
+      },
+      {
+        question: "Does it need the // @flow comment?",
+        answer: "It isn't required. The comment tells the Flow checker which files to analyse, but the formatter parses annotations either way and keeps the comment if it is there.",
+      },
+      {
+        question: "Is the output the same as Prettier in a React Native project?",
+        answer: "Yes, with matching options. Prettier uses its Flow parser for files that contain Flow annotations, which is what this page runs.",
+      },
+      {
+        question: "Can it strip Flow types?",
+        answer: "No; formatting keeps every annotation. Removing types is a compile step done by tools such as Babel's Flow preset or flow-remove-types.",
+      },
+    ],
+    related: [
+      "javascript-formatter",
+      "typescript-formatter",
+      "json-formatter",
+      "vue-formatter",
+    ],
+  },
+  "handlebars-formatter": {
+    title: "Handlebars Formatter – Format .hbs Templates Online",
+    h1: "Handlebars Formatter",
+    metaDescription: "Format Handlebars and Ember (Glimmer) templates with Prettier: #if, #each and #unless blocks indented, mustache spacing tidied and the HTML around them aligned.",
+    intro: "Paste a Handlebars or Ember template and get its blocks and HTML indented consistently, using Prettier's Glimmer printer.",
+    about: [
+      "Handlebars templates mix HTML with mustache expressions such as {{name}} and block helpers like {{#if}}, {{#each}} and {{#unless}}. Without formatting, nested blocks quickly become hard to follow. This page indents block helpers and the elements inside them, normalises spacing inside mustaches and lines up {{else}} with its block.",
+      "It runs Prettier's Glimmer parser, which is what Ember projects use, and which also reads plain Handlebars templates as used by Express, Ghost themes and email builders. Whitespace that would show up on the page is kept, so formatting never changes the rendered text.",
+    ],
+    howTo: [
+      "Paste the template or upload an .hbs or .handlebars file.",
+      "Choose the indent and the quote style for HTML attributes.",
+      "Press Format to indent the blocks and markup.",
+      "Copy the result or download it as .hbs.",
+    ],
+    formats: [
+      "Input: Handlebars or Glimmer templates with mustaches, block helpers, partials, comments and HTML, up to 5 MB.",
+      "Block params (as |item index|), hash arguments and subexpressions are formatted.",
+      "Output: the formatted template, saved with the .hbs extension.",
+    ],
+    limitations: [
+      "Inline whitespace is always preserved, so a template written on one line may still wrap mid-tag; put block helpers on their own lines first for the cleanest result.",
+      "Triple-stash {{{ }}} output and raw blocks are kept, but templates using custom delimiters can't be parsed.",
+      "Partials ({{> name}} and {{#> layout}}) and decorators are Handlebars-only syntax that the Glimmer parser rejects with an error.",
+    ],
+    examples: [
+      {
+        title: "An #if / #each template",
+        note: "Each block's content is indented one level, {{else}} lines up with {{#if}}, and the three spaces between the two name mustaches collapse to one.",
+        input: "<div class=\"entry\">\n{{#if author}}\n<h1>{{author.firstName}}   {{author.lastName}}</h1>\n{{else}}\n<h1>Unknown author</h1>\n{{/if}}\n<ul>\n{{#each comments as |comment index|}}\n<li class=\"{{if comment.pinned 'pinned'}}\">{{comment.body}} 💬</li>\n{{/each}}\n</ul>\n</div>",
+        output: "<div class=\"entry\">\n  {{#if author}}\n    <h1>{{author.firstName}} {{author.lastName}}</h1>\n  {{else}}\n    <h1>Unknown author</h1>\n  {{/if}}\n  <ul>\n    {{#each comments as |comment index|}}\n      <li class=\"{{if comment.pinned 'pinned'}}\">{{comment.body}} 💬</li>\n    {{/each}}\n  </ul>\n</div>",
+      },
+      {
+        title: "An #unless block with triple-stash output",
+        note: "{{else}} lines up with {{#unless}}, the {{{msg.htmlBody}}} triple-stash stays unescaped, and the single-quoted class attributes are rewritten with double quotes, the default.",
+        input: "{{#unless messages}}\n<p class='empty'>No messages</p>\n{{else}}\n{{#each messages as |msg|}}\n<article class='msg'><h3>{{msg.subject}}</h3>{{{msg.htmlBody}}}</article>\n{{/each}}\n{{/unless}}",
+        output: "{{#unless messages}}\n  <p class=\"empty\">No messages</p>\n{{else}}\n  {{#each messages as |msg|}}\n    <article class=\"msg\"><h3>{{msg.subject}}</h3>{{{msg.htmlBody}}}</article>\n  {{/each}}\n{{/unless}}",
+      },
+    ],
+    errors: [
+      {
+        message: "each doesn't match if - 1:3.",
+        verifyWith: "{{#each items}}<li>{{this}}</li>{{/if}}",
+        cause: "A block opened with {{#each}} was closed with {{/if}}.",
+        fix: "Close each block with the same helper name: {{/each}}.",
+      },
+      {
+        message: "Expecting 'OPEN_INVERSE_CHAIN', 'INVERSE', 'OPEN_ENDBLOCK', got 'EOF' (line 1, column 36).",
+        verifyWith: "{{#if user}}<p>Hi {{user.name}}</p>",
+        cause: "The {{#if}} block has no closing {{/if}}.",
+        fix: "Add {{/if}} after the block's content.",
+      },
+      {
+        message: "Handlebars partials are not supported (line 1, column 6).",
+        verifyWith: "<main>{{> header title=\"Home\"}}</main>",
+        cause: "The template uses a partial, which plain Handlebars supports but the Glimmer parser behind this formatter does not.",
+        fix: "Format the template without the partial lines and add them back afterwards, or format each partial file on its own.",
+      },
+    ],
+    faq: [
+      {
+        question: "Does it work for plain Handlebars as well as Ember?",
+        answer: "Mostly. Templates for Express, Ghost or email tools format fine as long as they avoid partials and decorators, which are Handlebars-only features the Glimmer parser rejects.",
+      },
+      {
+        question: "Why does a long line wrap in the middle of a tag?",
+        answer: "Glimmer preserves whitespace exactly, because adding a line break between inline elements could change the page. It therefore breaks inside tags, before the closing >, where whitespace doesn't matter.",
+      },
+      {
+        question: "Can I use single quotes?",
+        answer: "Set Quotes to Single to print HTML attribute values with single quotes; string arguments inside mustaches then use double quotes so the two don't clash.",
+      },
+      {
+        question: "Does it change {{{triple-stash}}} expressions?",
+        answer: "Unescaped output stays triple-stashed; only the spacing inside the braces is normalised, so the HTML escaping behaviour is unchanged.",
+      },
+    ],
+    related: [
+      "html-formatter",
+      "vue-formatter",
+      "angular-formatter",
+      "html-escape",
+    ],
+  },
+  "html-viewer": {
+    title: "HTML Viewer – Preview HTML Code Online, Safely",
+    h1: "HTML Viewer",
+    metaDescription: "Paste HTML and see it rendered instantly in a sandboxed preview: no scripts run and nothing loads from the network unless you allow remote images. Phone and tablet widths.",
+    intro: "Paste or upload HTML and see it rendered live next to the code, in a sandbox where scripts don't run and nothing is fetched unless you allow remote images.",
+    about: [
+      "Sometimes you just need to see what a piece of HTML looks like: an email template, a snippet from an API response, a saved web page or a component's output. The viewer renders the code beside the editor and updates as you type, at full width or at tablet and phone widths, so you can check layout and styling without creating a file.",
+      "Untrusted HTML can be harmful, so the preview runs in a fully sandboxed frame: scripts and event handlers are not executed, forms can't be submitted, links can't open, and the frame has no access to this page. A content security policy also blocks remote stylesheets, fonts, frames and, until you allow them, remote images, so previewing an email doesn't trigger its tracking pixels.",
+    ],
+    howTo: [
+      "Paste HTML into the editor or upload an .html file; the preview appears straight away.",
+      "Pick Full width, Tablet or Phone to check how the layout responds.",
+      "Tick Load remote images if the page's images come from the web and you are happy for them to be requested.",
+      "Read the summary below the preview: title, element counts and anything the sandbox didn't run or load.",
+    ],
+    formats: [
+      "Input: a full HTML document or a fragment, typed, pasted or uploaded as .html, .htm, .xhtml or .svg up to 5 MB.",
+      "Rendered: HTML, inline <style> blocks, style attributes, and images embedded as data: URIs (or remote ones when allowed).",
+      "Not run or loaded: scripts, event handlers, linked stylesheets, web fonts from other sites, iframes, form submissions and link navigation.",
+    ],
+    limitations: [
+      "Pages that build their content with JavaScript, such as single-page apps, show only their static HTML.",
+      "Relative links to images or stylesheets have no site to resolve against, so they don't load; use absolute URLs or data URIs.",
+      "The preview always has a white background, as a browser tab would, regardless of the site's dark theme.",
+    ],
+    examples: [
+      {
+        title: "An order confirmation page",
+        note: "The style block is applied, so the card, table and button render as designed, while the script element is listed as not run.",
+        input: "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Order confirmation</title>\n  <style>\n    body { font-family: system-ui, sans-serif; margin: 2rem; color: #1f2937; }\n    .card { max-width: 32rem; padding: 1.5rem; border: 1px solid #e5e7eb; border-radius: .75rem; }\n    h1 { color: #15803d; margin-top: 0; }\n    table { width: 100%; border-collapse: collapse; }\n    td { padding: .4rem 0; border-bottom: 1px solid #f3f4f6; }\n    td:last-child { text-align: right; }\n    .button { display: inline-block; margin-top: 1rem; padding: .6rem 1rem; background: #15803d; color: #fff; border-radius: .5rem; text-decoration: none; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h1>Thanks for your order, Zoë! 🎉</h1>\n    <p>Order <strong>#A-1042</strong> is on its way.</p>\n    <table>\n      <tr><td>Notebook × 2</td><td>€25.00</td></tr>\n      <tr><td>Fountain pen</td><td>€48.00</td></tr>\n      <tr><td><strong>Total</strong></td><td><strong>€73.00</strong></td></tr>\n    </table>\n    <a class=\"button\" href=\"https://example.com/orders/A-1042\">Track your parcel</a>\n  </div>\n  <script>console.log(\"tracking pixel\")</script>\n</body>\n</html>",
+        output: "Title: Order confirmation\nElements: 24 (1 heading, 1 link, 0 images, 1 table)\nStyles: 1 <style> block, 0 linked stylesheets\nScripts: 1 <script> element, 0 event handlers (not run in the preview)",
+      },
+      {
+        title: "An email fragment with remote content",
+        note: "The banner image is hosted elsewhere, so it appears only after Load remote images is ticked. The linked stylesheet and the onclick handler stay off, and the form can't be submitted.",
+        input: "<h2>Weekly digest</h2>\n<img src=\"https://images.example.com/banner.png\" alt=\"Banner\" width=\"600\">\n<p>Three new tools this week. <a href=\"https://example.com/tools\">See them</a>.</p>\n<form action=\"/subscribe\"><input type=\"email\"><button onclick=\"track()\">Subscribe</button></form>\n<link rel=\"stylesheet\" href=\"https://example.com/email.css\">",
+        output: "Title: (none)\nElements: 8 (1 heading, 1 link, 1 image, 0 tables)\nStyles: 0 <style> blocks, 1 linked stylesheet (not loaded)\nRemote images: 1 (shown only when remote images are allowed)\nScripts: 0 <script> elements, 1 event handler (not run in the preview)\nForms: 1 (displayed, but can't be submitted)",
+      },
+    ],
+    errors: [
+      {
+        message: "This looks like JSON, not HTML. Use the JSON Formatter to view it, or paste HTML markup here.",
+        verifyWith: "{\"html\": \"<p>Hi</p>\", \"status\": 200}",
+        cause: "A JSON API response was pasted, with the HTML inside a string.",
+        fix: "Copy just the HTML value, without the quotes and escaped characters, or use the JSON Formatter to read the response.",
+      },
+      {
+        message: "The input contains no HTML tags, so it would show as plain text. Paste HTML markup, such as <p>Hello</p>.",
+        verifyWith: "Dear customer, your order has shipped.",
+        cause: "The text has no markup, for example because it was copied from the rendered page instead of its source.",
+        fix: "Use View Source in your browser (Ctrl+U) and copy the HTML from there.",
+      },
+    ],
+    faq: [
+      {
+        question: "Is it safe to preview HTML from an unknown source?",
+        answer: "The preview frame has an empty sandbox, so scripts, plugins, forms, popups and navigation are all disabled, and it can't read this page or your cookies. Network requests are blocked as well unless you allow remote images.",
+      },
+      {
+        question: "Why don't my scripts or buttons work?",
+        answer: "Script execution is switched off on purpose, which makes the viewer safe for any HTML. To test interactive code, save it as a file and open it in your browser, or use a code playground.",
+      },
+      {
+        question: "Why are my images or styles missing?",
+        answer: "Images hosted on other sites load only after you tick Load remote images, and linked stylesheets never load. Relative paths such as images/logo.png can't resolve here. Inline <style> blocks and data: URIs always work.",
+      },
+      {
+        question: "Can I preview an HTML email?",
+        answer: "Yes; paste the email's HTML source. Inline styles and tables render as they would in a browser-based mail client, and tracking pixels are blocked unless you allow remote images.",
+      },
+    ],
+    related: [
+      "html-formatter",
+      "html-minify",
+      "html-escape",
+      "view-source",
+    ],
+  },
   "json-filter": {
     title: "JSON Filter – Query JSON with JSONPath Online",
     h1: "JSON Filter (JSONPath Tester)",

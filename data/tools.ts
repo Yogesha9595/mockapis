@@ -100,7 +100,7 @@ export const tools: Tool[] = [
 // live: lib/tools/htmlMinify.ts — unit-tested; browser-verified rendered text/structure unchanged
 { slug:"html-minify", name:"HTML Minifier Tool", description:"Remove comments and extra whitespace from HTML without changing how it renders.", category:"formatter", status:"live"},
 { slug:"html-validator", name:"HTML Validator Online", description:"Validate HTML markup and fix errors.", category:"formatter", status:"planned"},
-{ slug:"html-viewer", name:"HTML Viewer Tool", description:"Render and preview HTML output.", category:"formatter", status:"planned"},
+{ slug:"html-viewer", name:"HTML Viewer", description:"Preview HTML live in a sandbox where scripts don't run and nothing loads from the network.", category:"formatter", status:"live"},
 
 /* ---------------- CSS TOOLS ---------------- */
 
@@ -115,6 +115,12 @@ export const tools: Tool[] = [
 
 { slug:"markdown-formatter", name:"Markdown Formatter", description:"Tidy Markdown: consistent headings, lists and aligned tables.", category:"formatter", status:"live"},
 { slug:"graphql-formatter", name:"GraphQL Formatter", description:"Beautify GraphQL queries, mutations and schemas, and catch syntax errors.", category:"formatter", status:"live"},
+{ slug:"vue-formatter", name:"Vue Formatter", description:"Format Vue single-file components: template, script setup with TypeScript and styles.", category:"formatter", status:"live"},
+{ slug:"angular-formatter", name:"Angular Formatter", description:"Format Angular templates with bindings, pipes, *ngFor and @if / @for blocks.", category:"formatter", status:"live"},
+{ slug:"lwc-formatter", name:"LWC Formatter", description:"Format Salesforce Lightning Web Component templates with unquoted {bindings} kept.", category:"formatter", status:"live"},
+{ slug:"mdx-formatter", name:"MDX Formatter", description:"Format MDX: Markdown, JSX components and import/export lines together.", category:"formatter", status:"live"},
+{ slug:"flow-formatter", name:"Flow Formatter", description:"Format JavaScript with Flow type annotations, exact objects and opaque types.", category:"formatter", status:"live"},
+{ slug:"handlebars-formatter", name:"Handlebars Formatter", description:"Format Handlebars and Ember Glimmer templates with indented block helpers.", category:"formatter", status:"live"},
 
 /* ---------------- TEXT TOOLS ---------------- */
 
@@ -176,7 +182,7 @@ export const toolCategories: ToolCategory[] = [
   { id: "escape", name: "Escapers", description: "Escape and unescape strings for HTML, XML, JSON, CSV, JavaScript, Java, C# and SQL." },
   { id: "developer", name: "Developer Utilities", description: "UUIDs, JWT decoding and Unix timestamps." },
   { id: "text", name: "Text Tools", description: "Sort lines and count words, characters and sentences." },
-  { id: "formatter", name: "Code Formatters", description: "Beautify JavaScript, TypeScript, CSS, Markdown and GraphQL, and minify HTML and CSS." },
+  { id: "formatter", name: "Code Formatters", description: "Beautify JavaScript, TypeScript, CSS, Markdown, GraphQL, Vue, Angular and more, preview HTML, and minify HTML and CSS." },
   { id: "xml", name: "XML Tools", description: "Format and minify XML and check that it is well-formed." },
   { id: "yaml", name: "YAML Tools", description: "Format and validate YAML." },
   { id: "codegen", name: "Code Generators", description: "Turn a JSON sample into TypeScript, Go, Java, C#, Python, Kotlin, Swift, Rust or Dart types, or a JSON Schema." },

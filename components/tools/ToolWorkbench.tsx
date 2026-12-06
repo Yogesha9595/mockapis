@@ -54,6 +54,7 @@ const FILE_EXTENSION: Record<EditorLanguage, string> = {
   rust: "rs",
   dart: "dart",
   json5: "json5",
+  handlebars: "hbs",
 }
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
@@ -294,7 +295,7 @@ export default function ToolWorkbench({ slug, trackUsage = false }: { slug: stri
     const url = URL.createObjectURL(new Blob([output], { type: "text/plain;charset=utf-8" }))
     const a = document.createElement("a")
     a.href = url
-    a.download = downloadFileName({ sourceName, slug, action: outputAction, extension: FILE_EXTENSION[definition.outputLanguage] })
+    a.download = downloadFileName({ sourceName, slug, action: outputAction, extension: definition.fileExtension ?? FILE_EXTENSION[definition.outputLanguage] })
     a.click()
     URL.revokeObjectURL(url)
   }

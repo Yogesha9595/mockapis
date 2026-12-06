@@ -263,10 +263,10 @@ export const categoryPages: Record<string, CategoryPage> = {
     title: "Code Formatters – Beautify JS, TypeScript, CSS and More",
     h1: "Code Formatters and Minifiers",
     metaDescription:
-      "Beautify HTML, JavaScript, TypeScript, CSS, SCSS, Markdown and GraphQL with Prettier, or minify HTML and CSS for production. Free and in your browser.",
+      "Beautify HTML, JavaScript, TypeScript, CSS, Markdown, GraphQL, Vue, Angular, MDX and more with Prettier, preview HTML safely, or minify HTML and CSS.",
     intro: [
       "Code is written to be read but shipped to be small. These tools go both ways: the formatters turn cramped or minified code into consistently indented source, and the minifiers strip comments and whitespace from HTML and CSS before deployment.",
-      "The HTML, JavaScript, TypeScript, CSS, Markdown and GraphQL formatters run Prettier 3, the formatter most JavaScript projects use, so the output matches what your team's tooling produces. Each one parses the code first and reports syntax errors with a line and column.",
+      "The HTML, JavaScript, TypeScript, CSS, Markdown, GraphQL, Vue, Angular, LWC, MDX, Flow and Handlebars formatters run Prettier 3, the formatter most JavaScript projects use, so the output matches what your team's tooling produces. Each one parses the code first and reports syntax errors with a line and column.",
     ],
     picks: [
       { slug: "html-formatter", when: "A page, template or email is minified or badly indented, including the CSS and JavaScript inside it." },
@@ -275,6 +275,13 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "css-formatter", when: "A stylesheet, SCSS or LESS file is on one line or badly indented and you need to read or edit it." },
       { slug: "markdown-formatter", when: "A README or docs page has mixed list markers, ragged tables or inconsistent headings." },
       { slug: "graphql-formatter", when: "A GraphQL query copied from a network log or code is on one line and you want to see its structure." },
+      { slug: "vue-formatter", when: "A Vue single-file component needs its template, script and styles formatted the way Prettier does in your project." },
+      { slug: "angular-formatter", when: "An Angular component template has cramped bindings, pipes or @if and @for blocks to tidy." },
+      { slug: "lwc-formatter", when: "A Salesforce Lightning Web Component template needs indenting without quoting its {property} bindings." },
+      { slug: "mdx-formatter", when: "A docs page or blog post in MDX mixes Markdown with JSX components and imports." },
+      { slug: "flow-formatter", when: "A React Native or legacy codebase uses Flow types that TypeScript tools can't parse." },
+      { slug: "handlebars-formatter", when: "An Ember, Express or email template in Handlebars has nested blocks that are hard to follow." },
+      { slug: "html-viewer", when: "You want to see how an HTML snippet, email or saved page renders, safely and without creating a file." },
       { slug: "html-minify", when: "You want to shrink an HTML page or email template by removing comments and indentation." },
       { slug: "css-minify", when: "You need a compact stylesheet for production without a build step." },
       { slug: "view-source", when: "You want to beautify cramped HTML so you can read how a page or template is built." },

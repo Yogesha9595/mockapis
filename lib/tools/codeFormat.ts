@@ -7,13 +7,15 @@ import { fail, ok, type ToolResult } from "./types"
  * over the network except those same-origin script chunks.
  */
 
-export type CodeLanguage = "javascript" | "typescript" | "css" | "scss" | "less" | "markdown" | "graphql" | "yaml" | "html" | "json5"
+export type CodeLanguage = "javascript" | "typescript" | "css" | "scss" | "less" | "markdown" | "graphql" | "yaml" | "html" | "json5" | "vue" | "angular" | "lwc" | "mdx" | "flow" | "handlebars"
 
 export type CodeFormatOptions = {
   indent?: number | string
   /** JavaScript and TypeScript only */
   singleQuote?: boolean
   semicolons?: boolean
+  /** HTML-like templates: "css" keeps inline whitespace exactly (Prettier's default); "ignore" breaks lines freely */
+  whitespace?: "css" | "ignore"
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- Prettier plugin modules are untyped objects */
@@ -27,6 +29,25 @@ const PARSERS: Record<CodeLanguage, { parser: string; plugins: () => Promise<any
   graphql: { parser: "graphql", plugins: () => Promise.all([import("prettier/plugins/graphql")]) },
   yaml: { parser: "yaml", plugins: () => Promise.all([import("prettier/plugins/yaml")]) },
   json5: { parser: "json5", plugins: () => Promise.all([import("prettier/plugins/babel"), import("prettier/plugins/estree")]) },
+  // Vue single-file components: <script lang="ts"> needs the TypeScript parser, <style> the CSS one
+  vue: {
+    parser: "vue",
+    plugins: () =>
+      Promise.all([
+        import("prettier/plugins/html"),
+        import("prettier/plugins/babel"),
+        import("prettier/plugins/estree"),
+        import("prettier/plugins/postcss"),
+        import("prettier/plugins/typescript"),
+      ]),
+  },
+  // Angular templates: the html plugin's "angular" parser plus the Angular expression parser
+  angular: { parser: "angular", plugins: () => Promise.all([import("prettier/plugins/html"), import("prettier/plugins/angular"), import("prettier/plugins/estree"), import("prettier/plugins/postcss")]) },
+  lwc: { parser: "lwc", plugins: () => Promise.all([import("prettier/plugins/html"), import("prettier/plugins/babel"), import("prettier/plugins/estree"), import("prettier/plugins/postcss")]) },
+  // MDX: Markdown with JSX and import/export, which the Babel parser handles
+  mdx: { parser: "mdx", plugins: () => Promise.all([import("prettier/plugins/markdown"), import("prettier/plugins/babel"), import("prettier/plugins/estree")]) },
+  flow: { parser: "flow", plugins: () => Promise.all([import("prettier/plugins/flow"), import("prettier/plugins/estree")]) },
+  handlebars: { parser: "glimmer", plugins: () => Promise.all([import("prettier/plugins/glimmer")]) },
   // HTML also loads the CSS and JavaScript parsers, for <style> and <script> blocks
   html: {
     parser: "html",
@@ -53,6 +74,12 @@ const EMPTY: Record<CodeLanguage, string> = {
   yaml: "Enter some YAML first.",
   html: "Enter some HTML first.",
   json5: "Enter some JSON5 first.",
+  vue: "Enter a Vue component first.",
+  angular: "Enter an Angular template first.",
+  lwc: "Enter a Lightning Web Component template first.",
+  mdx: "Enter some MDX first.",
+  flow: "Enter some Flow-typed JavaScript first.",
+  handlebars: "Enter a Handlebars template first.",
 }
 
 /**
@@ -86,6 +113,7 @@ export async function formatCode(input: string, language: CodeLanguage, options:
       tabWidth: typeof indent === "number" ? indent : 2,
       singleQuote: options.singleQuote ?? false,
       semi: options.semicolons ?? true,
+      htmlWhitespaceSensitivity: options.whitespace ?? "css",
       // Markdown prose is never re-wrapped, so paragraphs keep their line breaks
       proseWrap: "preserve",
     })
