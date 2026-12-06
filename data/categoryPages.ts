@@ -264,10 +264,10 @@ export const categoryPages: Record<string, CategoryPage> = {
     title: "Code Formatters – Beautify JS, TypeScript, CSS and More",
     h1: "Code Formatters and Minifiers",
     metaDescription:
-      "Beautify HTML, JavaScript, TypeScript, CSS, Markdown, GraphQL, Vue, Angular, MDX and more with Prettier, validate and preview HTML, or minify HTML and CSS.",
+      "Beautify HTML, JavaScript, TypeScript, CSS, SQL, PHP, Java, Vue, Angular and more, validate and preview HTML, or minify HTML and CSS.",
     intro: [
       "Code is written to be read but shipped to be small. These tools go both ways: the formatters turn cramped or minified code into consistently indented source, and the minifiers strip comments and whitespace from HTML and CSS before deployment.",
-      "The HTML, JavaScript, TypeScript, CSS, Markdown, GraphQL, Vue, Angular, LWC, MDX, Flow and Handlebars formatters run Prettier 3, the formatter most JavaScript projects use, so the output matches what your team's tooling produces. Each one parses the code first and reports syntax errors with a line and column.",
+      "The HTML, JavaScript, TypeScript, CSS, Markdown, GraphQL, Vue, Angular, LWC, MDX, Flow and Handlebars formatters run Prettier 3, the formatter most JavaScript projects use, so the output matches what your team's tooling produces; PHP and Java use Prettier's plugins for those languages, and SQL uses the sql-formatter library with 15 dialects. Each one parses the code first and reports syntax errors with a line and column.",
     ],
     picks: [
       { slug: "html-formatter", when: "A page, template or email is minified or badly indented, including the CSS and JavaScript inside it." },
@@ -282,6 +282,9 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "mdx-formatter", when: "A docs page or blog post in MDX mixes Markdown with JSX components and imports." },
       { slug: "flow-formatter", when: "A React Native or legacy codebase uses Flow types that TypeScript tools can't parse." },
       { slug: "handlebars-formatter", when: "An Ember, Express or email template in Handlebars has nested blocks that are hard to follow." },
+      { slug: "php-formatter", when: "A Laravel controller, WordPress template or legacy PHP file has inconsistent braces, arrays and indentation." },
+      { slug: "java-formatter", when: "Java pasted from a review, log or old project needs consistent formatting without opening an IDE." },
+      { slug: "sql-formatter", when: "A long query from an ORM log or a report is on one line and you need to see its joins and conditions." },
       { slug: "html-validator", when: "A page renders oddly or fails an audit and you need to find unclosed tags, bad nesting or duplicate ids." },
       { slug: "html-viewer", when: "You want to see how an HTML snippet, email or saved page renders, safely and without creating a file." },
       { slug: "html-minify", when: "You want to shrink an HTML page or email template by removing comments and indentation." },

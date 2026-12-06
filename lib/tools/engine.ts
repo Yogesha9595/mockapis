@@ -11,7 +11,8 @@ import { generateUuids } from "./uuid"
 import { csvToJson, jsonToCsv, jsonToTsv } from "./csv"
 import { formatXml, jsonToXml, xmlToJson } from "./xml"
 import { htmlEscape, htmlUnescape } from "./htmlEscape"
-import { formatCode, type CodeLanguage } from "./codeFormat"
+import { formatCode, formatPhp, type CodeLanguage } from "./codeFormat"
+import { formatSql, SQL_DIALECTS } from "./sqlFormat"
 import { jsEscape, jsUnescape, jsonEscape, jsonUnescape, sqlEscape, sqlUnescape } from "./escape"
 import { sortJsonKeys } from "./jsonSort"
 import { generateHashes } from "./hash"
@@ -54,7 +55,7 @@ export type TreeSource = {
 export type EditorLanguage =
   | "json" | "plaintext" | "html" | "css" | "xml" | "yaml"
   | "javascript" | "typescript" | "scss" | "less" | "markdown" | "graphql"
-  | "go" | "java" | "csharp" | "python" | "kotlin" | "swift" | "rust" | "dart" | "json5" | "handlebars"
+  | "go" | "java" | "csharp" | "python" | "kotlin" | "swift" | "rust" | "dart" | "json5" | "handlebars" | "php" | "sql"
 
 export type ToolAction = {
   label: string
@@ -152,6 +153,8 @@ const indentOption: ToolOption = {
   default: "2",
 }
 const indentOf = (o?: OptionValues): number | string => (o?.indent === "tab" ? "\t" : o?.indent === "4" ? 4 : 2)
+/** Same choices, defaulting to 4 spaces (the PHP and Java convention) */
+const indent4Of = (o?: OptionValues): number | string => (o?.indent === "tab" ? "\t" : o?.indent === "2" ? 2 : 4)
 
 const format: ToolAction = { label: "Format", run: (i, o) => formatJson(i, indentOf(o)) }
 const minify: ToolAction = { label: "Minify", run: minifyJson }
@@ -1571,6 +1574,91 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
         ],
         default: "double",
       },
+    ],
+  },
+  "php-formatter": {
+    primary: { label: "Format", run: (i, o) => formatPhp(i, { indent: indent4Of(o), singleQuote: o?.quotes === "single" }) },
+    inputLabel: "PHP code",
+    outputLabel: "Formatted PHP",
+    inputLanguage: "php",
+    outputLanguage: "php",
+    inputPlaceholder: "<?php\nfunction greet($name){return \"Hello $name\";}",
+    sample: [
+      "<?php",
+      "namespace App\\Http\\Controllers;",
+      "use App\\Models\\Order;use Illuminate\\Http\\Request;",
+      "class OrderController extends Controller{",
+      "public function __construct(private readonly OrderService $orders){}",
+      "public function show(Request $request,int $id):array{$order=Order::with(['items','customer'])->findOrFail($id);",
+      "if($order->status==='cancelled'){return ['error'=>'Order cancelled','id'=>$id];}",
+      "return ['id'=>$order->id,'total'=>number_format($order->total,2),'note'=>\"Merci, {$order->customer->name} 👋\"];}}",
+    ].join("\n"),
+    accept: ".php,.phtml,.inc,text/x-php,text/plain",
+    options: [
+      { ...indentOption, default: "4" },
+      {
+        id: "quotes",
+        label: "Quotes",
+        type: "select",
+        choices: [
+          { value: "double", label: "Double" },
+          { value: "single", label: "Single" },
+        ],
+        default: "double",
+      },
+    ],
+  },
+  "java-formatter": {
+    primary: { label: "Format", run: (i, o) => formatCode(i, "java", { indent: indent4Of(o) }) },
+    inputLabel: "Java code",
+    outputLabel: "Formatted Java",
+    inputLanguage: "java",
+    outputLanguage: "java",
+    inputPlaceholder: "public class Main { public static void main(String[] args) { System.out.println(\"Hello\"); } }",
+    sample: [
+      "package com.example.shop;",
+      "import java.util.*;import java.util.stream.*;",
+      "public record Item(String name,int quantity,double price){}",
+      "class Basket{private final List<Item> items=new ArrayList<>();",
+      "public void add(Item item){if(item.quantity()<=0){throw new IllegalArgumentException(\"Quantity must be positive\");}items.add(item);}",
+      "public double total(){return items.stream().mapToDouble(i->i.quantity()*i.price()).sum();}",
+      "public String label(){return switch(items.size()){case 0->\"Empty basket\";case 1->\"1 item\";default->items.size()+\" items · Grüße\";};}}",
+    ].join("\n"),
+    accept: ".java,text/x-java,text/plain",
+    options: [{ ...indentOption, default: "4" }],
+  },
+  "sql-formatter": {
+    primary: {
+      label: "Format",
+      run: (i, o) =>
+        formatSql(i, {
+          dialect: SQL_DIALECTS.find((d) => d.value === o?.dialect)?.value ?? "sql",
+          indent: indentOf(o),
+          keywordCase: o?.case === "lower" ? "lower" : o?.case === "preserve" ? "preserve" : "upper",
+        }),
+    },
+    inputLabel: "SQL query",
+    outputLabel: "Formatted SQL",
+    inputLanguage: "sql",
+    outputLanguage: "sql",
+    inputPlaceholder: "select id, name from users where active = 1 order by name",
+    sample:
+      "select c.id,c.name,count(o.id) as orders,sum(o.total) as revenue from customers c left join orders o on o.customer_id=c.id and o.status<>'cancelled' where c.country in ('DE','FR') and c.created_at>='2026-01-01' group by c.id,c.name having sum(o.total)>500 order by revenue desc limit 20;",
+    accept: ".sql,.ddl,text/x-sql,text/plain",
+    options: [
+      { id: "dialect", label: "Dialect", type: "select", choices: SQL_DIALECTS.map((d) => ({ value: d.value, label: d.label })), default: "sql" },
+      {
+        id: "case",
+        label: "Keywords",
+        type: "select",
+        choices: [
+          { value: "upper", label: "UPPERCASE" },
+          { value: "lower", label: "lowercase" },
+          { value: "preserve", label: "Keep as typed" },
+        ],
+        default: "upper",
+      },
+      indentOption,
     ],
   },
   "html-validator": {

@@ -122,6 +122,9 @@ export const tools: Tool[] = [
 { slug:"mdx-formatter", name:"MDX Formatter", description:"Format MDX: Markdown, JSX components and import/export lines together.", category:"formatter", status:"live"},
 { slug:"flow-formatter", name:"Flow Formatter", description:"Format JavaScript with Flow type annotations, exact objects and opaque types.", category:"formatter", status:"live"},
 { slug:"handlebars-formatter", name:"Handlebars Formatter", description:"Format Handlebars and Ember Glimmer templates with indented block helpers.", category:"formatter", status:"live"},
+{ slug:"php-formatter", name:"PHP Formatter", description:"Format PHP 8 code with Prettier's PHP plugin: classes, attributes, match, arrays and mixed HTML templates.", category:"formatter", status:"live"},
+{ slug:"java-formatter", name:"Java Formatter", description:"Format Java with Prettier Java, including records, sealed types, switch expressions and text blocks.", category:"formatter", status:"live"},
+{ slug:"sql-formatter", name:"SQL Formatter", description:"Format SQL queries for MySQL, PostgreSQL, SQL Server, Oracle, SQLite, BigQuery and more, with keyword case options.", category:"formatter", status:"live"},
 
 /* ---------------- TEXT TOOLS ---------------- */
 

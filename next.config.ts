@@ -27,6 +27,14 @@ const nextConfig: NextConfig = {
   /* ✅ STRICT MODE */
   reactStrictMode: true,
 
+  /* @prettier/plugin-php imports Node's fs (only used to read composer.json, which the
+     PHP formatter never asks for); give browser bundles an empty module instead */
+  turbopack: {
+    resolveAlias: {
+      fs: { browser: "./lib/emptyModule.ts" },
+    },
+  },
+
   /* ✅ PERFORMANCE OPTIMIZATION */
   experimental: {
     optimizePackageImports: ["lucide-react", "react-icons"],

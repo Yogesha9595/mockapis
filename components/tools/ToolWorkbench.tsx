@@ -47,6 +47,8 @@ const FILE_EXTENSION: Record<EditorLanguage, string> = {
   graphql: "graphql",
   go: "go",
   java: "java",
+  php: "php",
+  sql: "sql",
   csharp: "cs",
   python: "py",
   kotlin: "kt",
