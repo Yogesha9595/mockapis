@@ -51,6 +51,9 @@ export const tools: Tool[] = [
 { slug:"json-to-json-schema", name:"JSON to JSON Schema", description:"Generate a draft 2020-12 JSON Schema with types, required keys and formats from sample JSON.", category:"codegen", status:"live"},
 { slug:"csv-viewer", name:"CSV Viewer", description:"Open a CSV file as a sortable, filterable table and copy it as a Markdown table.", category:"converter", status:"live"},
 { slug:"csv-to-json", name:"CSV to JSON Converter", description:"Convert CSV with a header row into a JSON array of objects.", category:"converter", status:"live"},
+{ slug:"excel-to-json", name:"Excel to JSON Converter", description:"Convert an .xlsx sheet to a JSON array of objects keyed by the header row, in your browser.", category:"converter", status:"live"},
+{ slug:"excel-to-csv", name:"Excel to CSV Converter", description:"Save any sheet of an .xlsx workbook as CSV, with comma, semicolon or tab delimiters.", category:"converter", status:"live"},
+{ slug:"json-to-excel", name:"JSON to Excel Converter", description:"Turn a JSON array of objects into an .xlsx file with a bold header row, previewed first.", category:"converter", status:"live"},
 { slug:"json-to-tsv", name:"JSON to TSV Converter", description:"Convert a JSON array of objects to tab-separated values for spreadsheets and databases.", category:"converter", status:"live"},
 { slug:"json-to-xml", name:"JSON to XML Converter", description:"Convert JSON to XML, with @keys as attributes and arrays as repeated elements.", category:"converter", status:"live"},
 { slug:"xml-to-json", name:"XML to JSON Converter", description:"Convert XML to JSON, keeping attributes and turning repeated elements into arrays.", category:"converter", status:"live"},
@@ -106,6 +109,8 @@ export const tools: Tool[] = [
 /* ---------------- CSS TOOLS ---------------- */
 
 { slug:"css-formatter", name:"CSS Formatter & Beautifier", description:"Beautify CSS, SCSS and LESS with consistent indentation and one declaration per line.", category:"formatter", status:"live"},
+{ slug:"scss-to-css", name:"SCSS to CSS Compiler", description:"Compile SCSS or indented Sass to plain CSS with Dart Sass, expanded or compressed.", category:"formatter", status:"live"},
+{ slug:"less-to-css", name:"LESS to CSS Compiler", description:"Compile LESS variables, mixins, nesting and functions to CSS, optionally minified.", category:"formatter", status:"live"},
 { slug:"javascript-formatter", name:"JavaScript Formatter & Beautifier", description:"Format and beautify JavaScript with Prettier: indentation, quotes and semicolons.", category:"formatter", status:"live"},
 { slug:"typescript-formatter", name:"TypeScript Formatter", description:"Format TypeScript and TSX code with Prettier, with clear syntax errors.", category:"formatter", status:"live"},
 // live: lib/tools/cssMinify.ts — unit-tested; browser-verified identical computed styles
@@ -177,12 +182,12 @@ export type ToolCategory = { id: string; name: string; description: string }
 /** Display order and copy for tool categories (shared by the homepage and /tools). */
 export const toolCategories: ToolCategory[] = [
   { id: "json", name: "JSON Tools", description: "Format, validate, minify and view JSON." },
-  { id: "converter", name: "Converters", description: "Convert between JSON, CSV, XML and YAML." },
+  { id: "converter", name: "Converters", description: "Convert between JSON, CSV, Excel, XML and YAML." },
   { id: "encoding", name: "Encoding Tools", description: "Base64 and URL percent-encoding, both directions." },
   { id: "escape", name: "Escapers", description: "Escape and unescape strings for HTML, XML, JSON, CSV, JavaScript, Java, C# and SQL." },
   { id: "developer", name: "Developer Utilities", description: "UUIDs, JWT decoding and Unix timestamps." },
   { id: "text", name: "Text Tools", description: "Sort lines and count words, characters and sentences." },
-  { id: "formatter", name: "Code Formatters", description: "Beautify JavaScript, TypeScript, CSS, Markdown, GraphQL, Vue, Angular and more, preview HTML, and minify HTML and CSS." },
+  { id: "formatter", name: "Code Formatters", description: "Beautify JavaScript, TypeScript, CSS, Markdown, GraphQL, Vue, Angular and more, compile SCSS and LESS, preview HTML, and minify HTML and CSS." },
   { id: "xml", name: "XML Tools", description: "Format and minify XML and check that it is well-formed." },
   { id: "yaml", name: "YAML Tools", description: "Format and validate YAML." },
   { id: "codegen", name: "Code Generators", description: "Turn a JSON sample into TypeScript, Go, Java, C#, Python, Kotlin, Swift, Rust or Dart types, or a JSON Schema." },

@@ -162,7 +162,7 @@ function quote(s: string, delimiter: string): string {
 }
 
 /** JSON array of objects (or one object) → column names and flattened rows. */
-function jsonTable(input: string): { ok: true; columns: string[]; rows: Record<string, unknown>[] } | { ok: false; error: string } {
+export function jsonTable(input: string): { ok: true; columns: string[]; rows: Record<string, unknown>[] } | { ok: false; error: string } {
   const parsed = parseJson(input)
   if (!parsed.ok) return parsed
   const value = parsed.value

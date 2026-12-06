@@ -7050,6 +7050,367 @@ export const toolPages: Record<string, ToolPageContent> = {
     ],
     related: ["sql-escape", "json-formatter", "php-formatter", "javascript-formatter"],
   },
+  "scss-to-css": {
+    title: "SCSS to CSS Compiler – Compile Sass Online",
+    h1: "SCSS to CSS Compiler",
+    metaDescription:
+      "Compile SCSS or indented Sass to CSS online with Dart Sass, the official compiler: variables, nesting, mixins, @each loops and sass:math. Expanded or compressed output.",
+    intro:
+      "Paste SCSS or indented Sass and get the plain CSS a browser understands, compiled by Dart Sass in this page.",
+    about: [
+      "Sass adds variables, nested rules, mixins, functions and loops to CSS, but browsers only read plain CSS, so every Sass file has to be compiled first. This tool runs Dart Sass, the reference implementation maintained by the Sass team (version 1.108), so the output is what your build would produce with the same compiler version.",
+      "It is handy for checking what a mixin or @each loop really generates, for converting a snippet from a tutorial or a component library into CSS you can paste anywhere, and for reading the exact error Sass gives, with its line and column. Built-in modules such as sass:math, sass:color, sass:list, sass:map and sass:string are available.",
+    ],
+    howTo: [
+      "Paste SCSS, upload a .scss or .sass file, or press Load example.",
+      "Under Syntax, choose SCSS (braces) or Sass (indented) for .sass files; under Output, Expanded or Compressed.",
+      "Press Compile.",
+      "Copy the CSS or download it as a .css file; deprecation warnings, if any, are listed under the output.",
+    ],
+    formats: [
+      "Input: SCSS (.scss) or the indented syntax (.sass), as a single file.",
+      "Supported: variables, nesting with &, @mixin and @include, @function, @if, @each, @for, @while, placeholder selectors with @extend, maps and the built-in sass: modules.",
+      "Output: standard CSS, either expanded (one declaration per line) or compressed (everything on one line, with comments and spaces removed).",
+    ],
+    limitations: [
+      "Only one file is compiled: @use or @import of another file, a partial such as _variables.scss or a package from node_modules fails, so paste the imported code into the same input.",
+      "Colours computed by color.adjust or color.mix are written in the form current Dart Sass chooses, which can be rgb() with percentage channels rather than a hex code.",
+      "No vendor prefixes are added and no source map is produced; run Autoprefixer in your build for prefixes.",
+      "Very large stylesheets compile on the page's main thread, so the page may pause for a moment while they do.",
+    ],
+    examples: [
+      {
+        title: "A mixin with a default argument",
+        note: "The pill mixin is included twice, once with its default radius and once with 4px; &:hover and &--square are expanded into full selectors.",
+        input: "$brand: #0a66c2;\n\n@mixin pill($radius: 999px) {\n  border-radius: $radius;\n  padding: 4px 12px;\n}\n\n.btn {\n  background: $brand;\n  @include pill;\n  &:hover { opacity: 0.9; }\n  &--square { @include pill(4px); }\n}",
+        output: ".btn {\n  background: #0a66c2;\n  border-radius: 999px;\n  padding: 4px 12px;\n}\n.btn:hover {\n  opacity: 0.9;\n}\n.btn--square {\n  border-radius: 4px;\n  padding: 4px 12px;\n}",
+      },
+      {
+        title: "An @each loop over a map, compressed",
+        note: "With Compressed output, the three generated classes are on one line and leading zeros are dropped. math.div replaces the / operator, which Sass no longer uses for division.",
+        options: { style: "compressed" },
+        input: "@use \"sass:math\";\n$sizes: (sm: 0.875, md: 1, lg: 1.25);\n@each $name, $scale in $sizes {\n  .text-#{$name} { font-size: math.div($scale * 16px, 16px) * 1rem; }\n}",
+        output: ".text-sm{font-size:.875rem}.text-md{font-size:1rem}.text-lg{font-size:1.25rem}",
+      },
+    ],
+    errors: [
+      {
+        message: "Undefined variable (line 2, column 10).",
+        cause: "A $variable is used before it is defined, is misspelled, or is defined in another file that isn't part of the input.",
+        fix: "Define the variable above the line that uses it, or paste the file that defines it at the top of the input.",
+        verifyWith: ".a {\n  color: $missing;\n}",
+      },
+      {
+        message: "expected \";\" (line 3, column 9).",
+        cause: "The declaration on the line above has no semicolon, so Sass reads the next property as part of its value and stops at the colon.",
+        fix: "Add the missing semicolon at the end of the previous line. The reported position is where Sass noticed, usually one line after the real mistake.",
+        verifyWith: ".a {\n  color: red\n  margin: 0;\n}",
+      },
+      {
+        message: "Can't find stylesheet to import (line 1, column 1). Only one file is compiled here, so paste the imported file's contents in place of @use or @import.",
+        cause: "The input loads another file with @use, @forward or @import, and there is no file system here to load it from.",
+        fix: "Replace the @use line with the contents of that file. Built-in modules such as @use \"sass:math\" keep working.",
+        verifyWith: "@use \"variables\";\n.a { color: variables.$x; }",
+      },
+      {
+        message: "Expected digit (line 2, column 2).",
+        cause: "Indented Sass (no braces or semicolons) was compiled with the SCSS syntax selected.",
+        fix: "Choose Sass (indented) under Syntax for .sass files, or SCSS (braces) for files with curly braces.",
+        verifyWith: "$w: 10px\n.a\n  width: $w",
+      },
+    ],
+    faq: [
+      { question: "What is the difference between SCSS and Sass?", answer: "They are two syntaxes of the same language. SCSS looks like CSS with braces and semicolons, and any valid CSS file is valid SCSS; the older indented syntax uses indentation and line breaks instead. Both compile to the same CSS." },
+      { question: "Why does the output contain rules I didn't write?", answer: "Mixins, loops and @extend generate CSS: each @include copies the mixin's declarations, each loop iteration writes a rule, and @extend adds selectors to existing rules. Comparing input and output here shows how much CSS each feature produces." },
+      { question: "Is this the same compiler my build uses?", answer: "It is Dart Sass, which the sass npm package, Vite, webpack's sass-loader and Angular use. LibSass and node-sass are deprecated and handle some newer features, such as @use and math.div, differently or not at all." },
+      { question: "Is my SCSS uploaded to a server?", answer: "The Sass compiler is downloaded to your browser once and runs there; your stylesheet is compiled locally and is not sent anywhere." },
+    ],
+    related: ["less-to-css", "css-formatter", "css-minify", "html-formatter"],
+  },
+  "less-to-css": {
+    title: "LESS to CSS Compiler – Compile LESS Online",
+    h1: "LESS to CSS Compiler",
+    metaDescription:
+      "Compile LESS to CSS online with Less.js 4: variables, mixins, guards, nesting, operations and colour functions such as darken(). Optional minified output, nothing uploaded.",
+    intro:
+      "Turn LESS into plain CSS with the official Less.js compiler, running in your browser, and minify the result if you want.",
+    about: [
+      "LESS is the CSS preprocessor behind Bootstrap 3, Ant Design and many older themes and admin templates. It adds @variables, nesting, mixins with arguments and guards, operations and colour functions such as darken() and fade(), which a compiler turns into ordinary CSS.",
+      "This page runs the Less.js 4.9 compiler core. Every compile starts from a fresh compiler, so nothing from an earlier run carries over, and errors are reported with the line and column that Less gives.",
+    ],
+    howTo: [
+      "Paste LESS, upload a .less file, or press Load example.",
+      "Turn on Minify output if you want compact CSS for production.",
+      "Press Compile to run Less.js on the input.",
+      "Copy the CSS or download it as a .css file.",
+    ],
+    formats: [
+      "Input: one LESS file with variables, nested rules, & selectors, mixins (with arguments, defaults and when guards), maps, each(), operations and the built-in functions.",
+      "Output: CSS with two-space indentation, or one line when Minify output is on.",
+      "Division follows Less 4's default: write it in parentheses, as (@gap / 2), or it is left as a slash in the output.",
+    ],
+    limitations: [
+      "@import of another .less or .css file fails, because only the pasted file is available; paste the imported code in its place.",
+      "Inline JavaScript in backticks and @plugin are refused, because they would run code from the stylesheet.",
+      "Bootstrap 3 or another framework can't be compiled from its package, since that needs its imports; compile your own overrides, with the variables you use defined at the top.",
+      "No source map and no vendor prefixes are produced.",
+    ],
+    examples: [
+      {
+        title: "A parametric mixin and darken()",
+        note: "The .rounded mixin is called with 6px, and darken() computes the hover colour as a hex value 10% darker than @brand.",
+        input: "@brand: #0a66c2;\n.rounded(@r: 4px) { border-radius: @r; }\n.btn {\n  color: @brand;\n  .rounded(6px);\n  &:hover { color: darken(@brand, 10%); }\n}",
+        output: ".btn {\n  color: #0a66c2;\n  border-radius: 6px;\n}\n.btn:hover {\n  color: #084c91;\n}",
+      },
+      {
+        title: "Generating classes from a map with each()",
+        note: "each() loops over the detached ruleset, with @key as the name and @value as the size, and writes one class per entry.",
+        input: "@sizes: { sm: 12px; md: 14px; lg: 18px; }\neach(@sizes, {\n  .text-@{key} { font-size: @value; }\n});",
+        output: ".text-sm {\n  font-size: 12px;\n}\n.text-md {\n  font-size: 14px;\n}\n.text-lg {\n  font-size: 18px;\n}",
+      },
+    ],
+    errors: [
+      {
+        message: "Variable @missing is undefined (line 2, column 10).",
+        cause: "The variable isn't defined in the input: it is misspelled, defined inside another rule's scope, or comes from an imported file.",
+        fix: "Define it at the top of the input, or move its definition out of the block it is hidden in.",
+        verifyWith: ".a {\n  color: @missing;\n}",
+      },
+      {
+        message: "Can't import variables.less: only one file is compiled here, so paste the imported file's contents in its place (line 1, column 1).",
+        cause: "The file starts with @import of another LESS file, which this page has no way to read.",
+        fix: "Remove the @import line and paste the contents of variables.less (or just the variables you use) above the rest.",
+        verifyWith: "@import \"variables.less\";\n.a { color: @x; }",
+      },
+      {
+        message: "Inline JavaScript in backticks is not run here, for safety; replace it with a Less function or a fixed value (line 1, column 5).",
+        cause: "Older LESS code sometimes computes values with JavaScript in backticks. Less 3 and later disable this by default, and this tool keeps it off.",
+        fix: "Replace the expression with a built-in function such as percentage(), round() or e(), or with the value it produced.",
+        verifyWith: "@x: `1 + 1`;\n.a { width: @x; }",
+      },
+      {
+        message: "Unrecognised input. Possibly missing something (line 3, column 1).",
+        cause: "A block is not closed: Less reached the end of the file while still inside a rule.",
+        fix: "Add the missing } at the end of the rule. Running the CSS formatter on the LESS first can make unbalanced braces easier to see.",
+        verifyWith: ".a {\n  color: red;\n",
+      },
+    ],
+    faq: [
+      { question: "Why is my division not calculated?", answer: "Since Less 4, a slash outside parentheses is kept as it is, because CSS itself uses / in properties such as grid-area and font. Wrap the expression in parentheses, as in (@width / 3), or use ./ to divide." },
+      { question: "Should I use LESS or Sass for a new project?", answer: "Most new projects pick Sass or plain CSS with custom properties and nesting, which browsers now support natively. LESS is still a sound choice when you maintain a codebase or theme that already uses it." },
+      { question: "Can I compile Bootstrap 3's LESS files here?", answer: "Not the whole framework, because it is split across dozens of imported files. You can compile your own theme rules by pasting the Bootstrap variables they use, such as @brand-primary, above them." },
+      { question: "Does my stylesheet leave the browser?", answer: "The Less.js compiler is loaded into this page and runs on your device; your LESS is never uploaded, and no imported files or plugins are fetched." },
+    ],
+    related: ["scss-to-css", "css-formatter", "css-minify", "javascript-formatter"],
+  },
+  "excel-to-json": {
+    title: "Excel to JSON Converter – XLSX to JSON Online",
+    h1: "Excel to JSON Converter",
+    metaDescription:
+      "Convert an Excel .xlsx file to JSON in your browser, without uploading it. Pick a sheet and use the first row as keys; numbers, booleans and dates keep their types.",
+    intro:
+      "Open an .xlsx workbook, choose a sheet and get its rows as a JSON array of objects keyed by the header row, without the file leaving your computer.",
+    about: [
+      "Spreadsheets are where a lot of data starts: product lists, translations, test cases, price tables. Code wants that data as JSON. This converter opens the .xlsx file in your browser, lists its sheets, and turns the one you pick into JSON, with each row an object whose keys come from the first row.",
+      "Cell types are kept: numbers stay numbers, TRUE and FALSE become true and false, and cells formatted as dates become ISO dates such as \"2026-03-14\", or a full timestamp when the cell has a time. Empty rows are skipped and empty columns at the right edge are dropped.",
+    ],
+    howTo: [
+      "Press Upload .xlsx or drop the file on the box; press Load example to try a small order sheet.",
+      "If the workbook has several sheets, choose one on the left.",
+      "Leave First row is the header on for objects, or turn it off for an array of rows, and choose the indent.",
+      "Copy the JSON, or download it as a .json file named after the workbook.",
+    ],
+    formats: [
+      "Input: an Excel workbook in .xlsx format (Excel 2007 and later, Google Sheets and LibreOffice exports), up to 10 MB.",
+      "Output with a header: an array of objects; a blank header becomes column1, column2 and so on, and a repeated header gets _2, _3 added.",
+      "Output without a header: an array of arrays, one per row, including the first.",
+      "Empty cells become null, so every object has the same keys.",
+    ],
+    limitations: [
+      "Only .xlsx is read. Save old .xls files, .ods and Numbers files as .xlsx first.",
+      "Formula cells give the result Excel saved with the file, not the formula; a file written by a tool that doesn't store results gives empty values for them.",
+      "Formatting is not kept: 25% is read as 0.25, a currency cell as a plain number, and a merged cell's value appears only in its first cell.",
+      "Password-protected workbooks can't be opened.",
+    ],
+    examples: [
+      {
+        title: "A product sheet with a header row",
+        note: "The input shows the sheet's cells row by row, as read from the file. The first row became the keys; the price and stock columns kept their number and boolean types, and the emoji came through unchanged.",
+        input: "[[\"SKU\",\"Product\",\"Price\",\"In stock\",\"Updated\"],[\"A-100\",\"Café table 🪑\",149,true,\"2026-04-02\"],[\"A-101\",\"Chair, oak\",59.9,false,\"2026-04-05\"]]",
+        output: "[\n  {\n    \"SKU\": \"A-100\",\n    \"Product\": \"Café table 🪑\",\n    \"Price\": 149,\n    \"In stock\": true,\n    \"Updated\": \"2026-04-02\"\n  },\n  {\n    \"SKU\": \"A-101\",\n    \"Product\": \"Chair, oak\",\n    \"Price\": 59.9,\n    \"In stock\": false,\n    \"Updated\": \"2026-04-05\"\n  }\n]",
+      },
+      {
+        title: "Blank and repeated column headers",
+        note: "The second column had no header, so its key is column2, and the second Name column became Name_2; the status line lists both renames so nothing is lost silently.",
+        input: "[[\"Name\",\"\",\"Name\"],[\"Ada\",1,\"Lovelace\"],[\"Linus\",2,\"Torvalds\"]]",
+        output: "[\n  {\n    \"Name\": \"Ada\",\n    \"column2\": 1,\n    \"Name_2\": \"Lovelace\"\n  },\n  {\n    \"Name\": \"Linus\",\n    \"column2\": 2,\n    \"Name_2\": \"Torvalds\"\n  }\n]",
+      },
+    ],
+    errors: [
+      {
+        message: "The sheet is empty: no cell has a value.",
+        cause: "The selected sheet has no values, only formatting or blank cells; this is common for a template or a hidden helper sheet.",
+        fix: "Choose another sheet on the left.",
+        verifyWith: "[]",
+      },
+      {
+        message: "“… couldn't be read as an Excel workbook. Only .xlsx files are supported …”",
+        cause: "The file is not a valid .xlsx: it may be an .xls file renamed to .xlsx, a damaged download, or a password-protected workbook.",
+        fix: "Open it in Excel or LibreOffice and use Save As → Excel Workbook (.xlsx), without a password.",
+      },
+      {
+        message: "“… is a text file, not a workbook. Use the CSV to JSON converter for CSV files.”",
+        cause: "A .csv, .tsv or .txt file was chosen. These are plain text, not Excel workbooks.",
+        fix: "Paste or upload it in the CSV to JSON converter, which reads delimiters and quoted fields.",
+      },
+    ],
+    faq: [
+      { question: "Are dates converted correctly?", answer: "Excel stores dates as serial numbers with a date format. Cells formatted as dates are converted to ISO 8601 strings, which JavaScript's Date and most languages parse directly. A date stored as text in the sheet stays exactly as typed." },
+      { question: "How do I convert every sheet in a workbook?", answer: "Choose each sheet in turn and download it; every download is named after the workbook and the sheet, such as prices-Europe.json." },
+      { question: "Why are some numbers long decimals, like 0.30000000000000004?", answer: "That is the number stored in the file. Excel rounds what it displays, but saves the full binary value; round it in your code, or with ROUND() in a spreadsheet column, if you need fixed decimals." },
+      { question: "Is my spreadsheet uploaded?", answer: "The workbook is unzipped and read by JavaScript in this tab. The file never goes to a server, which matters for customer lists, salaries and other confidential sheets." },
+    ],
+    related: ["excel-to-csv", "json-to-excel", "csv-to-json", "json-formatter"],
+  },
+  "excel-to-csv": {
+    title: "Excel to CSV Converter – XLSX to CSV Online",
+    h1: "Excel to CSV Converter",
+    metaDescription:
+      "Convert any sheet of an .xlsx workbook to CSV in your browser, with comma, semicolon or tab delimiters and correct quoting. UTF-8 output, no upload, no sign-up.",
+    intro:
+      "Turn one sheet of an Excel workbook into a clean CSV file, in UTF-8, with the delimiter your importer expects.",
+    about: [
+      "Many importers, databases and scripts only accept CSV, while the data arrives as an Excel workbook. Excel's own Save As CSV saves only the active sheet, may use your system's legacy encoding, and on many European systems switches to semicolons. This tool converts the sheet you choose, writes UTF-8, and lets you pick the delimiter.",
+      "Values are quoted only where needed, as RFC 4180 describes: a value containing the delimiter, a double quote or a line break is wrapped in quotes, and quotes inside it are doubled.",
+    ],
+    howTo: [
+      "Upload an .xlsx file, drop it on the box, or press Load example.",
+      "Choose the sheet if there is more than one.",
+      "Pick Comma, Semicolon or Tab as the delimiter.",
+      "Copy the CSV, or press Download .csv.",
+    ],
+    formats: [
+      "Input: one .xlsx workbook up to 10 MB; any of its sheets.",
+      "Output: UTF-8 text, one line per row including the header, rows separated by line feeds.",
+      "Numbers are written without thousands separators and with a dot as the decimal point; booleans as true and false; dates as YYYY-MM-DD.",
+    ],
+    limitations: [
+      ".xls, .ods and .numbers files are not read; export them as .xlsx first.",
+      "Cell formatting such as currency symbols, percentages and fixed decimals is not applied, so 12.50 € in a cell is written as 12.5.",
+      "The download has no byte order mark. Recent Excel versions open UTF-8 CSV correctly; for older ones, use Data → From Text/CSV and choose UTF-8.",
+      "Formulas are written as the value saved in the file.",
+    ],
+    examples: [
+      {
+        title: "A product sheet as comma-separated values",
+        note: "The input is the sheet's cells as read from the workbook. Only \"Chair, oak\" needed quotes, because it contains a comma.",
+        input: "[[\"SKU\",\"Product\",\"Price\",\"In stock\",\"Updated\"],[\"A-100\",\"Café table 🪑\",149,true,\"2026-04-02\"],[\"A-101\",\"Chair, oak\",59.9,false,\"2026-04-05\"]]",
+        output: "SKU,Product,Price,In stock,Updated\nA-100,Café table 🪑,149,true,2026-04-02\nA-101,\"Chair, oak\",59.9,false,2026-04-05",
+      },
+      {
+        title: "Semicolons for a European importer",
+        note: "With the Semicolon delimiter, the value containing a semicolon is quoted and the commas need no quoting; decimals keep a dot.",
+        options: { delimiter: "semicolon" },
+        input: "[[\"Ort\",\"Betrag\"],[\"Köln\",12.5],[\"Zürich; CH\",8]]",
+        output: "Ort;Betrag\nKöln;12.5\n\"Zürich; CH\";8",
+      },
+    ],
+    errors: [
+      {
+        message: "Upload an .xlsx file, or press Load example, to convert a sheet.",
+        cause: "No workbook is loaded yet, or Clear was pressed.",
+        fix: "Upload or drop an .xlsx file.",
+        verifyWith: "",
+      },
+      {
+        message: "“… is in an older or different spreadsheet format. Save it as .xlsx (Excel Workbook) first …”",
+        cause: "The file has an .xls, .ods or .numbers extension, formats this converter does not read.",
+        fix: "In Excel use File → Save As → Excel Workbook; in LibreOffice choose the .xlsx format; in Numbers use File → Export To → Excel.",
+      },
+      {
+        message: "Accented letters look wrong after opening the CSV in Excel",
+        cause: "Older Excel versions open CSV files in the system's legacy encoding instead of UTF-8.",
+        fix: "Import with Data → From Text/CSV and set File origin to UTF-8, or open the file in Google Sheets or LibreOffice, which detect UTF-8.",
+      },
+    ],
+    faq: [
+      { question: "Which delimiter should I choose?", answer: "Comma is the standard and suits most software. Pick Semicolon for Excel in locales that use a comma as the decimal separator (much of Europe and South America), and Tab when values contain many commas or the target is a database's tab-separated import." },
+      { question: "Can I convert all sheets at once?", answer: "Each sheet becomes its own CSV, since a CSV file holds one table. Choose the sheets one after another; downloads include the sheet name when the workbook has more than one." },
+      { question: "Will leading zeros in codes such as 007 be kept?", answer: "If the cell was text in Excel, yes: it is written as 007. If Excel stored it as the number 7 with a custom format, the file holds 7, and that is what appears in the CSV." },
+      { question: "Where is the conversion done?", answer: "In this browser tab. The workbook is read with JavaScript on your device and the CSV is built there, so the data is not uploaded." },
+    ],
+    related: ["excel-to-json", "csv-viewer", "csv-to-json", "json-to-excel"],
+  },
+  "json-to-excel": {
+    title: "JSON to Excel Converter – Download JSON as XLSX",
+    h1: "JSON to Excel Converter",
+    metaDescription:
+      "Convert JSON to an Excel .xlsx file in your browser: a bold, frozen header row, nested objects as columns, numbers kept as numbers. Preview the sheet, then download.",
+    intro:
+      "Paste a JSON array of objects, check the table preview, and download a real .xlsx file that opens in Excel, Google Sheets and LibreOffice.",
+    about: [
+      "API responses, database exports and logs are JSON, but the people who read reports often want a spreadsheet. This converter builds an Excel workbook from JSON: each object becomes a row, each key a column, and the column names go into a bold header row that stays visible when you scroll.",
+      "Nested objects are flattened into dotted columns, so {\"address\": {\"city\": \"Lyon\"}} gives an address.city column, the same rule the JSON to CSV converter uses. The .xlsx file is created in your browser; numbers and booleans keep their types and text stays text.",
+    ],
+    howTo: [
+      "Paste a JSON array, upload a .json file, or press Load example.",
+      "Check the preview table on the right; it updates as you type.",
+      "Fix any error shown below the panels.",
+      "Press Download .xlsx to save the workbook.",
+    ],
+    formats: [
+      "Input: an array of objects (or a single object), or an array of arrays, where each inner array is one row with no header.",
+      "Output: an .xlsx workbook with one sheet, a bold header row frozen at the top and column widths fitted to the content (up to 60 characters).",
+      "Arrays and objects that don't flatten into columns are written as JSON text in the cell.",
+    ],
+    limitations: [
+      "One sheet per file; to get several sheets, convert each array separately.",
+      "Date strings such as \"2026-03-14\" are written as text, not as Excel dates, so they keep their exact form; convert the column in Excel with DATEVALUE if you need date arithmetic.",
+      "Values beginning with = are written as text, never as formulas, so data can't inject a formula into the sheet.",
+      "Excel's limits apply: 1,048,576 rows, 16,384 columns and 32,767 characters per cell. The preview shows the first 50 rows.",
+    ],
+    examples: [
+      {
+        title: "Objects with a nested address",
+        note: "address.city became its own column, and the tags array was written as JSON text. The preview is shown here as a Markdown table; the download is a real .xlsx file.",
+        input: "[\n  {\n    \"id\": 1,\n    \"name\": \"Zoë\",\n    \"address\": {\n      \"city\": \"Lyon\"\n    },\n    \"tags\": [\n      \"vip\"\n    ]\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Ravi 🚀\",\n    \"address\": {\n      \"city\": \"Pune\"\n    },\n    \"tags\": []\n  }\n]",
+        output: "| id | name | address.city | tags |\n| --- | --- | --- | --- |\n| 1 | Zoë | Lyon | [\"vip\"] |\n| 2 | Ravi 🚀 | Pune | [] |",
+      },
+      {
+        title: "An array of rows without keys",
+        note: "Each inner array became one row, in order. With no object keys there is no generated header, so the first row is whatever your first array holds.",
+        input: "[[\"Month\", \"Visits\"], [\"Jan\", 1200], [\"Feb\", 1350]]",
+        output: "| Month | Visits |\n| Jan | 1200 |\n| Feb | 1350 |",
+      },
+    ],
+    errors: [
+      {
+        message: "Item 1 of the array is a number. Use an array of objects, such as [{\"name\": \"Ada\"}], or an array of rows, such as [[\"Ada\", 36]].",
+        cause: "The array holds plain values instead of objects or rows, so there are no columns to make.",
+        fix: "Wrap each value in an object, such as [{\"value\": 1}, {\"value\": 2}], or in an array to make it a one-column row.",
+        verifyWith: "[1, 2, 3]",
+      },
+      {
+        message: "Paste a JSON array of objects, such as [{\"name\": \"Ada\"}], to convert it to Excel.",
+        cause: "Nothing has been pasted or uploaded yet.",
+        fix: "Paste a JSON array, or press Load example to see the expected shape.",
+        verifyWith: "",
+      },
+      {
+        message: "Invalid JSON: Expected double-quoted property name in JSON at position 16 (line 1 column 17)",
+        cause: "There is a trailing comma after the last property, which JSON does not allow.",
+        fix: "Delete the comma before the closing brace. The JSON Validator lists every syntax error if there are several.",
+        verifyWith: "[{\"name\": \"Ada\",}]",
+      },
+    ],
+    faq: [
+      { question: "Will Excel show a warning when I open the file?", answer: "It shouldn't: this is a standard .xlsx workbook, not a CSV or HTML file renamed to .xlsx, so Excel opens it without the format-mismatch warning." },
+      { question: "What happens to keys that only some objects have?", answer: "Every key found in any object becomes a column, in the order first seen; rows that lack a key get an empty cell there." },
+      { question: "Are large numbers and IDs safe?", answer: "Numbers are stored as numbers, and Excel keeps 15 significant digits, so a 19-digit ID would be rounded. Put long IDs in the JSON as strings and they are written as text, digit for digit." },
+      { question: "Is the JSON sent to a server to build the file?", answer: "The workbook is assembled by JavaScript in your browser and saved straight from the page; the data never leaves your device." },
+    ],
+    related: ["excel-to-json", "json-to-csv", "csv-viewer", "json-formatter"],
+  },
   "html-validator": {
     title: "HTML Validator – Find Unclosed Tags and Nesting Errors",
     h1: "HTML Validator",

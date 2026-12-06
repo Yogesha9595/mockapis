@@ -13,6 +13,8 @@ import { formatXml, jsonToXml, xmlToJson } from "./xml"
 import { htmlEscape, htmlUnescape } from "./htmlEscape"
 import { formatCode, formatPhp, type CodeLanguage } from "./codeFormat"
 import { formatSql, SQL_DIALECTS } from "./sqlFormat"
+import { compileLess, compileScss } from "./cssPreprocess"
+import { jsonToExcelPreview, sheetToCsv, sheetToJson } from "./spreadsheet"
 import { jsEscape, jsUnescape, jsonEscape, jsonUnescape, sqlEscape, sqlUnescape } from "./escape"
 import { sortJsonKeys } from "./jsonSort"
 import { generateHashes } from "./hash"
@@ -98,7 +100,9 @@ export type ToolDefinition = {
    * "editor" = the JSON tool layout: one labelled main button, secondary actions
    * set apart, results and errors with line and column. Omitted = the standard layout.
    */
-  layout?: "editor" | "regex" | "table" | "image" | "preview"
+  layout?: "editor" | "regex" | "table" | "image" | "preview" | "spreadsheet"
+  /** "spreadsheet" layout: "read" turns an uploaded .xlsx into text; "write" turns JSON into an .xlsx download */
+  spreadsheet?: "read" | "write"
   /** Extension of downloaded results when it differs from the output language's (e.g. .vue for HTML-highlighted output) */
   fileExtension?: string
   /** Text of the main button, when it differs from the primary action's label ("editor" layout) */
@@ -293,6 +297,14 @@ function codegenTool(language: GenLanguage, label: string, editorLanguage: Edito
     accept: ".json,application/json",
   }
 }
+
+/** The Excel tools' example sheet; Load example writes it to a real .xlsx file (dates as Excel dates) and reads it back */
+const SPREADSHEET_SAMPLE = JSON.stringify([
+  ["Order", "Customer", "City", "Date", "Total (€)", "Paid"],
+  [1001, "Zoë Martin", "Lyon", "2026-03-14", 73.5, true],
+  [1002, "Kenji Sato", "Osaka", "2026-03-15", 129, false],
+  [1003, "Amara Obi", "Lagos", "2026-03-15", 18.25, true],
+])
 
 export const toolDefinitions: Record<string, ToolDefinition> = {
   /* ---------------- JSON ---------------- */
@@ -1660,6 +1672,157 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
       },
       indentOption,
     ],
+  },
+  "scss-to-css": {
+    primary: {
+      label: "Compile",
+      run: (i, o) => compileScss(i, { syntax: o?.syntax === "indented" ? "indented" : "scss", style: o?.style === "compressed" ? "compressed" : "expanded" }),
+    },
+    inputLabel: "SCSS input",
+    outputLabel: "CSS output",
+    inputLanguage: "scss",
+    outputLanguage: "css",
+    inputPlaceholder: "$brand: #0ea5e9;\n.button { color: $brand; &:hover { color: darken($brand, 10%); } }",
+    sample: [
+      '@use "sass:color";',
+      "",
+      "$brand: #0ea5e9;",
+      "$radius: 8px;",
+      "",
+      "@mixin focus-ring($color: $brand) {",
+      "  outline: 2px solid color.adjust($color, $alpha: -0.4);",
+      "  outline-offset: 2px;",
+      "}",
+      "",
+      ".button {",
+      "  padding: 0.5rem 1rem;",
+      "  border-radius: $radius;",
+      "  background: $brand;",
+      "  color: white;",
+      "",
+      "  &:hover { background: color.adjust($brand, $lightness: -8%); }",
+      "  &:focus-visible { @include focus-ring; }",
+      "  &--ghost { background: transparent; color: $brand; }",
+      "",
+      "  @media (max-width: 640px) { width: 100%; }",
+      "}",
+    ].join("\n"),
+    accept: ".scss,.sass,text/x-scss,text/plain",
+    options: [
+      {
+        id: "syntax",
+        label: "Syntax",
+        type: "select",
+        choices: [
+          { value: "scss", label: "SCSS (braces)" },
+          { value: "indented", label: "Sass (indented)" },
+        ],
+        default: "scss",
+      },
+      {
+        id: "style",
+        label: "Output",
+        type: "select",
+        choices: [
+          { value: "expanded", label: "Expanded" },
+          { value: "compressed", label: "Compressed" },
+        ],
+        default: "expanded",
+      },
+    ],
+  },
+  "less-to-css": {
+    primary: {
+      label: "Compile",
+      run: async (i, o) => {
+        const r = await compileLess(i)
+        return r.ok && o?.minify === true ? minifyCss(r.output) : r
+      },
+    },
+    inputLabel: "LESS input",
+    outputLabel: "CSS output",
+    inputLanguage: "less",
+    outputLanguage: "css",
+    inputPlaceholder: "@brand: #0ea5e9;\n.button { color: @brand; &:hover { color: darken(@brand, 10%); } }",
+    sample: [
+      "@brand: #0ea5e9;",
+      "@radius: 8px;",
+      "",
+      ".rounded(@r: @radius) { border-radius: @r; }",
+      "",
+      ".button {",
+      "  .rounded();",
+      "  padding: 0.5rem 1rem;",
+      "  background: @brand;",
+      "  color: white;",
+      "",
+      "  &:hover { background: darken(@brand, 8%); }",
+      "  &-ghost { background: transparent; color: @brand; }",
+      "",
+      "  @media (max-width: 640px) { width: 100%; }",
+      "}",
+    ].join("\n"),
+    accept: ".less,text/x-less,text/plain",
+    options: [{ id: "minify", label: "Minify output", type: "toggle", default: false }],
+  },
+  "excel-to-json": {
+    primary: { label: "Convert to JSON", run: (i, o) => sheetToJson(i, { header: o?.header !== false, indent: indentOf(o) }) },
+    inputLabel: "Sheet cells (one array per row)",
+    outputLabel: "JSON",
+    inputLanguage: "json",
+    outputLanguage: "json",
+    inputPlaceholder: "",
+    layout: "spreadsheet",
+    spreadsheet: "read",
+    sample: SPREADSHEET_SAMPLE,
+    accept: ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    options: [{ id: "header", label: "First row is the header", type: "toggle", default: true }, indentOption],
+  },
+  "excel-to-csv": {
+    primary: { label: "Convert to CSV", run: (i, o) => sheetToCsv(i, { delimiter: o?.delimiter === "semicolon" ? ";" : o?.delimiter === "tab" ? "\t" : "," }) },
+    inputLabel: "Sheet cells (one array per row)",
+    outputLabel: "CSV",
+    inputLanguage: "json",
+    outputLanguage: "plaintext",
+    fileExtension: "csv",
+    inputPlaceholder: "",
+    layout: "spreadsheet",
+    spreadsheet: "read",
+    sample: SPREADSHEET_SAMPLE,
+    accept: ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    options: [
+      {
+        id: "delimiter",
+        label: "Delimiter",
+        type: "select",
+        choices: [
+          { value: "comma", label: "Comma" },
+          { value: "semicolon", label: "Semicolon" },
+          { value: "tab", label: "Tab" },
+        ],
+        default: "comma",
+      },
+    ],
+  },
+  "json-to-excel": {
+    primary: { label: "Preview", run: jsonToExcelPreview },
+    inputLabel: "JSON input",
+    outputLabel: "Sheet preview",
+    inputLanguage: "json",
+    outputLanguage: "markdown",
+    inputPlaceholder: '[{ "name": "Ada", "role": "Engineer" }]',
+    layout: "spreadsheet",
+    spreadsheet: "write",
+    sample: JSON.stringify(
+      [
+        { id: 1001, customer: "Zoë Martin", email: "zoe@example.com", total: 73.5, paid: true, address: { city: "Lyon", country: "FR" } },
+        { id: 1002, customer: "Kenji Sato", email: "kenji@example.com", total: 129, paid: false, address: { city: "Osaka", country: "JP" } },
+        { id: 1003, customer: "Amara Obi", email: "amara@example.com", total: 18.25, paid: true, address: { city: "Lagos", country: "NG" } },
+      ],
+      null,
+      2,
+    ),
+    accept: ".json,application/json,text/plain",
   },
   "html-validator": {
     primary: { label: "Validate HTML", run: validateHtml },

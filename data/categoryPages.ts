@@ -99,18 +99,21 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   converter: {
-    title: "Data Converters – JSON, CSV, XML and YAML Online",
+    title: "Data Converters – JSON, CSV, Excel, XML and YAML Online",
     h1: "JSON, CSV, XML and YAML Converters",
     metaDescription:
-      "Convert JSON to and from CSV, TSV, XML and YAML in your browser. Nested objects, quoted fields, XML attributes and YAML anchors handled, with clear errors.",
+      "Convert JSON to and from CSV, Excel (.xlsx), TSV, XML and YAML in your browser. Nested objects, quoted fields, XML attributes and YAML anchors handled.",
     intro: [
-      "Data rarely arrives in the format the next system wants: an API returns JSON but the report needs a spreadsheet, or a partner sends XML and your code speaks JSON. These converters move data between JSON, CSV, XML and YAML while keeping it intact.",
+      "Data rarely arrives in the format the next system wants: an API returns JSON but the report needs a spreadsheet, or a partner sends XML and your code speaks JSON. These converters move data between JSON, CSV, Excel, XML and YAML while keeping it intact; .xlsx files are opened and written in the browser, never uploaded.",
       "Each converter states its mapping rules on its page: nested JSON becomes dotted CSV columns, XML attributes become @keys, repeated XML elements become arrays, YAML aliases are expanded. Because the rules are explicit, you can predict the output before you paste anything.",
     ],
     picks: [
       { slug: "json-to-csv", when: "You need an API response or export in Excel or Google Sheets, one row per object." },
       { slug: "csv-viewer", when: "You received a CSV export and want to read, sort or search it as a table without opening a spreadsheet program." },
       { slug: "csv-to-json", when: "You have a spreadsheet export and need an array of objects for code, fixtures or an import script." },
+      { slug: "excel-to-json", when: "Someone sent you an .xlsx file and your code, seed script or API needs its rows as JSON objects." },
+      { slug: "excel-to-csv", when: "An importer, database or script accepts only CSV and the data arrived as an Excel workbook." },
+      { slug: "json-to-excel", when: "A colleague wants an API response or export as a real Excel file they can open, filter and share." },
       { slug: "rss-to-json", when: "A blog, podcast or changelog publishes an RSS or Atom feed and your code wants its items as JSON." },
       { slug: "json-to-xml", when: "A legacy system, SOAP service or feed format requires XML and your data is in JSON." },
       { slug: "xml-to-json", when: "You received XML (a feed, a config or a SOAP response) and want to read or process it as JSON." },
@@ -264,16 +267,18 @@ export const categoryPages: Record<string, CategoryPage> = {
     title: "Code Formatters – Beautify JS, TypeScript, CSS and More",
     h1: "Code Formatters and Minifiers",
     metaDescription:
-      "Beautify HTML, JavaScript, TypeScript, CSS, SQL, PHP, Java, Vue, Angular and more, validate and preview HTML, or minify HTML and CSS.",
+      "Beautify HTML, JavaScript, TypeScript, CSS, SQL, PHP, Java, Vue and more, compile SCSS and LESS to CSS, validate and preview HTML, or minify HTML and CSS.",
     intro: [
       "Code is written to be read but shipped to be small. These tools go both ways: the formatters turn cramped or minified code into consistently indented source, and the minifiers strip comments and whitespace from HTML and CSS before deployment.",
-      "The HTML, JavaScript, TypeScript, CSS, Markdown, GraphQL, Vue, Angular, LWC, MDX, Flow and Handlebars formatters run Prettier 3, the formatter most JavaScript projects use, so the output matches what your team's tooling produces; PHP and Java use Prettier's plugins for those languages, and SQL uses the sql-formatter library with 15 dialects. Each one parses the code first and reports syntax errors with a line and column.",
+      "The HTML, JavaScript, TypeScript, CSS, Markdown, GraphQL, Vue, Angular, LWC, MDX, Flow and Handlebars formatters run Prettier 3, the formatter most JavaScript projects use, so the output matches what your team's tooling produces; PHP and Java use Prettier's plugins for those languages, and SQL uses the sql-formatter library with 15 dialects. The SCSS and LESS compilers run the official Dart Sass and Less.js compilers. Each one parses the code first and reports syntax errors with a line and column.",
     ],
     picks: [
       { slug: "html-formatter", when: "A page, template or email is minified or badly indented, including the CSS and JavaScript inside it." },
       { slug: "javascript-formatter", when: "You have minified, pasted or inconsistently indented JavaScript or JSX to read or clean up." },
       { slug: "typescript-formatter", when: "You want Prettier formatting for TypeScript or TSX without setting up a project." },
       { slug: "css-formatter", when: "A stylesheet, SCSS or LESS file is on one line or badly indented and you need to read or edit it." },
+      { slug: "scss-to-css", when: "You want to see the CSS a Sass mixin, loop or nested rule produces, or need plain CSS without a build step." },
+      { slug: "less-to-css", when: "A Bootstrap 3 theme or older project is written in LESS and you need the compiled CSS or want to debug a variable." },
       { slug: "markdown-formatter", when: "A README or docs page has mixed list markers, ragged tables or inconsistent headings." },
       { slug: "graphql-formatter", when: "A GraphQL query copied from a network log or code is on one line and you want to see its structure." },
       { slug: "vue-formatter", when: "A Vue single-file component needs its template, script and styles formatted the way Prettier does in your project." },
