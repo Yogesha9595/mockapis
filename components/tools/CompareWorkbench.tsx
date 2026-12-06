@@ -45,6 +45,9 @@ export default function CompareWorkbench({ slug, trackUsage = false }: { slug: s
 
   if (!definition?.second) return null
   const second = definition.second
+  // Two-input tools that aren't comparisons (schema + data) name their own result and verb
+  const noun = second.result?.noun ?? "differences"
+  const verb = second.result?.verb ?? "compare"
 
   /* Analytics: tool slug + action name only — never the input or output */
   const track = (action: string) => {
@@ -78,7 +81,7 @@ export default function CompareWorkbench({ slug, trackUsage = false }: { slug: s
     setRight(second.sample)
     setNames({ left: null, right: null })
     setOutput("")
-    setFeedback({ kind: "info", message: `Example loaded. Press ${definition.primary.label} to see the differences.` })
+    setFeedback({ kind: "info", message: `Example loaded. Press ${definition.primary.label} to see the ${noun}.` })
   }
 
   const swap = () => {
@@ -120,9 +123,9 @@ export default function CompareWorkbench({ slug, trackUsage = false }: { slug: s
     track("copy")
     try {
       await navigator.clipboard.writeText(output)
-      setFeedback({ kind: "success", message: "Differences copied to clipboard." })
+      setFeedback({ kind: "success", message: `${noun[0].toUpperCase()}${noun.slice(1)} copied to clipboard.` })
     } catch {
-      setFeedback({ kind: "error", message: "Your browser blocked clipboard access. Select the differences and copy them manually." })
+      setFeedback({ kind: "error", message: `Your browser blocked clipboard access. Select the ${noun} and copy ${second.result ? "it" : "them"} manually.` })
     }
   }
 
@@ -131,7 +134,7 @@ export default function CompareWorkbench({ slug, trackUsage = false }: { slug: s
     const url = URL.createObjectURL(new Blob([output], { type: "text/plain;charset=utf-8" }))
     const a = document.createElement("a")
     a.href = url
-    a.download = downloadFileName({ sourceName: names.left, slug, action: "diff", extension: output.startsWith("--- ") ? "diff" : "txt" })
+    a.download = downloadFileName({ sourceName: names.left, slug, action: second.result ? "result" : "diff", extension: output.startsWith("--- ") ? "diff" : "txt" })
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -157,7 +160,7 @@ export default function CompareWorkbench({ slug, trackUsage = false }: { slug: s
           <>
             <Button size="sm" variant="ghost" icon={<FileUp className="h-4 w-4" />} onClick={() => fileRefs[side].current?.click()}>
               <span className="sr-only sm:not-sr-only">Upload</span>
-              <span className="sr-only"> {isLeft ? "original" : "changed"} file</span>
+              <span className="sr-only"> {second.result ? label : isLeft ? "original" : "changed"} file</span>
             </Button>
             <input
               ref={fileRefs[side]}
@@ -202,9 +205,11 @@ export default function CompareWorkbench({ slug, trackUsage = false }: { slug: s
         <Button variant="ghost" icon={<Sparkles className="h-4 w-4" />} onClick={loadExample}>
           Load example
         </Button>
-        <Button variant="ghost" icon={<ArrowLeftRight className="h-4 w-4" />} onClick={swap} disabled={!left && !right}>
-          Swap sides
-        </Button>
+        {!second.result && (
+          <Button variant="ghost" icon={<ArrowLeftRight className="h-4 w-4" />} onClick={swap} disabled={!left && !right}>
+            Swap sides
+          </Button>
+        )}
         <Button variant="ghost" icon={<Eraser className="h-4 w-4" />} onClick={clearAll} disabled={!left && !right && !output && !feedback}>
           Clear
         </Button>
@@ -216,7 +221,7 @@ export default function CompareWorkbench({ slug, trackUsage = false }: { slug: s
 
       <p className="mb-3 hidden text-xs text-muted sm:block">
         Tip: press <kbd className="rounded border border-border bg-surface px-1 font-mono">Ctrl</kbd>+
-        <kbd className="rounded border border-border bg-surface px-1 font-mono">Enter</kbd> to compare.
+        <kbd className="rounded border border-border bg-surface px-1 font-mono">Enter</kbd> to {verb}.
       </p>
 
       <div aria-live="polite" className={feedback ? "mb-4" : undefined} data-testid="feedback">
@@ -246,7 +251,7 @@ export default function CompareWorkbench({ slug, trackUsage = false }: { slug: s
           </>
         }
       >
-        <DiffView text={output} placeholder={`Press ${definition.primary.label} to see the differences here.`} />
+        <DiffView text={output} placeholder={`Press ${definition.primary.label} to see the ${noun} here.`} />
       </ToolPanel>
     </div>
   )

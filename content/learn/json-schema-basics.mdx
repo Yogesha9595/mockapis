@@ -4,7 +4,7 @@ description: "Learn JSON Schema step by step: types, properties, required fields
 date: "2026-12-06"
 category: "Data Formats"
 keywords: ["json schema", "json schema tutorial", "json schema example", "json schema required", "additionalProperties", "json schema ref", "json schema draft 2020-12", "validate json against schema"]
-tools: ["json-validator", "json-formatter", "json-compare"]
+tools: ["json-schema-validator", "json-validator", "json-compare"]
 faqs:
   - q: "What is the difference between JSON validation and JSON Schema validation?"
     a: "Checking that text is valid JSON only confirms the syntax: brackets, quotes and commas. JSON Schema validation checks the data itself: that the right fields exist, have the right types and stay within allowed values."
@@ -29,9 +29,9 @@ faqs:
 
 </KeyTakeaways>
 
-<ToolCTA slug="json-validator">
+<ToolCTA slug="json-schema-validator">
 
-Before checking data against a schema, make sure both are valid JSON. Paste either one to find syntax errors with their line and column.
+Paste a schema and a JSON document to check one against the other. Every failing field is listed with its path and the rule that rejected it, and nothing leaves your browser.
 
 </ToolCTA>
 
@@ -152,6 +152,6 @@ JSON Schema shows up in many places once you look for it:
 - **Editor support**: VS Code reads a `$schema` reference, or a schema mapping in its settings, and offers autocomplete and inline errors for JSON and YAML configuration files.
 - **Code generation**: tools generate TypeScript types, Go structs or Python models from a schema, keeping code and validation in step.
 
-Popular validators include Ajv for JavaScript, `jsonschema` for Python and networknt's json-schema-validator for Java. Whichever you use, start small: describe the required fields and their types first, add `additionalProperties: false` once the shape is stable, and write tests with both valid and invalid examples.
+To try a schema without installing anything, paste it with a sample payload into our [JSON Schema Validator](/tools/json-schema-validator); it supports draft-04 through 2020-12 and enforces formats. In code, popular validators include Ajv for JavaScript, `jsonschema` for Python and networknt's json-schema-validator for Java. Whichever you use, start small: describe the required fields and their types first, add `additionalProperties: false` once the shape is stable, and write tests with both valid and invalid examples.
 
 When a schema check fails because the JSON itself is broken, the problem is syntax rather than structure. [Common JSON errors](/learn/common-json-errors) covers those, and [What is JSON?](/learn/what-is-json) explains the data types a schema builds on. To spot what changed between a payload that passes and one that fails, compare them in our [JSON Compare tool](/tools/json-compare).

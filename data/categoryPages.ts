@@ -34,6 +34,7 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "json-validator", when: "A parser rejects your JSON and you need the exact line, column and reason, such as a trailing comma or single quotes." },
       { slug: "json-minify", when: "You want the smallest valid JSON for a request body, an environment variable or a fixture file." },
       { slug: "json-sorter", when: "Two JSON files hold the same data with keys in a different order, and you want a diff that shows only real changes." },
+      { slug: "json-schema-validator", when: "An API or config file has a JSON Schema, and you want to know which fields of a payload break it before you send or deploy it." },
       { slug: "json-compare", when: "You have two API responses or config versions and need a list of exactly which values changed, by path." },
     ],
     faq: [

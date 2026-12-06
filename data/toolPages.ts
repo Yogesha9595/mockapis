@@ -3735,6 +3735,100 @@ export const toolPages: Record<string, ToolPageContent> = {
     related: ["json-compare", "text-sort", "word-counter", "text-case-converter"],
   },
 
+  "json-schema-validator": {
+    title: "JSON Schema Validator – Check JSON Against a Schema",
+    h1: "JSON Schema Validator",
+    metaDescription:
+      "Validate JSON data against a JSON Schema in your browser. Supports draft-04, draft-07, 2019-09 and 2020-12, checks formats and lists each error with its path.",
+    intro:
+      "Paste a schema and the JSON data it describes to see whether they match, with every failing field listed by its path.",
+    about: [
+      "A JSON Schema states which fields a document must have, their types and their allowed values. This validator checks a payload against such a schema and reports each failure with two paths: where the problem is in your data, and which schema rule rejected it.",
+      "Errors that only repeat a more specific failure, such as \"property does not match schema\" above a type error, are left out, so the list shows what to fix. Validation uses the open-source @cfworker/json-schema library, loaded only on this page, and nothing you paste leaves the browser.",
+    ],
+    howTo: [
+      "Paste your schema into the JSON Schema box on the left.",
+      "Paste the document to check into the JSON data box, or upload a .json file into either side.",
+      "Press Validate.",
+      "Fix the fields listed in the result, starting from the top, and validate again until it reports Valid.",
+    ],
+    formats: [
+      "Schema: a JSON object (or true or false). The draft is taken from $schema: draft-04, draft-06, draft-07, 2019-09 or 2020-12. Without $schema, 2020-12 is used.",
+      "Data: any JSON value, such as an object, an array, a string or a number.",
+      "Output: Valid, or the number of errors followed by each error's data path (a JSON Pointer such as /items/2/price), its message and the schema keyword that failed.",
+      "The format keyword is enforced for email, date, date-time, time, uri, uuid, ipv4, ipv6, hostname and other common formats.",
+    ],
+    limitations: [
+      "Only references inside the schema itself, such as #/$defs/address, can be resolved. Schemas published at other URLs are never fetched; paste their definitions into $defs instead.",
+      "Draft-03 and custom vocabularies or keywords aren't supported. Unknown keywords are ignored, as the specification requires.",
+      "Error messages come from the validation library and are in English. At most 100 errors are listed.",
+      "Checking that the JSON itself parses happens first; for detailed syntax help, use the JSON Validator.",
+    ],
+    examples: [
+      {
+        title: "A sign-up payload with five problems",
+        note: "Each failing rule is listed once: a minimum, a format, an enum, uniqueItems and a field that additionalProperties forbids.",
+        input: "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"id\": {\n      \"type\": \"integer\",\n      \"minimum\": 1\n    },\n    \"email\": {\n      \"type\": \"string\",\n      \"format\": \"email\"\n    },\n    \"plan\": {\n      \"enum\": [\n        \"free\",\n        \"pro\",\n        \"team\"\n      ]\n    },\n    \"tags\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"uniqueItems\": true\n    }\n  },\n  \"required\": [\n    \"id\",\n    \"email\"\n  ],\n  \"additionalProperties\": false\n}",
+        input2: "{\n  \"id\": 0,\n  \"email\": \"ada.example.com\",\n  \"plan\": \"enterprise\",\n  \"tags\": [\n    \"beta\",\n    \"beta\"\n  ],\n  \"nickname\": \"Ada\"\n}",
+        output:
+          "Invalid: 5 errors.\n\n1. /id: 0 is less than 1.\n   Schema: /properties/id/minimum\n2. /email: String does not match format \"email\".\n   Schema: /properties/email/format\n3. /plan: Instance does not match any of [\"free\",\"pro\",\"team\"].\n   Schema: /properties/plan/enum\n4. /tags: Duplicate items at indexes 0 and 1.\n   Schema: /properties/tags/uniqueItems\n5. (root): Property \"nickname\" is not allowed (additionalProperties is false).\n   Schema: /additionalProperties\n\nChecked with JSON Schema 2020-12 (from $schema).",
+      },
+      {
+        title: "A draft-07 config that passes",
+        note: "The $schema URI selects draft-07. Valid data gives a single line, and the draft used is shown above the result.",
+        input: "{\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"port\": {\n      \"type\": \"integer\",\n      \"minimum\": 1,\n      \"maximum\": 65535\n    },\n    \"host\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"host\"\n  ]\n}",
+        input2: "{ \"host\": \"localhost\", \"port\": 8080 }",
+        output: "Valid: the JSON data matches the schema.",
+      },
+    ],
+    errors: [
+      {
+        message:
+          "The schema refers to \"#/definitions/user\", which it doesn't define. Only references inside the schema (such as #/$defs/name) can be resolved; remote URLs are never fetched.",
+        cause: "A $ref points to a definition that is missing, misspelled or kept in another file.",
+        fix: "Add the definition under $defs (or definitions in draft-07) and check the spelling of the $ref value.",
+        verifyWith: '{"$ref": "#/definitions/user"}',
+        verifyWith2: "{}",
+      },
+      {
+        message: "A schema must be a JSON object (or true or false).",
+        cause: "The left box holds data, such as an array, instead of a schema, or the two boxes were filled the wrong way round.",
+        fix: "Put the schema on the left and the data on the right.",
+        verifyWith: '["free", "pro"]',
+        verifyWith2: '"free"',
+      },
+      {
+        message: "JSON Schema draft-03 is not supported. Use draft-04 or later.",
+        cause: "The schema declares the 2010 draft-03 meta-schema, whose required and type rules work differently.",
+        fix: "Move required lists out of each property into an array on the object, then set $schema to draft-04 or later.",
+        verifyWith: '{"$schema": "http://json-schema.org/draft-03/schema#"}',
+        verifyWith2: "1",
+      },
+    ],
+    faq: [
+      {
+        question: "Which JSON Schema draft should I write?",
+        answer:
+          "Use 2020-12 for new schemas; it is the current version and the one OpenAPI 3.1 is built on. Draft-07 is still widespread in older tools, and this validator handles both.",
+      },
+      {
+        question: "Why does data with extra fields pass?",
+        answer:
+          "Objects accept fields that their schema doesn't list unless you set additionalProperties to false. With allOf or other combined schemas, use unevaluatedProperties: false instead.",
+      },
+      {
+        question: "What do the two paths in each error mean?",
+        answer:
+          "The first is where the problem is in your data, as a JSON Pointer: /tags/2 is the third tag. The Schema path shows the rule that failed, such as /properties/tags/uniqueItems.",
+      },
+      {
+        question: "Is my schema or data uploaded anywhere?",
+        answer:
+          "Neither leaves your device. Parsing and validation happen in this browser tab, and even remote $ref URLs are never requested.",
+      },
+    ],
+    related: ["json-validator", "json-formatter", "json-compare", "yaml-to-json"],
+  },
   "json-compare": {
     title: "JSON Compare – Diff Two JSON Documents by Path",
     h1: "JSON Compare",

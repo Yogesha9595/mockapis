@@ -26,6 +26,7 @@ import { compareText } from "./diff"
 import { compareJson } from "./jsonDiff"
 import { REGEX_FLAGS, replaceRegex, testRegex } from "./regex"
 import { explainCron } from "./cron"
+import { validateJsonSchema } from "./jsonSchema"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
@@ -82,7 +83,17 @@ export type ToolDefinition = {
    * changed right). The page then uses the compare workbench and shows the
    * result as a coloured diff below both inputs.
    */
-  second?: { label: string; placeholder: string; sample: string }
+  second?: {
+    label: string
+    placeholder: string
+    sample: string
+    /**
+     * Set for two-input tools that aren't comparisons (e.g. schema + data):
+     * the result's name and the action verb replace "differences" and "compare",
+     * and the inputs can't be swapped.
+     */
+    result?: { noun: string; verb: string }
+  }
   /** "regex" layout: replacement loaded with the example */
   replacementSample?: string
 }
@@ -530,6 +541,38 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     accept: ".xml,.svg,.rss,.atom,application/xml,text/xml,text/plain",
   },
 
+
+  "json-schema-validator": {
+    primary: { label: "Validate", run: (schema, _o, data) => validateJsonSchema(schema, data ?? "") },
+    inputLabel: "JSON Schema",
+    outputLabel: "Validation result",
+    inputLanguage: "json",
+    outputLanguage: "plaintext",
+    inputPlaceholder: '{ "type": "object", "required": ["id"] }',
+    sample: JSON.stringify(
+      {
+        $schema: "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
+        properties: {
+          id: { type: "integer", minimum: 1 },
+          email: { type: "string", format: "email" },
+          plan: { enum: ["free", "pro", "team"] },
+          tags: { type: "array", items: { type: "string" }, uniqueItems: true },
+        },
+        required: ["id", "email"],
+        additionalProperties: false,
+      },
+      null,
+      2,
+    ),
+    second: {
+      label: "JSON data",
+      placeholder: '{ "id": 1 }',
+      sample: JSON.stringify({ id: 0, email: "ada.example.com", plan: "enterprise", tags: ["beta", "beta"], nickname: "Ada" }, null, 2),
+      result: { noun: "validation result", verb: "validate" },
+    },
+    accept: ".json,application/json,application/schema+json",
+  },
 
   /* ---------------- ESCAPERS ---------------- */
   "html-escape": {
