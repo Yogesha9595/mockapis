@@ -103,6 +103,7 @@ export const categoryPages: Record<string, CategoryPage> = {
     ],
     picks: [
       { slug: "json-to-csv", when: "You need an API response or export in Excel or Google Sheets, one row per object." },
+      { slug: "csv-viewer", when: "You received a CSV export and want to read, sort or search it as a table without opening a spreadsheet program." },
       { slug: "csv-to-json", when: "You have a spreadsheet export and need an array of objects for code, fixtures or an import script." },
       { slug: "json-to-xml", when: "A legacy system, SOAP service or feed format requires XML and your data is in JSON." },
       { slug: "xml-to-json", when: "You received XML (a feed, a config or a SOAP response) and want to read or process it as JSON." },

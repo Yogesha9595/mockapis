@@ -6,6 +6,7 @@ import { ToolLayout } from "@/components/tools/ToolLayout"
 import ToolWorkbench from "@/components/tools/ToolWorkbench"
 import CompareWorkbench from "@/components/tools/CompareWorkbench"
 import RegexWorkbench from "@/components/tools/RegexWorkbench"
+import TableWorkbench from "@/components/tools/TableWorkbench"
 import { Card } from "@/components/ui/Card"
 import Badge from "@/components/ui/Badge"
 import { liveToolLinks, toolCategories, categoryHref, type ToolLink } from "@/data/tools"
@@ -81,6 +82,8 @@ export default function ToolPage({ slug, category, content }: ToolPageProps) {
       >
         {definition?.layout === "regex" ? (
           <RegexWorkbench slug={slug} trackUsage={content.trackUsage === true} />
+        ) : definition?.layout === "table" ? (
+          <TableWorkbench slug={slug} trackUsage={content.trackUsage === true} />
         ) : definition?.second ? (
           <CompareWorkbench slug={slug} trackUsage={content.trackUsage === true} />
         ) : (

@@ -3910,6 +3910,92 @@ export const toolPages: Record<string, ToolPageContent> = {
     ],
     related: ["markdown-formatter", "html-formatter", "html-escape", "html-minify"],
   },
+  "csv-viewer": {
+    title: "CSV Viewer – Open CSV Files as a Sortable Table Online",
+    h1: "CSV Viewer",
+    metaDescription:
+      "View a CSV file as a table in your browser: sort any column, filter rows, detect comma, semicolon, tab or pipe delimiters, and copy the view as a Markdown table.",
+    intro:
+      "Paste or upload a CSV and read it as a clean table: click a heading to sort, type to filter, copy the result as Markdown.",
+    about: [
+      "A CSV export is hard to read as raw text and slow to open in a spreadsheet just to check a few rows. This viewer parses the file as you type, shows it as a table with row numbers, and keeps quoted fields, commas inside quotes and line breaks inside cells intact.",
+      "Columns that only hold numbers are aligned right and sort numerically, so 9 comes before 10 and 1,000; text columns sort naturally, so item2 comes before item10. The rows you filter and sort can be copied as a GitHub Markdown table or downloaded as a new CSV.",
+    ],
+    howTo: [
+      "Paste CSV into the box, or upload a .csv, .tsv or .txt file.",
+      "Check the summary: the number of rows and columns and the delimiter that was detected. Change the delimiter or the header option if it guessed wrong.",
+      "Click a column heading to sort ascending, again for descending, and a third time to restore the file order.",
+      "Type in Filter rows to keep only rows containing that text, then copy the view as Markdown or download it as .md or .csv.",
+    ],
+    formats: [
+      "Input: RFC 4180 CSV with comma, semicolon, tab or pipe delimiters. Quoted fields may contain the delimiter, doubled quotes and line breaks, and a leading byte order mark is ignored.",
+      "The first row is used as column names unless you switch that off; empty names become Column 1, Column 2 and so on.",
+      "Number detection accepts integers, decimals, thousands separators (1,234.5), exponents and percentages.",
+      "Markdown output escapes | and turns line breaks inside cells into <br>. CSV output uses commas and quotes only the fields that need it.",
+    ],
+    limitations: [
+      "Files up to 5 MB can be uploaded. The table shows the first 1,000 matching rows, while copy and download include all of them.",
+      "Decimal commas, as in 3,50, are treated as text, so such columns sort alphabetically rather than numerically.",
+      "Dates are sorted as text. ISO dates (2026-12-01) sort correctly; formats such as 01/12/2026 don't.",
+      "The viewer is read-only: to change values, edit the CSV text above the table.",
+    ],
+    examples: [
+      {
+        title: "Semicolon-separated sales figures",
+        note: "The semicolon is detected automatically, Q1 and Q2 are recognised as numeric and right-aligned, and the empty Q1 cell stays empty. The output shown is the Markdown table that Copy produces.",
+        input: "Region;Q1;Q2\nNorth;1200;1350\nSouth;980;1105\nWest;;870",
+        output: "| Region | Q1 | Q2 |\n| --- | ---: | ---: |\n| North | 1200 | 1350 |\n| South | 980 | 1105 |\n| West |  | 870 |",
+      },
+      {
+        title: "A quoted name and an extra field",
+        note: "The comma inside quotes stays part of the name. The second data row has a third field, so the viewer adds a Column 3 heading and reports the uneven row.",
+        input: "name,role\n\"Lovelace, Ada\",Engineer\nTuring,Mathematician,extra",
+        output: "| name | role | Column 3 |\n| --- | --- | --- |\n| Lovelace, Ada | Engineer |  |\n| Turing | Mathematician | extra |",
+      },
+    ],
+    errors: [
+      {
+        message: 'A quoted field that starts on line 3 is never closed with ".',
+        cause: "A field opens with a double quote that is never closed, often because a quote inside the text wasn't doubled.",
+        fix: 'Close the quote, and write a quote inside a quoted field as two quotes: "a ""quoted"" word".',
+        verifyWith: 'sku,name\nA1,Mug\nA2,"Mug, blue',
+      },
+      {
+        message: "Paste CSV data or upload a .csv file first.",
+        cause: "The input is empty or only holds blank lines.",
+        fix: "Paste the file's text, or use Upload file to read it from your computer.",
+        verifyWith: "\n\n",
+      },
+      {
+        message: "All the data shows up in a single column",
+        cause: "The delimiter wasn't detected, usually because the first line has no delimiter or uses a different one from the rest of the file.",
+        fix: "Choose the delimiter yourself in the Delimiter option.",
+      },
+    ],
+    faq: [
+      {
+        question: "Is my CSV file uploaded to a server?",
+        answer:
+          "The file is read by your browser with the File API and parsed in this tab. It never leaves your device, which makes the viewer safe for customer lists and other private exports.",
+      },
+      {
+        question: "Why are the numbers in a column sorted like text?",
+        answer:
+          "A column only sorts numerically when every non-empty cell is a number. A single value such as n/a or a currency symbol makes it a text column; remove those values or filter them out first.",
+      },
+      {
+        question: "How do I open a semicolon-separated CSV from Excel?",
+        answer:
+          "Paste or upload it as it is. Excel uses semicolons in countries where the comma is the decimal separator, and the viewer detects that from the first line.",
+      },
+      {
+        question: "Can I turn the CSV into a Markdown table?",
+        answer:
+          "Yes: Copy Markdown copies the current view as a GitHub table, with numeric columns right-aligned, ready for a README, issue or wiki page.",
+      },
+    ],
+    related: ["csv-to-json", "json-to-csv", "json-to-tsv", "html-to-markdown"],
+  },
   "json-compare": {
     title: "JSON Compare – Diff Two JSON Documents by Path",
     h1: "JSON Compare",

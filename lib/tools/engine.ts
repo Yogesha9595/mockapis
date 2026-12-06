@@ -28,6 +28,7 @@ import { REGEX_FLAGS, replaceRegex, testRegex } from "./regex"
 import { explainCron } from "./cron"
 import { validateJsonSchema } from "./jsonSchema"
 import { htmlToMarkdown } from "./htmlToMarkdown"
+import { csvToMarkdownTable, type DelimiterOption } from "./csvView"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
@@ -72,7 +73,7 @@ export type ToolDefinition = {
    * "editor" = the JSON tool layout: one labelled main button, secondary actions
    * set apart, results and errors with line and column. Omitted = the standard layout.
    */
-  layout?: "editor" | "regex"
+  layout?: "editor" | "regex" | "table"
   /** Text of the main button, when it differs from the primary action's label ("editor" layout) */
   buttonLabel?: string
   /** Show a valid/invalid verdict instead of an output editor ("editor" layout) */
@@ -504,6 +505,41 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     accept: ".json,application/json,text/plain",
   },
 
+  "csv-viewer": {
+    primary: {
+      label: "Markdown table",
+      run: (i, o) =>
+        csvToMarkdownTable(i, {
+          delimiter: (typeof o?.delimiter === "string" ? o.delimiter : "auto") as DelimiterOption,
+          header: o?.header !== false,
+        }),
+    },
+    inputLabel: "CSV data",
+    outputLabel: "Table",
+    inputLanguage: "plaintext",
+    outputLanguage: "markdown",
+    inputPlaceholder: "name,email,city\nAda,ada@example.com,London",
+    sample:
+      'id,product,category,price,stock,updated\n1001,Espresso beans 1 kg,Coffee,18.50,42,2026-11-28\n1002,"Filter papers, 100 pack",Accessories,4.20,310,2026-11-30\n1003,Ceramic dripper,Brewing,24.00,0,2026-10-02\n1004,Café au lait mug,Accessories,9.90,76,2026-12-01\n1005,Decaf beans 500 g,Coffee,11.75,18,2026-11-15\n1006,Gooseneck kettle,Brewing,59.00,7,2026-11-20',
+    layout: "table",
+    accept: ".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain",
+    options: [
+      {
+        id: "delimiter",
+        label: "Delimiter",
+        type: "select",
+        choices: [
+          { value: "auto", label: "Auto-detect" },
+          { value: ",", label: "Comma" },
+          { value: ";", label: "Semicolon" },
+          { value: "\t", label: "Tab" },
+          { value: "|", label: "Pipe" },
+        ],
+        default: "auto",
+      },
+      { id: "header", label: "First row is the header", type: "toggle", default: true },
+    ],
+  },
   "html-to-markdown": {
     primary: { label: "Convert to Markdown", run: htmlToMarkdown },
     inputLabel: "HTML",
