@@ -107,6 +107,7 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "json-to-xml", when: "A legacy system, SOAP service or feed format requires XML and your data is in JSON." },
       { slug: "xml-to-json", when: "You received XML (a feed, a config or a SOAP response) and want to read or process it as JSON." },
       { slug: "yaml-to-json", when: "A Kubernetes manifest, Compose file or CI config has to be fed to a JSON tool, API or schema validator." },
+      { slug: "html-to-markdown", when: "Content from a web page, CMS or email needs to move into a README, wiki, docs site or static blog that is written in Markdown." },
       { slug: "json-to-yaml", when: "You have JSON settings or an API response and want a readable config file or Helm values file." },
       { slug: "json-to-tsv", when: "You want to paste JSON rows straight into a spreadsheet, or load them with a database's tab-separated import." },
     ],

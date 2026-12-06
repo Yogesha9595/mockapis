@@ -3829,6 +3829,87 @@ export const toolPages: Record<string, ToolPageContent> = {
     ],
     related: ["json-validator", "json-formatter", "json-compare", "yaml-to-json"],
   },
+  "html-to-markdown": {
+    title: "HTML to Markdown Converter – Clean GitHub Markdown",
+    h1: "HTML to Markdown Converter",
+    metaDescription:
+      "Convert HTML to Markdown in your browser: headings, lists, links, images, code blocks with languages, tables and task lists, with scripts and styles left out.",
+    intro:
+      "Turn a web page, CMS export or email into tidy Markdown that is ready for a README, wiki or static site.",
+    about: [
+      "Paste anything from a single paragraph to a full HTML document. Headings become #, emphasis becomes ** and *, links and images keep their titles, nested lists keep their levels, and <pre> blocks become fenced code with the language taken from a language-xxx class.",
+      "The output follows CommonMark plus the GitHub additions most sites support: tables, ~~strikethrough~~ and task-list checkboxes. Text that would accidentally turn into Markdown, such as a line starting with 1. or a word in *stars*, is escaped so it reads the same after conversion.",
+    ],
+    howTo: [
+      "Paste HTML, or upload an .html file.",
+      "Press Convert to Markdown.",
+      "Check the result; the note lists any elements that were left out, such as scripts or embedded videos.",
+      "Copy the Markdown or download it as a .md file.",
+    ],
+    formats: [
+      "Input: an HTML fragment or a complete document. Unclosed <p>, <li> and table cells are closed the way browsers close them, and comments are ignored.",
+      "Converted: h1–h6, p, br, strong, b, em, i, del, s, code, kbd, pre, a, img, ul, ol (including start), li, task-list checkboxes, blockquote, hr, table with column alignment, and dl as bold terms.",
+      "Output: Markdown with - bullets, numbered lists, fenced code blocks and two trailing spaces for line breaks.",
+      "Elements without a Markdown equivalent (script, style, iframe, video, audio, svg, canvas, form controls) are left out, and their text is not kept.",
+    ],
+    limitations: [
+      "Inline styles, classes and colours are dropped; Markdown has no way to express them.",
+      "Tables become simple GitHub tables. colspan and rowspan are ignored, and block content inside a cell is flattened onto one line.",
+      "Underline, superscript and subscript are written as plain text, because standard Markdown has no syntax for them.",
+      "Relative links and image paths are kept as written, so they only work if the Markdown is published next to the same files.",
+    ],
+    examples: [
+      {
+        title: "Release notes from a CMS",
+        note: "The heading, bold text, link, list, inline code and the bash code block each map to their Markdown form.",
+        input: "<h2>Release 2.4</h2>\n<p>This release adds <strong>dark mode</strong> and fixes <a href=\"https://example.com/issues/42\">a crash on start-up</a>.</p>\n<ul>\n  <li>Faster search</li>\n  <li>New <code>--quiet</code> flag</li>\n</ul>\n<pre><code class=\"language-bash\">npm install app@2.4\n</code></pre>",
+        output: "## Release 2.4\n\nThis release adds **dark mode** and fixes [a crash on start-up](https://example.com/issues/42).\n\n- Faster search\n- New `--quiet` flag\n\n```bash\nnpm install app@2.4\n```",
+      },
+      {
+        title: "A pricing table and a checklist",
+        note: "The align attribute becomes ---: for a right-aligned column, and checked boxes become [x] task items.",
+        input: "<table>\n  <tr><th>Plan</th><th align=\"right\">Price</th></tr>\n  <tr><td>Free</td><td>$0</td></tr>\n  <tr><td>Pro <em>(popular)</em></td><td>$12</td></tr>\n</table>\n<ul>\n  <li><input type=\"checkbox\" checked> Write docs</li>\n  <li><input type=\"checkbox\"> Ship it</li>\n</ul>",
+        output: "| Plan | Price |\n| --- | ---: |\n| Free | $0 |\n| Pro *(popular)* | $12 |\n\n- [x] Write docs\n- [ ] Ship it",
+      },
+    ],
+    errors: [
+      {
+        message: "Nothing to convert: the HTML only contains script and style content, which has no Markdown equivalent.",
+        cause: "The pasted code is a script or stylesheet block, or the page builds its content with JavaScript, so the HTML holds no text yet.",
+        fix: "Copy the rendered page instead: in the browser's developer tools, copy the outer HTML of the element that holds the content.",
+        verifyWith: "<script>render()</script><style>body { margin: 0 }</style>",
+      },
+      {
+        message: "Nothing to convert: the HTML has no text, images or links.",
+        cause: "The input holds only empty elements, such as an empty <div> or a spacer <br>.",
+        fix: "Check that you copied the element with the content, not just its empty wrapper.",
+        verifyWith: "<div><p> </p><br></div>",
+      },
+    ],
+    faq: [
+      {
+        question: "Which Markdown flavour does the output use?",
+        answer:
+          "CommonMark with the GitHub Flavored Markdown extensions for tables, strikethrough and task lists. GitHub, GitLab, most static site generators and documentation tools render it as intended.",
+      },
+      {
+        question: "Why are some characters preceded by a backslash?",
+        answer:
+          "Characters such as *, _, [ and a leading # or 1. would otherwise be read as Markdown formatting. The backslash keeps them as literal text, exactly as they appeared in the HTML.",
+      },
+      {
+        question: "Can I convert a whole web page?",
+        answer:
+          "Yes, paste the full source. The head, scripts, styles and embedded media are skipped, and navigation menus or footers come through as ordinary lists and text that you may want to delete.",
+      },
+      {
+        question: "Does the converter load images or links from my HTML?",
+        answer:
+          "It never does. The HTML is read as text by a built-in parser, so image and script URLs are copied into the Markdown but never requested.",
+      },
+    ],
+    related: ["markdown-formatter", "html-formatter", "html-escape", "html-minify"],
+  },
   "json-compare": {
     title: "JSON Compare – Diff Two JSON Documents by Path",
     h1: "JSON Compare",

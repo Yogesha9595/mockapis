@@ -27,6 +27,7 @@ import { compareJson } from "./jsonDiff"
 import { REGEX_FLAGS, replaceRegex, testRegex } from "./regex"
 import { explainCron } from "./cron"
 import { validateJsonSchema } from "./jsonSchema"
+import { htmlToMarkdown } from "./htmlToMarkdown"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
@@ -501,6 +502,17 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     inputPlaceholder: '{"order": {"@id": "A-1", "item": "Tea"}}',
     sample: '{"order":{"@id":"A-1001","customer":"Ada & Co","items":[{"sku":"TEA-01","qty":2},{"sku":"MUG-07","qty":1}],"gift":true,"note":null}}',
     accept: ".json,application/json,text/plain",
+  },
+
+  "html-to-markdown": {
+    primary: { label: "Convert to Markdown", run: htmlToMarkdown },
+    inputLabel: "HTML",
+    outputLabel: "Markdown",
+    inputLanguage: "html",
+    outputLanguage: "markdown",
+    inputPlaceholder: "<h1>Title</h1>\n<p>Some <strong>bold</strong> text.</p>",
+    sample: '<h2>Release 2.4</h2>\n<p>This release adds <strong>dark mode</strong> and fixes <a href="https://example.com/issues/42">a crash on start-up</a>.</p>\n<ul>\n  <li>Faster search</li>\n  <li>New <code>--quiet</code> flag</li>\n</ul>\n<pre><code class="language-bash">npm install app@2.4\n</code></pre>',
+    accept: ".html,.htm,text/html",
   },
 
   /* ---------------- XML ---------------- */

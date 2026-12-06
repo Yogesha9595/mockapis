@@ -41,6 +41,7 @@ export const tools: Tool[] = [
 { slug:"json-to-tsv", name:"JSON to TSV Converter", description:"Convert a JSON array of objects to tab-separated values for spreadsheets and databases.", category:"converter", status:"live"},
 { slug:"json-to-xml", name:"JSON to XML Converter", description:"Convert JSON to XML, with @keys as attributes and arrays as repeated elements.", category:"converter", status:"live"},
 { slug:"xml-to-json", name:"XML to JSON Converter", description:"Convert XML to JSON, keeping attributes and turning repeated elements into arrays.", category:"converter", status:"live"},
+{ slug:"html-to-markdown", name:"HTML to Markdown Converter", description:"Turn HTML into clean Markdown with headings, lists, links, code blocks and GitHub tables.", category:"converter", status:"live"},
 { slug:"json-to-yaml", name:"JSON to YAML Converter", description:"Convert JSON to clean, readable YAML with 2- or 4-space indentation.", category:"converter", status:"live"},
 { slug:"yaml-to-json", name:"YAML to JSON Converter", description:"Convert YAML, including anchors and multi-document files, to JSON.", category:"converter", status:"live"},
 
