@@ -1,0 +1,136 @@
+---
+title: "Cron Expressions Explained, with Examples"
+description: "How cron expressions work: the five fields, *, ranges, lists and steps, macros like @daily, time zones, the day-of-week trap and common schedules ready to copy."
+date: "2026-12-06"
+category: "Developer Basics"
+keywords: ["cron expression", "cron syntax", "crontab examples", "cron every 5 minutes", "cron schedule format", "crontab guru alternative", "cron time zone", "quartz cron vs unix cron"]
+tools: ["cron-expression-parser", "timestamp-converter"]
+faqs:
+  - q: "What is the cron expression for every 5 minutes?"
+    a: "*/5 * * * * runs at minute 0, 5, 10 and so on up to 55, every hour of every day. Replace 5 with any number that divides 60 evenly to get an even interval."
+  - q: "What is the difference between 0 0 * * * and @daily?"
+    a: "None. @daily, and its alias @midnight, is shorthand for 0 0 * * *, which runs once a day at 00:00 in the cron daemon's time zone."
+  - q: "Why didn't my cron job run?"
+    a: "The most common causes are a different time zone on the server, a command that works in your shell but not in cron's minimal environment (PATH, working directory, missing variables), an unescaped % in the command, and a crontab file without a newline after its last line."
+  - q: "Does GitHub Actions use the same cron syntax?"
+    a: "Yes. The schedule trigger takes standard 5-field cron, always in UTC. Runs can start several minutes late when GitHub is busy, and the shortest supported interval is every 5 minutes."
+---
+
+**Cron** is the scheduler built into Linux and other Unix systems, and its expression format has become the standard way to describe a repeating schedule. The same five fields that run a nightly backup on a server also schedule GitHub Actions workflows, Kubernetes CronJobs, GitLab pipelines and many hosted job services. Once you can read them, you can check any schedule at a glance.
+
+<KeyTakeaways>
+
+- A cron expression has **five fields**: minute, hour, day of month, month and day of week.
+- Each field takes `*` (any), a value, a **list** (`1,15`), a **range** (`9-17`) or a **step** (`*/15`).
+- **Macros** such as `@daily` and `@hourly` are shorthand for common schedules.
+- If both day fields are restricted, a job runs when **either** one matches.
+- Cron runs in the **server's time zone**, which is often UTC.
+
+</KeyTakeaways>
+
+<ToolCTA slug="cron-expression-parser">
+
+Paste any cron expression or crontab line to read it in plain English, see what each field matches and list the next 10 run times in your time zone or UTC.
+
+</ToolCTA>
+
+## The five fields
+
+Every standard cron expression is five fields separated by spaces:
+
+```text
+┌───────── minute (0–59)
+│ ┌─────── hour (0–23)
+│ │ ┌───── day of month (1–31)
+│ │ │ ┌─── month (1–12 or JAN–DEC)
+│ │ │ │ ┌─ day of week (0–7 or SUN–SAT; 0 and 7 are Sunday)
+│ │ │ │ │
+30 2 * * 1-5
+```
+
+Read the example from left to right: minute 30, hour 2, any day of the month, any month, Monday to Friday. In other words, at 02:30 every weekday. The hour uses a 24-hour clock that starts at 0, so midnight is `0` and 11 pm is `23`; there is no hour 24.
+
+In a crontab file, everything after the fifth field is the command to run:
+
+```text
+30 2 * * 1-5 /usr/local/bin/backup.sh
+```
+
+## Special characters: *, lists, ranges and steps
+
+Four building blocks cover nearly every schedule:
+
+- **Asterisk** `*` matches every value of the field. `*` in the hour field means every hour.
+- **List** `,` matches several values: `0,30` in the minute field runs at minute 0 and minute 30.
+- **Range** `-` matches every value between two ends, inclusive: `9-17` in the hour field covers 09:00 to 17:59.
+- **Step** `/` takes every nth value: `*/15` in the minute field means minutes 0, 15, 30 and 45.
+
+They can be combined. `10-50/20` means 10, 30 and 50; `0-30/10,45` means 0, 10, 20, 30 and 45. A step after a single value, such as `5/20`, starts at that value and runs to the end of the field: minutes 5, 25 and 45.
+
+Steps restart at the beginning of each hour, day or month. That is why `*/7` in the minute field doesn't mean "every seven minutes forever": it matches 0, 7, 14 up to 56, and then 0 again only four minutes later. Choose steps that divide the field evenly (2, 3, 4, 5, 6, 10, 12, 15, 20 or 30 for minutes) to get regular intervals.
+
+Month and weekday names are case-insensitive three-letter abbreviations: `JAN`, `FEB`, `MON`, `TUE` and so on. They work in ranges too, so `MON-FRI` is the same as `1-5`.
+
+## Macros: @daily, @hourly and friends
+
+Most cron implementations accept a few shortcuts in place of the five fields:
+
+| Macro | Same as | Runs |
+|---|---|---|
+| `@yearly` or `@annually` | `0 0 1 1 *` | Midnight on 1 January |
+| `@monthly` | `0 0 1 * *` | Midnight on the 1st of each month |
+| `@weekly` | `0 0 * * 0` | Midnight on Sunday |
+| `@daily` or `@midnight` | `0 0 * * *` | Every day at 00:00 |
+| `@hourly` | `0 * * * *` | At minute 0 of every hour |
+| `@reboot` | none | Once, when the cron daemon starts |
+
+Macros are easy to read, but they put every job at the same moment. When many servers run `@daily` jobs at exactly midnight, they all hit shared databases and APIs together. Picking an odd minute, such as `17 3 * * *`, spreads the load.
+
+## The day-of-month and day-of-week trap
+
+This rule catches experienced engineers. When **both** the day-of-month field and the day-of-week field are restricted, cron runs the job on days that match **either** of them, not only days that match both.
+
+So `0 9 1 * MON` does not mean "9 am on the first Monday of the month". It means 9 am on the 1st of every month **and** 9 am on every Monday. If one of the two fields starts with `*`, the usual AND logic applies, which is why `0 9 * * MON` runs only on Mondays.
+
+Standard cron has no way to say "the first Monday". The common workaround is to schedule every Monday and let the command check the date:
+
+```bash
+0 9 * * 1  [ "$(date +\%d)" -le 7 ] && /usr/local/bin/report.sh
+```
+
+The `%` is escaped because cron treats an unescaped `%` in a command as a line break, another classic reason a job silently does nothing. Our [Cron Expression Parser](/tools/cron-expression-parser) flags expressions where both day fields are set, and its run list shows exactly which dates match.
+
+## Time zones and daylight saving
+
+Cron has no time zone in its syntax. It uses the clock of the machine or container running the daemon, and on cloud servers and in Docker images that is usually **UTC**. A job written as `0 9 * * *` by someone in New York runs at 9 am UTC, which is 4 or 5 am in New York depending on the season.
+
+Some implementations can override this. Cronie, the cron found on Fedora, RHEL and similar systems, accepts a `CRON_TZ` line at the top of a crontab. Kubernetes CronJobs have a `timeZone` field, and GitHub Actions schedules always run in UTC. When you need to convert a run time between zones, the [Timestamp Converter](/tools/timestamp-converter) shows any moment in UTC and your local time side by side.
+
+Daylight saving adds two awkward hours a year. In spring, local times such as 02:30 don't exist on the day the clocks jump forward; in autumn, the hour from 01:00 to 01:59 happens twice. Different daemons handle these hours differently, so avoid scheduling important jobs between 01:00 and 03:00 local time, or run the server on UTC.
+
+## Common cron schedules
+
+Copy these and adjust the numbers:
+
+| Expression | Runs |
+|---|---|
+| `* * * * *` | Every minute |
+| `*/5 * * * *` | Every 5 minutes |
+| `0 * * * *` | Every hour, on the hour |
+| `0 */6 * * *` | Every 6 hours: 00:00, 06:00, 12:00, 18:00 |
+| `30 2 * * *` | Every day at 02:30 |
+| `0 9 * * 1-5` | Weekdays at 09:00 |
+| `*/15 9-17 * * 1-5` | Every 15 minutes during office hours on weekdays |
+| `0 0 1 * *` | Midnight on the 1st of every month |
+| `0 0 1 1,4,7,10 *` | Midnight at the start of every quarter |
+| `0 3 * * 0` | Sundays at 03:00 |
+
+Some schedules need two lines. Every 90 minutes, for example, can't be written as one expression, because steps restart every hour; `0 0-21/3 * * *` together with `30 1-22/3 * * *` produces 00:00, 01:30, 03:00 and so on.
+
+## Cron variants: Quartz, Spring and AWS
+
+Not every "cron" is the Unix kind. Java's Quartz scheduler and Spring's `@Scheduled` use six or seven fields, adding **seconds** at the start and an optional **year** at the end, and they require `?` in one of the two day fields. AWS EventBridge uses six fields with a year at the end. These formats also add `L` (last), `W` (nearest weekday) and `#` (nth weekday of the month), which standard cron doesn't understand.
+
+So `0 0 9 ? * MON-FRI` from a Spring application becomes `0 9 * * 1-5` in a crontab: drop the seconds field and replace `?` with `*`. Pasting a Quartz expression into a Linux crontab either fails or, worse, runs on a different schedule, so always check which flavour a system expects.
+
+Finally, remember that cron runs commands with a very small environment. `PATH` is usually just `/usr/bin:/bin`, the working directory is your home directory, and nothing from your shell profile is loaded. Use absolute paths, set the variables a script needs at the top of the crontab, and send output to a log file so that failures leave a trace. For the date formats that end up in those logs, see [Unix timestamps explained](/learn/unix-timestamps-explained).

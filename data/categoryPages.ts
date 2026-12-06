@@ -53,7 +53,7 @@ export const categoryPages: Record<string, CategoryPage> = {
           "Files up to 5 MB can be uploaded, and the tree view stays usable at that size. Very large documents are limited mainly by your browser's memory.",
       },
     ],
-    guides: ["what-is-json", "common-json-errors", "rest-api-design"],
+    guides: ["what-is-json", "json-schema-basics", "common-json-errors"],
   },
 
   escape: {
@@ -201,7 +201,7 @@ export const categoryPages: Record<string, CategoryPage> = {
           "Current dates are about 10 digits in seconds and 13 digits in milliseconds. The timestamp converter detects the unit from the size of the number and tells you which one it assumed.",
       },
     ],
-    guides: ["regex-basics", "jwt-explained", "uuid-versions-explained", "unix-timestamps-explained"],
+    guides: ["cron-expressions-explained", "regex-basics", "jwt-explained", "uuid-versions-explained"],
   },
 
   text: {

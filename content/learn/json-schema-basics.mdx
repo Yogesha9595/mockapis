@@ -1,0 +1,157 @@
+---
+title: "JSON Schema: A Practical Introduction"
+description: "Learn JSON Schema step by step: types, properties, required fields, arrays, enums, formats, $ref and combining schemas, with examples for validating API payloads."
+date: "2026-12-06"
+category: "Data Formats"
+keywords: ["json schema", "json schema tutorial", "json schema example", "json schema required", "additionalProperties", "json schema ref", "json schema draft 2020-12", "validate json against schema"]
+tools: ["json-validator", "json-formatter", "json-compare"]
+faqs:
+  - q: "What is the difference between JSON validation and JSON Schema validation?"
+    a: "Checking that text is valid JSON only confirms the syntax: brackets, quotes and commas. JSON Schema validation checks the data itself: that the right fields exist, have the right types and stay within allowed values."
+  - q: "Which JSON Schema version should I use?"
+    a: "Draft 2020-12 is the current version and the one OpenAPI 3.1 is built on. Older tools may only support draft-07, which is still very common; the main differences are in how arrays, tuples and references are written."
+  - q: "Are extra properties allowed by default?"
+    a: "Yes. An object schema accepts properties it doesn't list unless you add additionalProperties: false (or unevaluatedProperties: false when combining schemas)."
+  - q: "Does the format keyword reject invalid emails or dates?"
+    a: "Not necessarily. In draft 2020-12, format is an annotation by default, and validators only enforce it when asked to. Ajv, for example, needs the ajv-formats plugin. Use pattern or test with your validator if it must be enforced."
+---
+
+**JSON Schema** is a vocabulary for describing what a JSON document should look like. A schema is itself written in JSON, and it says which fields an object must have, what type each value is and what range of values is allowed. Validators in every major language can then check real data against it, which makes JSON Schema the standard way to validate API requests, configuration files and messages between services.
+
+<KeyTakeaways>
+
+- A schema is a **JSON object of keywords** such as `type`, `properties` and `required`.
+- `required` lists fields that must exist; **extra fields are allowed** unless you forbid them.
+- Arrays are described with `items`; fixed lists of values with `enum` or `const`.
+- `$ref` and `$defs` let you **reuse** parts of a schema.
+- `allOf`, `anyOf` and `oneOf` **combine** schemas.
+- The current version is **draft 2020-12**, which OpenAPI 3.1 uses.
+
+</KeyTakeaways>
+
+<ToolCTA slug="json-validator">
+
+Before checking data against a schema, make sure both are valid JSON. Paste either one to find syntax errors with their line and column.
+
+</ToolCTA>
+
+## A first schema
+
+Suppose an API accepts a new user like this:
+
+```json
+{
+  "name": "Ada Lovelace",
+  "email": "ada@example.com",
+  "age": 36
+}
+```
+
+A schema describing that payload looks like this:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "email": { "type": "string", "format": "email" },
+    "age": { "type": "integer", "minimum": 0 }
+  },
+  "required": ["name", "email"]
+}
+```
+
+`$schema` says which version of JSON Schema the document uses. `type` says the data must be an object. `properties` describes each field, and `required` lists the ones that must be present. A payload without `email`, or with `"age": "36"` as a string, fails validation, and a good validator tells you exactly which field and keyword failed.
+
+## Types and basic constraints
+
+The `type` keyword accepts the six JSON types plus `integer`: `string`, `number`, `integer`, `boolean`, `array`, `object` and `null`. It can also take a list, so `"type": ["string", "null"]` allows a string or null, the usual way to express an optional value that may be cleared.
+
+Each type has its own constraints:
+
+- **Strings**: `minLength`, `maxLength` and `pattern`, a regular expression in JavaScript (ECMA-262) syntax. Note that `pattern` is not anchored, so add `^` and `$` to match the whole string.
+- **Numbers**: `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum` and `multipleOf`.
+- **Any type**: `enum` lists the allowed values, as in `"enum": ["draft", "published", "archived"]`, and `const` allows exactly one value.
+
+The `format` keyword names a well-known string format such as `email`, `date-time`, `uri` or `uuid`. In draft 2020-12 it is treated as an annotation unless the validator is configured to enforce it, so don't rely on it alone for security checks.
+
+If you test patterns before putting them in a schema, our [Regex Tester](/tools/regex-tester) uses the same JavaScript regex engine that most JSON Schema validators in the browser and Node.js use.
+
+## Objects: properties, required and additionalProperties
+
+For objects, three keywords do most of the work. `properties` maps each field name to a schema. `required` is an array of field names that must be present. `additionalProperties` controls fields that aren't listed.
+
+That last one surprises people: by default, JSON Schema **allows any extra field**. A typo such as `"emial"` passes validation and is silently ignored by your code. To reject unknown fields, set `"additionalProperties": false`. You can also give it a schema, such as `"additionalProperties": { "type": "string" }`, to allow extra fields only if they are strings, which is useful for maps of labels or headers.
+
+Two more keywords help with object size and keys: `minProperties` and `maxProperties` limit how many fields an object has, and `propertyNames` applies a schema, usually a pattern, to every key.
+
+## Arrays: items, length and uniqueness
+
+In draft 2020-12, `items` gives the schema that every element must match:
+
+```json
+{
+  "type": "array",
+  "items": { "type": "string" },
+  "minItems": 1,
+  "uniqueItems": true
+}
+```
+
+This accepts a non-empty list of distinct strings, such as tags. For tuples, where each position has its own meaning, use `prefixItems`, for example a coordinate pair written as a two-element array. Older drafts used an array form of `items` for this, which is one of the main changes between draft-07 and 2020-12.
+
+`contains` checks that at least one element matches a schema, and `minContains` and `maxContains` set how many must match.
+
+## Reusing schemas with $ref and $defs
+
+Real APIs repeat the same structures: an address appears in a user, an order and an invoice. Define it once in `$defs` and point to it with `$ref`:
+
+```json
+{
+  "$defs": {
+    "address": {
+      "type": "object",
+      "properties": {
+        "street": { "type": "string" },
+        "city": { "type": "string" },
+        "postcode": { "type": "string" }
+      },
+      "required": ["street", "city"]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "billing": { "$ref": "#/$defs/address" },
+    "shipping": { "$ref": "#/$defs/address" }
+  }
+}
+```
+
+The `#/$defs/address` value is a JSON Pointer into the same document. A `$ref` can also point to another file or URL, which is how large APIs split their schemas into reusable pieces. Draft-07 used `definitions` instead of `$defs`; many validators accept both.
+
+## Combining schemas: allOf, anyOf, oneOf and not
+
+Four keywords combine several schemas:
+
+- `allOf`: the data must match **every** schema. Use it to extend a base schema with extra rules.
+- `anyOf`: the data must match **at least one**.
+- `oneOf`: the data must match **exactly one**. Use it for alternatives such as "a card payment or a bank transfer".
+- `not`: the data must **not** match the schema.
+
+`oneOf` is stricter than it looks: if a value happens to match two branches, it fails. Make branches mutually exclusive, typically with a `const` on a discriminating field such as `"type": { "const": "card" }`.
+
+When you combine schemas, `additionalProperties: false` in one branch doesn't know about properties defined in another, and often rejects valid data. Draft 2019-09 added `unevaluatedProperties` to solve this: it rejects only properties that no part of the combined schema described.
+
+## Using JSON Schema in practice
+
+JSON Schema shows up in many places once you look for it:
+
+- **API validation**: frameworks validate request bodies against a schema and return a 400 error listing every problem, which makes [API error handling](/learn/error-handling-in-apis) clearer for clients.
+- **OpenAPI**: version 3.1 uses JSON Schema 2020-12 directly for request and response bodies.
+- **Editor support**: VS Code reads a `$schema` reference, or a schema mapping in its settings, and offers autocomplete and inline errors for JSON and YAML configuration files.
+- **Code generation**: tools generate TypeScript types, Go structs or Python models from a schema, keeping code and validation in step.
+
+Popular validators include Ajv for JavaScript, `jsonschema` for Python and networknt's json-schema-validator for Java. Whichever you use, start small: describe the required fields and their types first, add `additionalProperties: false` once the shape is stable, and write tests with both valid and invalid examples.
+
+When a schema check fails because the JSON itself is broken, the problem is syntax rather than structure. [Common JSON errors](/learn/common-json-errors) covers those, and [What is JSON?](/learn/what-is-json) explains the data types a schema builds on. To spot what changed between a payload that passes and one that fails, compare them in our [JSON Compare tool](/tools/json-compare).
