@@ -58,10 +58,10 @@ export const categoryPages: Record<string, CategoryPage> = {
   },
 
   escape: {
-    title: "Escape and Unescape Tools – HTML, JSON, JavaScript, SQL",
+    title: "Escape and Unescape Tools – HTML, XML, JSON, Java, C#, SQL",
     h1: "String Escapers",
     metaDescription:
-      "Escape and unescape strings for HTML, JSON, JavaScript and SQL. Fix broken quotes, decode \\n and \\u escapes, and double SQL quotes, all in your browser.",
+      "Escape and unescape strings for HTML, XML, JSON, CSV, JavaScript, Java, C# and SQL. Fix broken quotes and decode \\n and \\u escapes, all in your browser.",
     intro: [
       "Every language that wraps text in quotes needs a way to include the quote character itself, and that is what escaping does. The rules differ: HTML uses entities like &amp;, JSON and JavaScript use backslashes, and SQL doubles the single quote. Using the wrong rules is a common source of broken pages, invalid JSON and failed queries.",
       "Each escaper here works in both directions and reports the exact position of anything it can't decode, such as a lone quote or an incomplete \\u escape. All of them keep accented letters and emoji intact, and none sends your text anywhere.",
@@ -71,6 +71,10 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "json-escape", when: "You need to put text with quotes or line breaks inside a JSON string, or read a payload full of backslashes." },
       { slug: "javascript-escape", when: "Text has to go inside a JavaScript string or template literal, or you need to decode \\x and \\u escapes." },
       { slug: "sql-escape", when: "A value with apostrophes, such as O'Brien, has to go inside a SQL string literal." },
+      { slug: "xml-escape", when: "Text with & or < has to go into an XML element or attribute, or you need to decode &amp; and &#233; references." },
+      { slug: "csv-escape", when: "A single value with commas, quotes or line breaks must become a valid CSV field, or you want to unquote one." },
+      { slug: "java-escape", when: "A path, JSON snippet or message has to go inside a Java string literal, or you need to read \\u escapes from Java code." },
+      { slug: "csharp-escape", when: "Text must go into a C# or .NET string, regular or verbatim @\"…\", or you want to decode escapes copied from a debugger." },
     ],
     faq: [
       {

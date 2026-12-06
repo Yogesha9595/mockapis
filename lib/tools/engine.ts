@@ -30,6 +30,7 @@ import { validateJsonSchema } from "./jsonSchema"
 import { htmlToMarkdown } from "./htmlToMarkdown"
 import { csvToMarkdownTable, type DelimiterOption } from "./csvView"
 import { jsonToCode, type CodeLanguage as GenLanguage } from "./jsonToCode"
+import { csharpEscape, csharpUnescape, csharpVerbatim, csvEscape, csvUnescape, javaEscape, javaUnescape, xmlEscape, xmlUnescape } from "./langEscape"
 import { csvToHtml, csvToXml, csvToYaml, xmlToCsv, xmlToYaml, yamlToCsv, yamlToXml } from "./dataConvert"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
@@ -828,6 +829,53 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     inputPlaceholder: "O'Brien",
     sample: "Rock 'n' roll at O'Reilly's café",
     accept: ".txt,.sql,text/plain",
+  },
+  "xml-escape": {
+    ...textInput,
+    primary: { label: "Escape", run: xmlEscape },
+    extra: [{ label: "Unescape", run: xmlUnescape }],
+    inputLabel: "Text or XML-escaped text",
+    outputLabel: "Result",
+    inputPlaceholder: 'Tom & Jerry <"cartoon">',
+    sample: `<note lang="fr">Crème brûlée & "café" < 5€ — it's done ✓</note>`,
+    accept: ".txt,.xml,text/plain,application/xml,text/xml",
+  },
+  "csv-escape": {
+    ...textInput,
+    primary: { label: "Escape", run: (i, o) => csvEscape(i, csvDelimiterOf(o)) },
+    extra: [{ label: "Unescape", run: csvUnescape }],
+    inputLabel: "One value, or one quoted CSV field",
+    outputLabel: "Result",
+    inputPlaceholder: 'Smith, "Jr."',
+    sample: 'Müller, Anna "Annie"\n2nd floor, desk 4 📦',
+    accept: ".txt,.csv,text/plain,text/csv",
+    options: [csvDelimiterOption],
+  },
+  "java-escape": {
+    ...textInput,
+    primary: { label: "Escape", run: (i) => javaEscape(i) },
+    extra: [
+      { label: "Unescape", run: javaUnescape },
+      { label: "Escape (non-ASCII as \\uXXXX)", run: (i) => javaEscape(i, true) },
+    ],
+    inputLabel: "Text or escaped Java string",
+    outputLabel: "Result",
+    inputPlaceholder: 'He said "hi"',
+    sample: 'Path: C:\\Program Files\\App\nGreeting: "Grüß dich" 👋',
+    accept: ".txt,.java,.properties,text/plain",
+  },
+  "csharp-escape": {
+    ...textInput,
+    primary: { label: "Escape", run: csharpEscape },
+    extra: [
+      { label: "Unescape", run: csharpUnescape },
+      { label: 'Escape for verbatim @"…"', run: csharpVerbatim },
+    ],
+    inputLabel: "Text or escaped C# string",
+    outputLabel: "Result",
+    inputPlaceholder: 'C:\\temp\\"new"',
+    sample: 'Log path: C:\\logs\\app.log\n\tStatus: "OK" ✔ – naïve café',
+    accept: ".txt,.cs,text/plain",
   },
   "json-sorter": {
     ...jsonBase,

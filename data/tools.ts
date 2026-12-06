@@ -69,6 +69,10 @@ export const tools: Tool[] = [
 { slug:"html-escape", name:"HTML Escape & Unescape", description:"Escape < > & and quotes as HTML entities, or decode entities back to text.", category:"escape", status:"live"},
 { slug:"json-escape", name:"JSON Escape & Unescape", description:"Escape text for a JSON string (quotes, backslashes, line breaks) or unescape it.", category:"escape", status:"live"},
 { slug:"javascript-escape", name:"JavaScript String Escape", description:"Escape text for JavaScript strings and template literals, or turn escape sequences back into text.", category:"escape", status:"live"},
+{ slug:"xml-escape", name:"XML Escape & Unescape", description:"Escape & < > \" ' as XML entities, or decode entities and &#…; references back to text.", category:"escape", status:"live"},
+{ slug:"csv-escape", name:"CSV Escape & Unescape", description:"Quote a value for a CSV field with doubled quotes (RFC 4180), or unquote a field.", category:"escape", status:"live"},
+{ slug:"java-escape", name:"Java String Escape", description:"Escape text for Java string literals, optionally as \\uXXXX, or decode Java escape sequences.", category:"escape", status:"live"},
+{ slug:"csharp-escape", name:"C# / .NET String Escape", description:"Escape text for regular or verbatim C# strings, or decode \\n, \\x, \\u and \\U escapes.", category:"escape", status:"live"},
 { slug:"sql-escape", name:"SQL String Escape", description:"Escape single quotes for SQL string literals by doubling them, or unescape them.", category:"escape", status:"live"},
 
 /* ---------------- DEVELOPER UTILITIES ---------------- */
@@ -159,7 +163,7 @@ export const toolCategories: ToolCategory[] = [
   { id: "json", name: "JSON Tools", description: "Format, validate, minify and view JSON." },
   { id: "converter", name: "Converters", description: "Convert between JSON, CSV, XML and YAML." },
   { id: "encoding", name: "Encoding Tools", description: "Base64 and URL percent-encoding, both directions." },
-  { id: "escape", name: "Escapers", description: "Escape and unescape strings for HTML, JSON, JavaScript and SQL." },
+  { id: "escape", name: "Escapers", description: "Escape and unescape strings for HTML, XML, JSON, CSV, JavaScript, Java, C# and SQL." },
   { id: "developer", name: "Developer Utilities", description: "UUIDs, JWT decoding and Unix timestamps." },
   { id: "text", name: "Text Tools", description: "Sort lines and count words, characters and sentences." },
   { id: "formatter", name: "Code Formatters", description: "Beautify JavaScript, TypeScript, CSS, Markdown and GraphQL, and minify HTML and CSS." },

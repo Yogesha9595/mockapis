@@ -3224,6 +3224,345 @@ export const toolPages: Record<string, ToolPageContent> = {
      JSON SORTER, HASHES, CASE
      ====================================================================== */
 
+  "xml-escape": {
+    title: "XML Escape & Unescape – Encode &, <, > and Quotes",
+    h1: "XML Escape and Unescape",
+    metaDescription: "Escape text for XML by turning & < > \" ' into &amp; &lt; &gt; &quot; &apos;, or decode XML entities and &#…; references back to characters. Runs locally.",
+    intro: "Make any text safe for XML element content and attribute values, or turn XML entities back into readable characters.",
+    about: [
+      "XML reserves five characters. An ampersand starts an entity and a less-than sign starts a tag, so both must always be escaped in text; quotes must be escaped inside attribute values that use the same quote. This tool replaces all five with the predefined entities &amp;, &lt;, &gt;, &quot; and &apos;, so the result is safe in element text and in either kind of attribute.",
+      "Unescaping does the reverse for the five predefined entities and for numeric character references such as &#233; or &#x1F37A;. Named HTML entities such as &nbsp; or &eacute; are reported as errors, because XML doesn't define them unless a DTD declares them, which is the same reason an XML parser rejects them.",
+    ],
+    howTo: [
+      "Paste the text you want to put into an XML document, or press Load example.",
+      "Press Escape to replace & < > \" and ' with entities.",
+      "To decode, paste the escaped text and press Unescape.",
+      "Copy the result or download it as a text file.",
+    ],
+    formats: [
+      "Escape output: &amp; &lt; &gt; &quot; &apos;; every other character, including accents and emoji, is kept as it is, which is correct for UTF-8 XML documents.",
+      "Unescape input: the five predefined entities plus decimal (&#169;) and hexadecimal (&#xA9;) character references.",
+      "Characters XML 1.0 forbids completely (control characters other than tab, line feed and carriage return) are reported instead of being written out.",
+    ],
+    limitations: [
+      "Named entities from HTML or a DTD, such as &nbsp; or &copy;, are not decoded; replace them with numeric references like &#160; first.",
+      "A bare & that doesn't form an entity is left unchanged by Unescape rather than reported.",
+      "CDATA sections are not created; if you prefer <![CDATA[…]]> over entities, wrap the original text yourself and make sure it contains no ]]>.",
+    ],
+    examples: [
+      {
+        title: "A link with a query string escaped for XML",
+        note: "The ampersand in the URL, both quotes and the angle brackets became entities, so the fragment can be stored as text inside another XML element.",
+        input: "<a href=\"/search?q=salt&pepper\">Salt & pepper</a>",
+        output: "&lt;a href=&quot;/search?q=salt&amp;pepper&quot;&gt;Salt &amp; pepper&lt;/a&gt;",
+      },
+      {
+        title: "Decoding entities and numeric references",
+        note: "&#233; is é and &#x1F37A; is the beer emoji; the predefined entities turned back into &, < and >.",
+        action: "Unescape",
+        input: "Caf&#233; &amp; bar &lt;open&gt; &#x1F37A;",
+        output: "Café & bar <open> 🍺",
+      },
+    ],
+    errors: [
+      {
+        message: "&nbsp; is not defined in XML, which only has &amp; &lt; &gt; &quot; &apos; and numeric references such as &#160; (line 1, column 6).",
+        cause: "The text uses an HTML entity. XML defines only five named entities, so &nbsp; means nothing without a DTD that declares it.",
+        fix: "Replace it with the numeric reference &#160; (or the character itself) and unescape again.",
+      },
+      {
+        message: "U+0007 is a control character that XML 1.0 does not allow, even escaped (line 1, column 5). Remove it or encode the value as Base64.",
+        cause: "The text contains a control character such as BEL (U+0007), often copied from a terminal log or a binary file.",
+        fix: "Delete the character, or Base64-encode the whole value if the bytes must be preserved.",
+        verifyWith: "Bell\u0007 character",
+      },
+      {
+        message: "Enter the text to escape for XML first.",
+        cause: "Escape was pressed with nothing in the input box.",
+        fix: "Paste the text that will go into the XML document first.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "Which characters must be escaped in XML?",
+        answer: "& and < always, in any text. > only inside the sequence ]]>, though escaping it everywhere is common and harmless. Inside attribute values, the quote character used to delimit the value must be escaped too: &quot; for double quotes and &apos; for single quotes.",
+      },
+      {
+        question: "What is the difference between XML and HTML escaping?",
+        answer: "The core is the same, but HTML has hundreds of named entities (&nbsp;, &copy;, &eacute;) that XML lacks. XML also has &apos;, which old HTML 4 did not. Text escaped here works in both; for decoding HTML entities, use the HTML Escape tool instead.",
+      },
+      {
+        question: "Do I need to escape accented letters or emoji?",
+        answer: "No, not in a UTF-8 or UTF-16 XML document, which covers almost every modern file. Only when the document declares an encoding such as ISO-8859-1 must characters outside it be written as references like &#8364; for €.",
+      },
+      {
+        question: "Should I use CDATA or entities?",
+        answer: "Entities work everywhere, including attribute values. CDATA only works in element content and saves escaping a large block of code or markup, but it can't contain the sequence ]]>. For short values, entities are simpler and safer.",
+      },
+    ],
+    related: [
+      "html-escape",
+      "xml-formatter",
+      "xml-validator",
+      "json-escape",
+    ],
+  },
+  "csv-escape": {
+    title: "CSV Escape & Unescape – Quote a Value for a CSV Field",
+    h1: "CSV Escape and Unescape",
+    metaDescription: "Escape a value for a CSV field: wrap it in double quotes and double any quote inside, as RFC 4180 requires. Or unquote a CSV field back to its plain value.",
+    intro: "Turn a value with commas, quotes or line breaks into a correctly quoted CSV field, or decode a quoted field back to the original text.",
+    about: [
+      "A CSV field only needs special treatment when it contains the delimiter, a double quote, a line break, or spaces at either end. Then the whole field is wrapped in double quotes and every quote inside is written twice, so Acme, \"best\" becomes \"Acme, \"\"best\"\"\". This is the rule from RFC 4180 that Excel, Google Sheets, PostgreSQL COPY and Python's csv module all follow.",
+      "Values that don't need quoting are returned unchanged, so the output is always the minimal valid field. Unescape strips the outer quotes and turns doubled quotes back into single ones, and it points to the exact column of a quote that would end the field early.",
+    ],
+    howTo: [
+      "Paste a single value, which may span several lines, or press Load example.",
+      "Choose the delimiter your file uses: comma, semicolon or tab.",
+      "Press Escape to get the CSV field, or Unescape to decode a quoted field.",
+      "Copy the result into your CSV file or the code that writes it.",
+    ],
+    formats: [
+      "Input: one value; the whole box is treated as a single field, including any line breaks.",
+      "Escape output: the value unchanged, or wrapped in \"…\" with inner quotes doubled.",
+      "Unescape input: a quoted field (\"…\") or an unquoted one; spaces and tabs around the quotes are ignored.",
+    ],
+    limitations: [
+      "This handles one field at a time. To convert whole tables, use the CSV to JSON or JSON to CSV converters.",
+      "Spreadsheet formula injection (values starting with =, +, - or @) is not neutralised; prefix such values with a single quote yourself if the file will be opened in Excel.",
+      "Backslash escaping (\\\") used by some MySQL exports is not part of RFC 4180 and is not decoded.",
+    ],
+    examples: [
+      {
+        title: "A company name with a comma and quotes",
+        note: "The comma forces quoting, and each of the two inner quotes was doubled.",
+        input: "Acme, Inc. says \"hello\"",
+        output: "\"Acme, Inc. says \"\"hello\"\"\"",
+      },
+      {
+        title: "Unquoting a field with an inch mark",
+        note: "The outer quotes were removed and the doubled \"\" became one inch mark again.",
+        action: "Unescape",
+        input: "\"12\"\" vinyl, mint\"",
+        output: "12\" vinyl, mint",
+      },
+    ],
+    errors: [
+      {
+        message: "A quote inside a quoted CSV field must be doubled (\"\"); this one ends the field early (line 1, column 11).",
+        cause: "A quote inside a quoted field was written once, so a CSV reader thinks the field ends there.",
+        fix: "Write every quote inside the field twice, or press Escape on the original value to produce the correct field.",
+      },
+      {
+        message: "The field starts with a double quote but has no closing quote at the end.",
+        cause: "Only the opening quote is present, typically because the value was cut off when copied.",
+        fix: "Add the closing quote at the end of the field, or paste the complete value.",
+      },
+      {
+        message: "A quote inside an unquoted CSV field is not allowed; quote the whole field and double the quote (line 1, column 7).",
+        cause: "RFC 4180 lets quotes appear only inside quoted fields; some exporters write them raw, which strict readers reject.",
+        fix: "Wrap the field in quotes and double the inner quote, for example \"size 5\"\" screen\".",
+      },
+      {
+        message: "Enter the value to escape for a CSV field first.",
+        cause: "Escape ran on an empty input box.",
+        fix: "Paste the value you want to put into a CSV cell first.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "When does a CSV value need quotes?",
+        answer: "When it contains the delimiter, a double quote, a line break, or starts or ends with a space. Anything else can be written as it is; quoting it anyway is allowed, but makes files larger.",
+      },
+      {
+        question: "How do I escape a double quote in CSV?",
+        answer: "Double it and wrap the whole field in quotes: She said \"hi\" becomes \"She said \"\"hi\"\"\". Backslashes have no special meaning in standard CSV.",
+      },
+      {
+        question: "Does it work for semicolon-separated files?",
+        answer: "Pick Semicolon as the delimiter. Then a value such as Rue de l'Église; Paris is quoted because of the semicolon, while a value with only commas is left alone, since commas are ordinary characters in that file.",
+      },
+      {
+        question: "How is a multi-line value escaped for CSV?",
+        answer: "It can, as long as the field is quoted. The line break stays inside the quotes, and readers that follow RFC 4180 treat it as part of the value rather than the end of a row.",
+      },
+    ],
+    related: [
+      "csv-to-json",
+      "json-to-csv",
+      "csv-viewer",
+      "sql-escape",
+    ],
+  },
+  "java-escape": {
+    title: "Java String Escape & Unescape – Escape Text for Java",
+    h1: "Java String Escape and Unescape",
+    metaDescription: "Escape text for a Java string literal (quotes, backslashes, \\n, \\t), optionally with non-ASCII as \\uXXXX, or unescape Java escape sequences back to text.",
+    intro: "Turn any text into the content of a Java \"…\" string literal, or decode \\n, \\t, octal and \\u escapes back into plain text.",
+    about: [
+      "Pasting a Windows path, JSON snippet or multi-line message into Java source breaks compilation as soon as it contains a backslash, a double quote or a line break. Escaping writes those as \\\\, \\\" and \\n (plus \\r, \\t, \\b and \\f), and other control characters as \\uXXXX, so the text compiles and prints exactly as it was.",
+      "The second escape mode also writes every non-ASCII character as \\uXXXX, using UTF-16 surrogate pairs for emoji, which keeps source files pure ASCII for build systems with a wrong encoding setting. Unescape understands every Java escape, including \\s from Java 15, octal escapes such as \\101, and the multiple-u form \\uuuu0041 the language allows.",
+    ],
+    howTo: [
+      "Paste the text to embed in Java code, or press Load example.",
+      "Press Escape, or Escape (non-ASCII as \\uXXXX) when the source file must be plain ASCII.",
+      "Paste the result between the double quotes of your string literal.",
+      "To read an escaped string from code or logs, paste its contents and press Unescape.",
+    ],
+    formats: [
+      "Escape output: the inside of a Java string literal, without the surrounding quotes.",
+      "Escapes written: \\\\ \\\" \\n \\r \\t \\b \\f, and \\uXXXX for other control characters (and for non-ASCII in the second mode).",
+      "Unescape input: \\b \\t \\n \\f \\r \\s \\\" \\' \\\\, octal \\0 to \\377, \\uXXXX with one or more u's, and backslash-newline continuations from text blocks.",
+    ],
+    limitations: [
+      "Single quotes are not escaped because they're legal in Java strings; escape them by hand for a char literal.",
+      "The output is for regular string literals; text blocks (\"\"\"…\"\"\") need fewer escapes and keep real line breaks.",
+      "Java processes \\uXXXX before parsing, so \\u000A or \\u0022 written in source code breaks it; this tool therefore never writes those and uses \\n and \\\" instead.",
+    ],
+    examples: [
+      {
+        title: "Accents, euro sign and emoji as \\u escapes",
+        note: "ö, ß and € each became one \\u escape, while the emoji needs two, a UTF-16 surrogate pair.",
+        action: "Escape (non-ASCII as \\uXXXX)",
+        input: "Größe: 5 € 😀",
+        output: "Gr\\u00F6\\u00DFe: 5 \\u20AC \\uD83D\\uDE00",
+      },
+      {
+        title: "Decoding newline, tab, Unicode and octal escapes",
+        note: "\\n and \\t became a real line break and tab, \\u00e9 became é, and the octal escape \\101 is the letter A.",
+        action: "Unescape",
+        input: "Line 1\\nTab\\there \\u00e9\\101",
+        output: "Line 1\nTab\there éA",
+      },
+    ],
+    errors: [
+      {
+        message: "\"\\d\" is not a Java escape sequence; javac rejects it with \"illegal escape character\" (line 1, column 3).",
+        cause: "A Windows path was pasted with single backslashes; \\d is not one of Java's escapes, so the compiler stops.",
+        fix: "Escape the original text first, so each backslash is written as \\\\, or use forward slashes in paths, which Java accepts on Windows.",
+      },
+      {
+        message: "\\u in Java must be followed by exactly 4 hex digits, as in \\u00E9 (line 1, column 4).",
+        cause: "A \\u escape has only three hex digits, so it doesn't name a complete character.",
+        fix: "Pad the code with leading zeros to four digits, for example \\u00e9.",
+      },
+      {
+        message: "Enter the text to put inside a Java string first.",
+        cause: "The text box was empty when Escape was pressed.",
+        fix: "Type or paste the text your Java string should contain.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "How do I write a backslash in a Java string?",
+        answer: "Write two: \"C:\\\\Users\" contains a single backslash. Regular expressions need doubling twice, so the regex \\d is written \"\\\\d\" in Java source.",
+      },
+      {
+        question: "Why would I escape non-ASCII characters as \\uXXXX?",
+        answer: "When javac reads source with the wrong encoding, as happens with some Windows or CI setups without -encoding UTF-8, accented letters turn into garbage. \\u escapes are pure ASCII and compile identically everywhere. Older .properties files needed the same treatment before Java 9.",
+      },
+      {
+        question: "Why does an emoji become two \\u escapes?",
+        answer: "Java strings are UTF-16. Characters above U+FFFF, which includes most emoji, are stored as a surrogate pair of two char values, and each is escaped separately: 😀 becomes \\uD83D\\uDE00.",
+      },
+      {
+        question: "Does it handle Java text blocks?",
+        answer: "Unescape accepts text-block content, including \\s for a kept space and backslash at the end of a line, which joins two lines. Escape always produces regular string literal content, since that works in every Java version.",
+      },
+    ],
+    related: [
+      "javascript-escape",
+      "json-escape",
+      "csharp-escape",
+      "json-to-java",
+    ],
+  },
+  "csharp-escape": {
+    title: "C# String Escape & Unescape – .NET String Literals",
+    h1: "C# / .NET String Escape and Unescape",
+    metaDescription: "Escape text for C# and .NET string literals, regular or verbatim @\"…\", or unescape \\n, \\t, \\x, \\u and \\U escape sequences back to plain text, offline in your browser.",
+    intro: "Turn text into a valid C# string literal, regular or verbatim, or decode C# escape sequences back into the characters they stand for.",
+    about: [
+      "A regular C# string treats a backslash as the start of an escape, so file paths, regular expressions and JSON break as soon as they're pasted between quotes. Escape writes backslashes, quotes and control characters as \\\\, \\\", \\n, \\t, \\0, \\a and friends, producing content you can drop straight into \"…\".",
+      "The verbatim mode produces content for @\"…\" strings instead: backslashes and line breaks stay literal and only double quotes are doubled, which is usually nicer for Windows paths. Unescape handles every C# escape, including the variable-length \\x form, \\u, \\U for emoji and \\e from C# 13.",
+    ],
+    howTo: [
+      "Paste the text you want in C# code, or press Load example.",
+      "Press Escape for a regular \"…\" literal, or Escape for verbatim @\"…\" to keep backslashes as they are.",
+      "Paste the result between the quotes in your code, adding the @ for verbatim output.",
+      "To decode a string copied from code or a debugger, paste it and press Unescape.",
+    ],
+    formats: [
+      "Regular escape output: \\\\ \\\" \\0 \\a \\b \\f \\n \\r \\t \\v, and \\uXXXX for other control characters and line separators.",
+      "Verbatim output: the text with every \" doubled; nothing else changes.",
+      "Unescape input: simple escapes (including \\' and \\e), \\x with 1 to 4 hex digits, \\uXXXX and \\UXXXXXXXX.",
+    ],
+    limitations: [
+      "Unescape reads regular string content; for verbatim content, replace \"\" with \" yourself.",
+      "Interpolated strings ($\"…\") also need { and } doubled, which this tool does not do.",
+      "Raw string literals (\"\"\"…\"\"\", C# 11) need no escaping at all and are not produced.",
+    ],
+    examples: [
+      {
+        title: "A line of code with a path, quotes and a tab",
+        note: "Quotes became \\\", each backslash became \\\\, and the line break and tab became \\n and \\t; the check mark needs no escape.",
+        input: "var path = \"C:\\Users\\Ana\";\nDone\t✓",
+        output: "var path = \\\"C:\\\\Users\\\\Ana\\\";\\nDone\\t✓",
+      },
+      {
+        title: "A Windows path for a verbatim string",
+        note: "For @\"…\" only the quotes around Q3 were doubled; the backslashes in the path stay single.",
+        action: "Escape for verbatim @\"…\"",
+        input: "C:\\Reports\\\"Q3\" summary.xlsx",
+        output: "C:\\Reports\\\"\"Q3\"\" summary.xlsx",
+      },
+    ],
+    errors: [
+      {
+        message: "\"\\g\" is not a C# escape sequence; the compiler reports CS1009 \"Unrecognized escape sequence\" (line 1, column 3).",
+        cause: "A path with single backslashes was pasted into a regular string, and \\g is not an escape C# knows.",
+        fix: "Escape the original path, or put an @ in front of the literal so backslashes are taken literally.",
+      },
+      {
+        message: "\\U in C# needs 8 hex digits for a code point up to 0010FFFF, as in \\U0001F600 (line 1, column 7).",
+        cause: "\\U was given only five hex digits; unlike \\x, it always takes exactly eight.",
+        fix: "Pad the code point with zeros, so U+1F600 is written \\U0001F600, or use the surrogate pair \\uD83D\\uDE00.",
+      },
+      {
+        message: "Enter the text to put inside a C# string first.",
+        cause: "No text was entered before pressing Escape.",
+        fix: "Paste the value your C# string literal should hold.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "What is the difference between \"…\" and @\"…\" in C#?",
+        answer: "In a regular string, a backslash starts an escape sequence. In a verbatim string (@\"…\"), backslashes are ordinary characters and line breaks can be typed directly; the only escape is \"\" for a quote. Verbatim strings are the usual choice for paths and regular expressions.",
+      },
+      {
+        question: "Why is \\x risky in C# strings?",
+        answer: "\\x takes one to four hex digits and stops only at a non-hex character, so \"\\x41BC\" is a single character, not \"A\" followed by BC. This tool never writes \\x when escaping; it uses fixed-length \\u escapes instead.",
+      },
+      {
+        question: "Does this work for VB.NET or F#?",
+        answer: "The regular escapes match F#, which uses the same backslash sequences. VB.NET strings have no backslash escapes at all: only the quote is doubled, so the verbatim output is what VB.NET needs.",
+      },
+      {
+        question: "How do I put an emoji in a C# string?",
+        answer: "Type it directly, since C# source files are UTF-8 by default, or write \\U0001F600 for U+1F600. Both produce the same two UTF-16 chars at run time, so the string's Length is 2.",
+      },
+    ],
+    related: [
+      "java-escape",
+      "json-escape",
+      "javascript-escape",
+      "json-to-csharp",
+    ],
+  },
   "json-sorter": {
     title: "JSON Sorter – Sort JSON Keys Alphabetically Online",
     h1: "JSON Sorter",
