@@ -97,7 +97,7 @@ export default function ToolWorkbench({ slug, trackUsage = false }: { slug: stri
   const [sourceName, setSourceName] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<Feedback>(null)
   const [panel, setPanel] = useState<OpenPanel>(null)
-  const [view, setView] = useState<"text" | "tree">("text")
+  const [view, setView] = useState<"text" | "tree">(definition?.tree ? "tree" : "text")
   const [dragging, setDragging] = useState(false)
   const [verdict, setVerdict] = useState<Verdict | null>(null)
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null)
@@ -239,6 +239,8 @@ export default function ToolWorkbench({ slug, trackUsage = false }: { slug: stri
         setFeedback({ kind: "error", message: result.error, location })
       }
     }
+    // Viewers open on the tree; an action's result is shown in the text tab
+    if (definition.tree) setView("text")
     if (editorLayout) {
       setView("text")
       if (stacked) {
@@ -602,7 +604,7 @@ export default function ToolWorkbench({ slug, trackUsage = false }: { slug: stri
             aria-labelledby={definition.treeView ? `${outputId}-${view}-tab` : undefined}
           >
           {view === "tree" && definition.treeView ? (
-            <JsonTreeView json={input} height={height} notify={(kind, message) => setFeedback({ kind, message })} />
+            <JsonTreeView json={input} source={definition.tree} height={height} notify={(kind, message) => setFeedback({ kind, message })} />
           ) : definition.verdict ? (
             <JsonVerdict verdict={verdict} minHeight={stacked ? 160 : height} prompt={`Press ${primaryText} to check the input.`} onGoToError={goToError} />
           ) : (

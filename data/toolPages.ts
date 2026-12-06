@@ -3563,6 +3563,170 @@ export const toolPages: Record<string, ToolPageContent> = {
       "json-to-csharp",
     ],
   },
+  "xml-viewer": {
+    title: "XML Viewer Online – Collapsible XML Tree and Parser",
+    h1: "XML Viewer",
+    metaDescription: "View XML as a collapsible tree: expand elements, see attributes and repeated elements at a glance, copy any node's path, and pretty-print or show the XML as JSON.",
+    intro: "Open an XML file as a collapsible tree to explore its elements and attributes, then format it or see it as JSON.",
+    about: [
+      "Large XML documents such as SOAP responses, sitemaps, RSS feeds, Maven POMs or exported configs are hard to read as text. This viewer parses the document as you type and shows it as a tree: each element is a node you can expand, attributes appear as @name entries, and elements that repeat under one parent are grouped into a numbered list with their count shown next to them.",
+      "The tree stays responsive on large files because only expanded nodes are drawn. Clicking a node copies its path, Expand all opens every level that fits, and the Formatted XML tab pretty-prints the document with two-space indentation. Show as JSON gives the same structure as JSON text, which is handy when you need to write code against it.",
+    ],
+    howTo: [
+      "Paste XML, upload an .xml, .rss, .svg or .config file, or press Load example; the tree appears immediately.",
+      "Click the arrows, or use the arrow keys, to expand and collapse elements; Expand all opens the whole document.",
+      "Click any node to copy its path, shown in the bar under the tree.",
+      "Press Format XML for an indented copy of the document, or Show as JSON for the structure as JSON text.",
+    ],
+    formats: [
+      "Input: a well-formed XML document, up to 5 MB, typed, pasted, uploaded or loaded from a URL.",
+      "Tree: elements as nodes, attributes as @name, text next to attributes or children as #text, repeated elements as a list with an item count.",
+      "Output tab: the XML re-indented with 2 spaces (Format XML) or the equivalent JSON (Show as JSON).",
+    ],
+    limitations: [
+      "Paths are written in JSONPath style, such as $.orders.order[1][\"@id\"], not as XPath expressions.",
+      "Comments, processing instructions and the DOCTYPE are not shown in the tree, and namespace prefixes are kept as part of element names.",
+      "All values are shown as text, because XML has no data types without a schema.",
+    ],
+    examples: [
+      {
+        title: "A compact config file pretty-printed",
+        note: "The one-line config was indented, and the empty <db> element stayed self-closing with both of its attributes.",
+        input: "<config><db host=\"localhost\" port=\"5432\"/><cache enabled=\"true\">  <ttl>300</ttl></cache></config>",
+        output: "<config>\n  <db host=\"localhost\" port=\"5432\"/>\n  <cache enabled=\"true\">\n    <ttl>300</ttl>\n  </cache>\n</config>",
+      },
+      {
+        title: "An RSS feed's structure as JSON",
+        note: "The two <item> elements became an array, and the version attribute appears as \"@version\", exactly as the tree shows them.",
+        action: "Show as JSON",
+        input: "<rss version=\"2.0\"><channel><title>Dev news</title><item><title>Release 3.1 🚀</title></item><item><title>Security fix</title></item></channel></rss>",
+        output: "{\n  \"rss\": {\n    \"@version\": \"2.0\",\n    \"channel\": {\n      \"title\": \"Dev news\",\n      \"item\": [\n        {\n          \"title\": \"Release 3.1 🚀\"\n        },\n        {\n          \"title\": \"Security fix\"\n        }\n      ]\n    }\n  }\n}",
+      },
+    ],
+    errors: [
+      {
+        message: "Closing tag </nite> does not match <note> opened on line 1 (line 3).",
+        cause: "The closing tag is misspelled, so the parser can't match it with the element it should close. The tree shows the same message.",
+        fix: "Fix the tag name on the line given; names must match exactly, including upper and lower case.",
+        verifyWith: "<note>\n  <to>Ana</to>\n</nite>",
+      },
+      {
+        message: "A document can only have one root element; <b> is a second one (line 1).",
+        cause: "Two elements sit at the top level. XML allows exactly one root element that wraps everything else.",
+        fix: "Wrap the elements in a single parent, such as <items>…</items>.",
+        verifyWith: "<a/><b/>",
+      },
+    ],
+    faq: [
+      {
+        question: "How do I open a large XML file?",
+        answer: "Upload it with Upload file or drag it onto the input; files up to 5 MB are read by your browser. The tree only draws the rows that are visible, so even documents with tens of thousands of elements scroll smoothly. Start with Collapse and open the branches you need.",
+      },
+      {
+        question: "What do @ and #text mean in the tree?",
+        answer: "Entries starting with @ are attributes of the element above them, for example @id. #text holds an element's own text when the element also has attributes or child elements, as in <total currency=\"EUR\">42.50</total>.",
+      },
+      {
+        question: "Is this an XML parser or just a formatter?",
+        answer: "It's a real parser: the document is checked for well-formedness first, and any mismatched tag, unescaped & or second root element is reported with its line number instead of being displayed. Only a well-formed document is turned into a tree.",
+      },
+      {
+        question: "Can I view an XML file from a URL?",
+        answer: "Load URL fetches the file in your browser if the server allows cross-origin requests, then shows it like a pasted document. Many sites block that; in that case download the file and upload it instead.",
+      },
+    ],
+    related: [
+      "xml-formatter",
+      "xml-validator",
+      "xml-to-json",
+      "yaml-viewer",
+    ],
+  },
+  "yaml-viewer": {
+    title: "YAML Viewer Online – Explore YAML as a Collapsible Tree",
+    h1: "YAML Viewer",
+    metaDescription: "View YAML as a collapsible tree with anchors and merge keys resolved. Explore Kubernetes manifests, Compose files and CI configs, copy paths, or format the file.",
+    intro: "Explore a YAML file as a collapsible tree, with anchors, aliases and merge keys already resolved, then format it or view it as JSON.",
+    about: [
+      "Deeply indented YAML, like a Kubernetes manifest, a Helm values file or a GitHub Actions workflow, is easy to misread: one misplaced space moves a key to a different parent. This viewer parses the YAML the way a YAML 1.2 loader does and draws the result as a tree, so you see which mapping each key really belongs to, how many items each list has, and the type of every value.",
+      "Anchors (&name), aliases (*name) and <<: merge keys are resolved before display, which shows what your application will actually receive. Click any node to copy its path, which you can adapt for tools like yq or jq. Format YAML re-indents the file consistently, and Show as JSON prints the resolved data as JSON.",
+    ],
+    howTo: [
+      "Paste YAML, upload a .yaml or .yml file, or press Load example; the tree builds as you type.",
+      "Expand mappings and lists with the arrows or the keyboard, or press Expand all.",
+      "Click a node to copy its path, for example $.spec.containers[0].image.",
+      "Press Format YAML to tidy the indentation, or Show as JSON to see the resolved data.",
+    ],
+    formats: [
+      "Input: YAML 1.2, including comments, block and flow style, anchors, aliases, merge keys and several documents separated by ---.",
+      "Tree: mappings with their key count, lists with their item count, and strings, numbers, booleans and null shown in different colours.",
+      "Output tab: the YAML formatted with 2-space indentation, or the data as JSON with 2-space indentation.",
+    ],
+    limitations: [
+      "Comments are not part of the tree, because a YAML loader discards them; Format YAML keeps them in the text.",
+      "Several documents in one file are shown as a list with one entry per document.",
+      "YAML values JSON can't hold, such as .inf, .nan or binary data, appear as null in the tree.",
+    ],
+    examples: [
+      {
+        title: "Uneven indentation tidied up",
+        note: "The four-space indentation became two spaces, and the padding inside the flow list and after the colons was removed.",
+        input: "server:\n    port:   8080\n    hosts: [ web-1 ,  web-2 ]\n    tls:\n        enabled:    true",
+        output: "server:\n  port: 8080\n  hosts: [web-1, web-2]\n  tls:\n    enabled: true",
+      },
+      {
+        title: "A merge key resolved before display",
+        note: "<<: *defaults copied retries and timeout into production, which is exactly what the tree shows for that key.",
+        action: "Show as JSON",
+        input: "defaults: &defaults\n  retries: 3\n  timeout: 30\nproduction:\n  <<: *defaults\n  region: eu-west-1",
+        output: "{\n  \"defaults\": {\n    \"retries\": 3,\n    \"timeout\": 30\n  },\n  \"production\": {\n    \"retries\": 3,\n    \"timeout\": 30,\n    \"region\": \"eu-west-1\"\n  }\n}",
+      },
+    ],
+    errors: [
+      {
+        message: "All collection items must start at the same column (line 1, column 1).",
+        cause: "A key is written at the indentation of the list items above it, so the parser can't tell whether it belongs to the list or the mapping.",
+        fix: "Indent the key under a list item, or move it out of the list to the same column as items:.",
+        verifyWith: "items:\n  - a\n  b: 1",
+      },
+      {
+        message: "Expected flow sequence to end with ] (line 1, column 7).",
+        cause: "A flow list opened with [ is never closed, so everything after it is read as part of the list.",
+        fix: "Add the closing ] at the end of the list, or rewrite it as a block list with one - item per line.",
+        verifyWith: "key: [unclosed",
+      },
+      {
+        message: "Enter some YAML first.",
+        cause: "Format YAML ran with nothing in the input.",
+        fix: "Paste the YAML file or upload it; the tree fills in as soon as there is text.",
+        verifyWith: "",
+      },
+    ],
+    faq: [
+      {
+        question: "Why does the tree show values my file doesn't contain?",
+        answer: "Those come from aliases or merge keys. The viewer resolves *alias references and <<: merges first, so a key copied from an anchor appears in full under each place that uses it. That is the data your program receives after loading the file.",
+      },
+      {
+        question: "Can I view a Kubernetes manifest with several resources?",
+        answer: "Paste the whole file. Each document separated by --- becomes one item of a list at the root, so a Deployment and a Service in one file appear as items [0] and [1], each expandable on its own.",
+      },
+      {
+        question: "Why is the error in the tree worded differently from the one after Format YAML?",
+        answer: "The tree uses the YAML loader your data would go through, while Format YAML uses the Prettier formatter, and each words its messages in its own way. Both point at the same line, so fixing the problem clears both.",
+      },
+      {
+        question: "Does it change my YAML?",
+        answer: "Viewing never changes the input. Format YAML writes a reformatted copy in the output tab, keeping comments, and you decide whether to copy it back.",
+      },
+    ],
+    related: [
+      "yaml-formatter",
+      "yaml-validator",
+      "yaml-to-json",
+      "xml-viewer",
+    ],
+  },
   "json-sorter": {
     title: "JSON Sorter – Sort JSON Keys Alphabetically Online",
     h1: "JSON Sorter",

@@ -342,6 +342,7 @@ export const categoryPages: Record<string, CategoryPage> = {
     picks: [
       { slug: "yaml-formatter", when: "A manifest, Compose file or CI pipeline fails to load, or its indentation has become inconsistent after edits." },
       { slug: "yaml-validator", when: "A long file has more than one problem and you want the full list of errors, with duplicate keys and broken aliases, before you deploy." },
+      { slug: "yaml-viewer", when: "A manifest or values file is deeply nested and you want to see which parent each key belongs to, with anchors resolved." },
     ],
     faq: [
       {
@@ -376,6 +377,7 @@ export const categoryPages: Record<string, CategoryPage> = {
       { slug: "xml-formatter", when: "You have XML on one line or with messy indentation and want to read its structure." },
       { slug: "xml-minify", when: "You want to strip comments and indentation before sending or storing XML." },
       { slug: "xml-validator", when: "A parser rejects a feed, sitemap or SOAP message and you need every reason, including entities and namespace prefixes." },
+      { slug: "xml-viewer", when: "A large XML document is hard to follow as text and you want to browse its elements and attributes as an expandable tree." },
     ],
     faq: [
       {

@@ -35,6 +35,14 @@ import { csvToHtml, csvToXml, csvToYaml, xmlToCsv, xmlToYaml, yamlToCsv, yamlToX
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
+export type TreeSource = {
+  /** Accessible name of the tree, e.g. "XML tree" */
+  label: string
+  /** Shown while the input is empty */
+  empty: string
+  parse: (input: string) => Promise<{ ok: true; value: unknown } | { ok: false; error: string }>
+}
+
 export type EditorLanguage =
   | "json" | "plaintext" | "html" | "css" | "xml" | "yaml"
   | "javascript" | "typescript" | "scss" | "less" | "markdown" | "graphql"
@@ -73,6 +81,8 @@ export type ToolDefinition = {
   options?: ToolOption[]
   /** Offer a Tree tab that shows the input JSON as a collapsible tree */
   treeView?: boolean
+  /** With treeView: read non-JSON input (XML, YAML) for the Tree tab, which then opens first */
+  tree?: TreeSource
   /**
    * "editor" = the JSON tool layout: one labelled main button, secondary actions
    * set apart, results and errors with line and column. Omitted = the standard layout.
@@ -559,6 +569,46 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     inputPlaceholder: '{"order": {"@id": "A-1", "item": "Tea"}}',
     sample: '{"order":{"@id":"A-1001","customer":"Ada & Co","items":[{"sku":"TEA-01","qty":2},{"sku":"MUG-07","qty":1}],"gift":true,"note":null}}',
     accept: ".json,application/json,text/plain",
+  },
+  "xml-viewer": {
+    primary: { label: "Format XML", run: (i) => formatXml(i) },
+    extra: [{ label: "Show as JSON", run: (i) => xmlToJson(i) }],
+    inputLabel: "XML input",
+    outputLabel: "Formatted XML",
+    inputLanguage: "xml",
+    outputLanguage: "xml",
+    inputPlaceholder: "<catalog>…</catalog>",
+    sample: XML_ROWS_SAMPLE.replace("<orders>", '<?xml version="1.0" encoding="UTF-8"?>\n<orders>'),
+    accept: ".xml,.svg,.rss,.atom,.xsd,.wsdl,.config,application/xml,text/xml,text/plain",
+    treeView: true,
+    tree: {
+      label: "XML tree",
+      empty: "Enter or load XML in the input to see it as a tree.",
+      parse: async (i) => {
+        const r = xmlToJson(i)
+        return r.ok ? { ok: true, value: JSON.parse(r.output) } : r
+      },
+    },
+  },
+  "yaml-viewer": {
+    primary: { label: "Format YAML", run: (i) => formatCode(i, "yaml") },
+    extra: [{ label: "Show as JSON", run: (i) => yamlToJson(i) }],
+    inputLabel: "YAML input",
+    outputLabel: "Formatted YAML",
+    inputLanguage: "yaml",
+    outputLanguage: "yaml",
+    inputPlaceholder: "name: value",
+    sample: YAML_SAMPLE,
+    accept: YAML_ACCEPT,
+    treeView: true,
+    tree: {
+      label: "YAML tree",
+      empty: "Enter or load YAML in the input to see it as a tree.",
+      parse: async (i) => {
+        const r = await yamlToJson(i)
+        return r.ok ? { ok: true, value: JSON.parse(r.output) } : r
+      },
+    },
   },
   "xml-to-csv": {
     primary: { label: "Convert to CSV", run: (i, o) => xmlToCsv(i, csvDelimiterOf(o)) },

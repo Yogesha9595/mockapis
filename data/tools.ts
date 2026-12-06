@@ -124,7 +124,7 @@ export const tools: Tool[] = [
 { slug:"xml-minify", name:"XML Minifier Tool", description:"Remove comments and indentation from XML and check it is well-formed.", category:"xml", status:"live"},
 { slug:"xml-parser", name:"XML Parser Tool", description:"Parse XML data into readable structure.", category:"xml", status:"planned"},
 { slug:"xml-validator", name:"XML Validator", description:"Check that XML is well-formed, with every error and its line number.", category:"xml", status:"live"},
-{ slug:"xml-viewer", name:"XML Viewer Tool", description:"View XML data in structured format.", category:"xml", status:"planned"},
+{ slug:"xml-viewer", name:"XML Viewer", description:"Explore XML as a collapsible tree of elements and attributes, then format it or view it as JSON.", category:"xml", status:"live"},
 
 /* ---------------- YAML TOOLS ---------------- */
 
@@ -132,7 +132,7 @@ export const tools: Tool[] = [
 { slug:"yaml-formatter", name:"YAML Formatter & Validator", description:"Format YAML with consistent indentation and check its syntax, with line numbers.", category:"yaml", status:"live"},
 { slug:"yaml-parser", name:"YAML Parser Tool", description:"Parse YAML data easily.", category:"yaml", status:"planned"},
 { slug:"yaml-validator", name:"YAML Validator", description:"Check YAML syntax and list every error with its line and column.", category:"yaml", status:"live"},
-{ slug:"yaml-viewer", name:"YAML Viewer Tool", description:"View YAML data clearly.", category:"yaml", status:"planned"},
+{ slug:"yaml-viewer", name:"YAML Viewer", description:"Explore YAML as a collapsible tree with anchors and merge keys resolved, then format it.", category:"yaml", status:"live"},
 
 /* ---------------- COLOR / EXTRA ---------------- */
 

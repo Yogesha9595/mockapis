@@ -1,10 +1,11 @@
 "use client"
 
-import { useDeferredValue, useId, useMemo, useRef, useState } from "react"
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react"
 import { ChevronDown, ChevronRight, Copy } from "lucide-react"
 
 import Button from "@/components/ui/Button"
 import { parseJson } from "@/lib/tools/json"
+import type { TreeSource } from "@/lib/tools/engine"
 import { countLabel, expandAllPaths, flattenTree, ROOT_PATH, valuePreview, type TreeRow } from "@/lib/workbench/jsonTree"
 
 const ROW_HEIGHT = 24
@@ -12,6 +13,7 @@ const OVERSCAN = 12
 const INDENT = 16
 
 type Notify = (kind: "success" | "error" | "info", message: string) => void
+type Parsed = { ok: true; value: unknown } | { ok: false; error: string }
 
 /**
  * Collapsible JSON tree for the input text. Only expanded nodes become rows,
@@ -22,9 +24,20 @@ type Notify = (kind: "success" | "error" | "info", message: string) => void
  * the first child, ← collapses or goes to the parent, Home/End, Page Up/Down,
  * Enter copies the path.
  */
-export default function JsonTreeView({ json, height, notify }: { json: string; height: number; notify: Notify }) {
+export default function JsonTreeView({ json, source, height, notify }: { json: string; source?: TreeSource; height: number; notify: Notify }) {
   const deferredJson = useDeferredValue(json)
-  const parsed = useMemo(() => parseJson(deferredJson), [deferredJson])
+  const jsonParsed = useMemo(() => (source ? null : parseJson(deferredJson)), [source, deferredJson])
+  // XML or YAML input: the tool's own parser, which may load its library first
+  const [sourceParsed, setSourceParsed] = useState<{ text: string; result: Parsed } | null>(null)
+  useEffect(() => {
+    if (!source) return
+    let live = true
+    void source.parse(deferredJson).then((result) => live && setSourceParsed({ text: deferredJson, result }))
+    return () => {
+      live = false
+    }
+  }, [source, deferredJson])
+  const parsed: Parsed = jsonParsed ?? (sourceParsed?.text === deferredJson ? sourceParsed.result : { ok: false, error: "Reading…" })
   const treeId = useId()
 
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set([ROOT_PATH]))
@@ -44,7 +57,7 @@ export default function JsonTreeView({ json, height, notify }: { json: string; h
   if (!parsed.ok) {
     return (
       <div style={{ height }} className="overflow-auto p-4 text-sm text-muted" role="status">
-        {json.trim() ? parsed.error : "Enter or load JSON in the input to see it as a tree."}
+        {json.trim() ? parsed.error : (source?.empty ?? "Enter or load JSON in the input to see it as a tree.")}
       </div>
     )
   }
@@ -131,7 +144,7 @@ export default function JsonTreeView({ json, height, notify }: { json: string; h
         ref={scroller}
         role="tree"
         tabIndex={0}
-        aria-label="JSON tree"
+        aria-label={source?.label ?? "JSON tree"}
         aria-activedescendant={activeRow ? rowId(activeIndex) : undefined}
         onKeyDown={onKeyDown}
         onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
