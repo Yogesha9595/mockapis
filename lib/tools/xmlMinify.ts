@@ -50,7 +50,8 @@ function badAmpersand(s: string): number {
   return m ? m.index : -1
 }
 
-export function minifyXmlText(xml: string): { ok: true; output: string } | { ok: false; error: string } {
+/** checkAttributeSyntax: false lets the XML validator report unquoted and value-less attributes in its own error list. */
+export function minifyXmlText(xml: string, { checkAttributeSyntax = true } = {}): { ok: true; output: string } | { ok: false; error: string } {
   if (!xml.trim()) return { ok: false, error: "Enter some XML first." }
 
   const stack: { name: string; line: number; preserve: boolean }[] = []
@@ -136,6 +137,14 @@ export function minifyXmlText(xml: string): { ok: true; output: string } | { ok:
         const attrs = [...outsideValues.matchAll(/([_:\p{L}][-.:_\p{L}\p{M}\p{N}\u00B7]*)\s*=/gu)].map((m) => m[1])
         const dup = attrs.find((a, k) => attrs.indexOf(a) !== k)
         if (dup) return err(`Attribute "${dup}" appears twice in <${name}>`, i)
+        // Unquoted (id=7) and value-less (disabled) attributes are HTML, not XML; report them instead of dropping them
+        if (checkAttributeSyntax) {
+          const body = outsideValues.replace(/\/?\s*>$/, "")
+          const unquoted = /([^\s=/>]+)\s*=(?!\s*"")/.exec(body)
+          if (unquoted) return err(`The value of attribute "${unquoted[1]}" in <${name}> must be in quotes`, i)
+          const bare = /(?:^|\s)([_:\p{L}][-.:_\p{L}\p{M}\p{N}·]*)(?=\s|$)/u.exec(body.replace(/[^\s=]+\s*=\s*""/g, " "))
+          if (bare) return err(`Attribute "${bare[1]}" in <${name}> has no value; XML needs ${bare[1]}="…"`, i)
+        }
         const space = /\bxml:space\s*=\s*["'](preserve|default)["']/.exec(raw)?.[1]
         const preserve = space ? space === "preserve" : preserving()
         out += tidyTag(raw)

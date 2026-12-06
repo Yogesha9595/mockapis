@@ -167,7 +167,7 @@ function scan(input: string): { issues: string[]; summary: Summary } {
 
 export function validateXml(input: string): ToolResult {
   if (!input.trim()) return fail("Paste the XML you want to validate first.")
-  const structure = minifyXmlText(input)
+  const structure = minifyXmlText(input, { checkAttributeSyntax: false }) // attribute syntax is listed with the other errors below
   if (!structure.ok) return fail(`Invalid XML (1 error):\n- ${structure.error}\nChecking stops at the first structural error; fix it and validate again.`)
 
   const { issues, summary } = scan(input)

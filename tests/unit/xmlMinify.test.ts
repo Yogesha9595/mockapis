@@ -1,6 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { minifyXml, minifyXmlText } from "@/lib/tools/xmlMinify"
+import { formatXml, xmlToJson } from "@/lib/tools/xml"
 
 const min = (xml: string) => {
   const r = minifyXmlText(xml)
@@ -65,4 +66,16 @@ test("tool result reports size savings", () => {
     assert.equal(r.output, "<a><b>1</b></a>")
     assert.equal(r.note, "Minified from 20 to 15 bytes (25% smaller).")
   }
+})
+
+test("xml: unquoted and value-less attributes are errors in every XML tool, not dropped", () => {
+  const unquoted = { ok: false, error: 'The value of attribute "id" in <user> must be in quotes (line 2).' }
+  const input = '<users>\n  <user id=7 role="admin">Ana</user>\n</users>'
+  assert.deepEqual(minifyXml(input), unquoted)
+  assert.deepEqual(formatXml(input), unquoted)
+  assert.deepEqual(xmlToJson(input), unquoted)
+  assert.deepEqual(formatXml("<input disabled/>"), { ok: false, error: 'Attribute "disabled" in <input> has no value; XML needs disabled="…" (line 1).' })
+  // valid attribute syntax is untouched: spaces around =, single quotes, = inside a value, namespaces, Unicode names
+  const valid = `<p:x xmlns:p="u" a = "1" b='x y' c="k=v" ü="🚀"/>`
+  assert.deepEqual(minifyXml(valid), { ok: true, output: `<p:x xmlns:p="u" a="1" b='x y' c="k=v" ü="🚀"/>`, note: (minifyXml(valid) as { note?: string }).note })
 })
