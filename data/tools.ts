@@ -37,6 +37,11 @@ export const tools: Tool[] = [
 { slug:"json-compare", name:"JSON Compare (Diff)", description:"Compare two JSON documents and list every changed, added and removed value by path.", category:"json", status:"live"},
 // placeholder: engine returns "Conversion ... initiated (Library required)"
 { slug:"json-to-csv", name:"JSON to CSV Converter", description:"Turn a JSON array of objects into CSV, with nested fields flattened into columns.", category:"converter", status:"live"},
+{ slug:"json-to-typescript", name:"JSON to TypeScript", description:"Generate TypeScript interfaces from a JSON sample, with optional and nested types.", category:"codegen", status:"live"},
+{ slug:"json-to-go", name:"JSON to Go Struct", description:"Generate Go structs with json tags and omitempty from a JSON sample.", category:"codegen", status:"live"},
+{ slug:"json-to-java", name:"JSON to Java", description:"Generate Java records with Jackson annotations from a JSON sample.", category:"codegen", status:"live"},
+{ slug:"json-to-csharp", name:"JSON to C#", description:"Generate C# classes with System.Text.Json attributes from a JSON sample.", category:"codegen", status:"live"},
+{ slug:"json-to-python", name:"JSON to Python", description:"Generate Python dataclasses with type hints from a JSON sample.", category:"codegen", status:"live"},
 { slug:"csv-viewer", name:"CSV Viewer", description:"Open a CSV file as a sortable, filterable table and copy it as a Markdown table.", category:"converter", status:"live"},
 { slug:"csv-to-json", name:"CSV to JSON Converter", description:"Convert CSV with a header row into a JSON array of objects.", category:"converter", status:"live"},
 { slug:"json-to-tsv", name:"JSON to TSV Converter", description:"Convert a JSON array of objects to tab-separated values for spreadsheets and databases.", category:"converter", status:"live"},
@@ -153,6 +158,7 @@ export const toolCategories: ToolCategory[] = [
   { id: "formatter", name: "Code Formatters", description: "Beautify JavaScript, TypeScript, CSS, Markdown and GraphQL, and minify HTML and CSS." },
   { id: "xml", name: "XML Tools", description: "Format and minify XML and check that it is well-formed." },
   { id: "yaml", name: "YAML Tools", description: "Format and validate YAML." },
+  { id: "codegen", name: "Code Generators", description: "Turn a JSON sample into TypeScript, Go, Java, C# or Python types." },
 ]
 
 /* ---------------- WORKING-TOOL CATALOG ---------------- */

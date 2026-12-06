@@ -29,12 +29,14 @@ import { explainCron } from "./cron"
 import { validateJsonSchema } from "./jsonSchema"
 import { htmlToMarkdown } from "./htmlToMarkdown"
 import { csvToMarkdownTable, type DelimiterOption } from "./csvView"
+import { jsonToCode, type CodeLanguage as GenLanguage } from "./jsonToCode"
 import type { ToolResult } from "./types"
 import type { OptionValues, ToolOption } from "@/lib/workbench/options"
 
 export type EditorLanguage =
   | "json" | "plaintext" | "html" | "css" | "xml" | "yaml"
   | "javascript" | "typescript" | "scss" | "less" | "markdown" | "graphql"
+  | "go" | "java" | "csharp" | "python"
 
 export type ToolAction = {
   label: string
@@ -210,6 +212,34 @@ const FLAG_LABELS: Record<(typeof REGEX_FLAGS)[number], string> = {
 }
 
 const textInput = { inputLanguage: "plaintext", outputLanguage: "plaintext", accept: ".txt,text/plain" } as const
+
+/** Sample shared by the JSON → code generators: nesting, an array of objects, an optional field and a null */
+const CODEGEN_SAMPLE = JSON.stringify(
+  {
+    id: 1042,
+    customer: { name: "Ada Lovelace", email: "ada@example.com", vip: true },
+    items: [
+      { sku: "BK-101", title: "Notebook", price: 12.5, quantity: 2 },
+      { sku: "PN-220", title: "Fountain pen", price: 48, quantity: 1, engraving: "A.L." },
+    ],
+    shippedAt: null,
+  },
+  null,
+  2,
+)
+
+function codegenTool(language: GenLanguage, label: string, editorLanguage: EditorLanguage): ToolDefinition {
+  return {
+    primary: { label: `Generate ${label}`, run: (i) => jsonToCode(i, language) },
+    inputLabel: "JSON sample",
+    outputLabel: label,
+    inputLanguage: "json",
+    outputLanguage: editorLanguage,
+    inputPlaceholder: '{ "id": 1, "name": "Ada" }',
+    sample: CODEGEN_SAMPLE,
+    accept: ".json,application/json",
+  }
+}
 
 export const toolDefinitions: Record<string, ToolDefinition> = {
   /* ---------------- JSON ---------------- */
@@ -621,6 +651,13 @@ export const toolDefinitions: Record<string, ToolDefinition> = {
     },
     accept: ".json,application/json,application/schema+json",
   },
+
+  /* ---------------- CODE GENERATORS ---------------- */
+  "json-to-typescript": codegenTool("typescript", "TypeScript interfaces", "typescript"),
+  "json-to-go": codegenTool("go", "Go structs", "go"),
+  "json-to-java": codegenTool("java", "Java records", "java"),
+  "json-to-csharp": codegenTool("csharp", "C# classes", "csharp"),
+  "json-to-python": codegenTool("python", "Python dataclasses", "python"),
 
   /* ---------------- ESCAPERS ---------------- */
   "html-escape": {

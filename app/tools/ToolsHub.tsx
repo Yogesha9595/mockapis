@@ -24,6 +24,7 @@ export default function ToolsHub() {
     developer: "Developer Utilities",
     xml: "XML Tools",
     yaml: "YAML Tools",
+    codegen: "Code Generators",
     text: "Text Tools"
   }
 

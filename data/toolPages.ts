@@ -3996,6 +3996,414 @@ export const toolPages: Record<string, ToolPageContent> = {
     ],
     related: ["csv-to-json", "json-to-csv", "json-to-tsv", "html-to-markdown"],
   },
+  "json-to-typescript": {
+    title: "JSON to TypeScript \u2013 Generate Interfaces from JSON Online",
+    h1: "JSON to TypeScript Converter",
+    metaDescription:
+      "Paste JSON and get TypeScript interfaces: nested objects become named interfaces, missing fields become optional and null values become unions. Free, in your browser.",
+    intro:
+      "Turn an API response or config sample into ready-to-paste TypeScript interfaces, with nested and optional types worked out for you.",
+    about: [
+      "Writing interfaces by hand for a large API response is slow and easy to get wrong. Paste one real response and the converter walks every value: strings, numbers and booleans map to their TypeScript types, nested objects get their own exported interface named after the key, and arrays of objects get a singular item interface, so orders becomes Order[].",
+      "When an array holds several objects, their fields are merged. A field that some items lack is marked optional with ?, a field that is sometimes null becomes T | null, and a field that is only ever null or holds mixed types is typed unknown, which forces a check before use instead of hiding the gap behind any.",
+    ],
+    howTo: [
+      "Paste a JSON object or an array of objects, ideally a real response with every field filled in.",
+      "Press Generate TypeScript interfaces.",
+      "Review fields typed unknown or marked optional; they show where the sample was incomplete.",
+      "Copy the interfaces into a .ts file, or download them, and rename Root to something meaningful.",
+    ],
+    formats: [
+      "Input: JSON text (an object, or an array of objects) up to 5 MB; upload .json files or paste directly.",
+      "Output: one export interface per object shape, with the root first. Keys that aren't valid identifiers, such as e-mail, are quoted.",
+      "Numbers become number, true and false become boolean, arrays become T[], and an empty object becomes Record<string, unknown>.",
+    ],
+    limitations: [
+      "Types come from one sample. A field that is sometimes a string and sometimes a number in real data will only be typed correctly if the sample shows both.",
+      "Date strings stay string; there is no JSON date type to detect reliably.",
+      "Union types of string literals (for example \"active\" | \"invited\") aren't generated, because a sample can't prove that the list of values is complete.",
+    ],
+    examples: [
+      {
+        title: "An order response as interfaces",
+        note: "customer and each element of items become their own interfaces. engraving appears in only one item, so it is optional, and shippedAt is null in the sample, so it is unknown.",
+        input: "{\n  \"id\": 1042,\n  \"customer\": {\n    \"name\": \"Ada Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"vip\": true\n  },\n  \"items\": [\n    {\n      \"sku\": \"BK-101\",\n      \"title\": \"Notebook\",\n      \"price\": 12.5,\n      \"quantity\": 2\n    },\n    {\n      \"sku\": \"PN-220\",\n      \"title\": \"Fountain pen\",\n      \"price\": 48,\n      \"quantity\": 1,\n      \"engraving\": \"A.L.\"\n    }\n  ],\n  \"shippedAt\": null\n}",
+        output: "export interface Root {\n  id: number;\n  customer: Customer;\n  items: Item[];\n  shippedAt: unknown;\n}\n\nexport interface Customer {\n  name: string;\n  email: string;\n  vip: boolean;\n}\n\nexport interface Item {\n  sku: string;\n  title: string;\n  price: number;\n  quantity: number;\n  engraving?: string;\n}",
+      },
+      {
+        title: "An array of users with a nullable field",
+        note: "The root is an array, so Root describes one element. lastLogin is a string in one item and null in the other, which gives string | null.",
+        input: "[\n  { \"id\": 1, \"status\": \"active\", \"lastLogin\": \"2026-12-01T09:30:00Z\" },\n  { \"id\": 2, \"status\": \"invited\", \"lastLogin\": null }\n]",
+        output: "export interface Root {\n  id: number;\n  status: string;\n  lastLogin: string | null;\n}",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON: Expected double-quoted property name in JSON at position 9 (line 1 column 10)",
+        cause: "A trailing comma after the last property. JavaScript object literals allow it, JSON does not.",
+        fix: "Delete the comma before the closing brace, or format the sample with the JSON Formatter to find every such comma.",
+        verifyWith: "{\"id\": 1,}",
+      },
+      {
+        message: "The array holds no objects, so there are no fields to describe. Paste an object, or an array of objects.",
+        cause: "The sample is an array of plain values, such as [1, 2], which TypeScript already describes as number[].",
+        fix: "Paste the object that contains the array, so the converter can name the field that holds it.",
+        verifyWith: "[1, 2]",
+      },
+      {
+        message: "TS2339: Property 'name' does not exist on type 'Root'",
+        cause: "The code reads a field that wasn't present in the sample you pasted, so it is missing from the generated interface.",
+        fix: "Regenerate from a fuller sample, or add the field to the interface by hand as optional.",
+      },
+    ],
+    faq: [
+      {
+        question: "Should I use interface or type for JSON data?",
+        answer:
+          "Either works for plain data shapes. The converter writes interfaces because they read clearly, can be extended with extends, and give clearer error messages in most editors.",
+      },
+      {
+        question: "Why are some fields typed unknown instead of any?",
+        answer:
+          "unknown is the safe choice when the sample can't tell what a value holds: a field that is always null, or that mixes types. TypeScript then makes you narrow it before use, while any would silently allow mistakes.",
+      },
+      {
+        question: "Does it validate the API response at runtime?",
+        answer:
+          "Interfaces exist only at compile time and vanish from the JavaScript output. To check real responses, use a runtime validator such as a JSON Schema, which you can test with our JSON Schema Validator.",
+      },
+      {
+        question: "How are arrays with different objects handled?",
+        answer:
+          "All objects in the array are merged into one interface. Fields present in every element are required, fields present in only some are optional, and conflicting types fall back to unknown.",
+      },
+    ],
+    related: ["json-to-go", "json-schema-validator", "json-formatter", "typescript-formatter"],
+  },
+  "json-to-go": {
+    title: "JSON to Go Struct \u2013 Convert JSON to Golang Structs Online",
+    h1: "JSON to Go Struct Converter",
+    metaDescription:
+      "Convert JSON to Go structs with json tags, omitempty for optional fields, pointers for nullable values and Go-style names like ID and URL, all generated locally.",
+    intro:
+      "Paste JSON and get Go struct definitions with json tags, ready for encoding/json, with idiomatic field names.",
+    about: [
+      "Go needs a struct for every object you unmarshal, and each exported field needs a json tag that maps it back to the original key. The converter writes those structs from a sample: field names are exported and use Go initialisms (userId becomes UserID, apiUrl becomes APIURL), and every field carries the exact key in its tag so encoding/json reads and writes it unchanged.",
+      "Fields missing from some array elements get omitempty, values that are sometimes null become pointers such as *string so a missing value can be told apart from an empty one, whole numbers become int (or int64 when they exceed 32 bits), and columns are aligned the way gofmt would align them.",
+    ],
+    howTo: [
+      "Paste a JSON object, or an array of objects, from the API or file you need to decode.",
+      "Press Generate Go structs.",
+      "Check pointer fields and any fields typed any; they mark nulls or mixed values in the sample.",
+      "Paste the structs into your package and decode with json.Unmarshal or json.NewDecoder.",
+    ],
+    formats: [
+      "Input: JSON text, pasted or uploaded as a .json file of up to 5 MB.",
+      "Output: one type \u2026 struct per object shape, root first, with `json:\"key\"` tags and ,omitempty on optional fields.",
+      "Types: string, bool, int, int64, float64, slices ([]T), pointers for nullable values, any for null-only or mixed fields, and map[string]any for empty objects.",
+    ],
+    limitations: [
+      "The output has no package clause or imports; paste it into an existing file.",
+      "Numbers with a fraction anywhere in the sample make the field float64. Fields typed any decode numbers as float64, which loses precision above 2^53; call UseNumber on the decoder if that matters.",
+      "time.Time isn't used for date strings, because their format varies; change the field type and add parsing if you need it.",
+    ],
+    examples: [
+      {
+        title: "An order payload as Go structs",
+        note: "sku becomes SKU and id becomes ID, following Go naming. engraving is missing from the first item, so its tag gets omitempty, and the null shippedAt becomes any.",
+        input: "{\n  \"id\": 1042,\n  \"customer\": {\n    \"name\": \"Ada Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"vip\": true\n  },\n  \"items\": [\n    {\n      \"sku\": \"BK-101\",\n      \"title\": \"Notebook\",\n      \"price\": 12.5,\n      \"quantity\": 2\n    },\n    {\n      \"sku\": \"PN-220\",\n      \"title\": \"Fountain pen\",\n      \"price\": 48,\n      \"quantity\": 1,\n      \"engraving\": \"A.L.\"\n    }\n  ],\n  \"shippedAt\": null\n}",
+        output: "type Root struct {\n\tID        int      `json:\"id\"`\n\tCustomer  Customer `json:\"customer\"`\n\tItems     []Item   `json:\"items\"`\n\tShippedAt any      `json:\"shippedAt\"`\n}\n\ntype Customer struct {\n\tName  string `json:\"name\"`\n\tEmail string `json:\"email\"`\n\tVip   bool   `json:\"vip\"`\n}\n\ntype Item struct {\n\tSKU       string  `json:\"sku\"`\n\tTitle     string  `json:\"title\"`\n\tPrice     float64 `json:\"price\"`\n\tQuantity  int     `json:\"quantity\"`\n\tEngraving string  `json:\"engraving,omitempty\"`\n}",
+      },
+      {
+        title: "A user array with a nullable timestamp",
+        note: "Because lastLogin is null in one element, it becomes *string: nil when the value is null, a pointer to the text otherwise.",
+        input: "[\n  { \"id\": 1, \"status\": \"active\", \"lastLogin\": \"2026-12-01T09:30:00Z\" },\n  { \"id\": 2, \"status\": \"invited\", \"lastLogin\": null }\n]",
+        output: "type Root struct {\n\tID        int     `json:\"id\"`\n\tStatus    string  `json:\"status\"`\n\tLastLogin *string `json:\"lastLogin\"`\n}",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON: Expected ',' or '}' after property value in JSON at position 17 (line 1 column 18)",
+        cause: "Two properties without a comma between them, common when a sample is assembled by hand.",
+        fix: "Add the missing comma at the reported column and generate again.",
+        verifyWith: "{\"sku\": \"BK-101\" \"qty\": 2}",
+      },
+      {
+        message: "Paste a JSON object or an array of objects; a single string, number, boolean or null has no fields to describe.",
+        cause: "The input is a single value such as a quoted string, so there is no struct to build.",
+        fix: "Paste the full response body that contains the value.",
+        verifyWith: "\"BK-101\"",
+      },
+      {
+        message: "json: cannot unmarshal number into Go struct field Item.price of type int",
+        cause: "The sample only had whole numbers for a field that holds decimals in real data, so the struct uses int.",
+        fix: "Change the field to float64, or regenerate from a sample that includes a decimal value.",
+      },
+    ],
+    faq: [
+      {
+        question: "Why are field names like ID and URL in capitals?",
+        answer:
+          "Go style keeps initialisms in a single case, so a field is UserID rather than UserId. The json tag still holds the original key, so decoding is unaffected.",
+      },
+      {
+        question: "When does the converter use a pointer?",
+        answer:
+          "When a value is null in at least one place in the sample. A pointer is nil for null, while a plain string would turn null into an empty string and lose the difference.",
+      },
+      {
+        question: "What does omitempty do?",
+        answer:
+          "When marshalling, it leaves the field out of the JSON if it holds its zero value. The converter adds it to fields that were missing from some objects, so the output matches the input more closely.",
+      },
+      {
+        question: "Can I generate one struct with nested anonymous structs?",
+        answer:
+          "This converter writes a named struct for each object instead, which is easier to reuse, test and document. You can inline any of them by hand if you prefer.",
+      },
+    ],
+    related: ["json-to-typescript", "json-to-java", "json-formatter", "json-validator"],
+  },
+  "json-to-java": {
+    title: "JSON to Java \u2013 Generate Java Records (POJO) from JSON",
+    h1: "JSON to Java Converter",
+    metaDescription:
+      "Generate Java records from JSON with Jackson @JsonProperty names, List types, boxed optional fields and nested records. A fast JSON to POJO alternative.",
+    intro:
+      "Paste a JSON sample to get Java records with Jackson annotations, nested types and lists, ready for ObjectMapper.",
+    about: [
+      "Mapping JSON to Java usually means writing a class per object with fields, constructors and accessors. Records, available since Java 16, do all of that in one line per field, and Jackson 2.12 and later reads them directly. The converter writes one record for the root and nests the others inside it, so the whole model compiles from a single file.",
+      "Field names become camelCase, and when a name has to change (e-mail, a key such as class that is a Java keyword, or a snake_case key) a @JsonProperty annotation keeps the original key. Whole numbers become int or long depending on their size, decimals become double, and fields that are optional or null in the sample use boxed types such as Integer so they can hold null.",
+    ],
+    howTo: [
+      "Paste the JSON object, or array of objects, that your Java code will read.",
+      "Press Generate Java records.",
+      "Check boxed types and fields typed Object; they come from nulls, missing values or mixed types in the sample.",
+      "Save the code as Root.java (or rename Root), then read data with objectMapper.readValue(json, Root.class).",
+    ],
+    formats: [
+      "Input: JSON text up to 5 MB, typed, pasted or uploaded.",
+      "Output: public records with one component per field, imports for List, Map and JsonProperty only when they are used, and nested records inside the root record.",
+      "Types: String, int, long, double, boolean and their boxed forms, List<T>, Map<String, Object> for empty objects, and Object for unknown values.",
+    ],
+    limitations: [
+      "Records need Java 16 or later. For older versions or frameworks that require setters, convert the records to classes.",
+      "Annotations target Jackson. Gson users should replace @JsonProperty with @SerializedName.",
+      "Dates stay String; switch them to Instant or LocalDate and register the JavaTimeModule if you need date types.",
+    ],
+    examples: [
+      {
+        title: "An order as nested Java records",
+        note: "Customer and Item are nested inside Root. engraving is missing from one item, which leaves it as String, already nullable, while shippedAt is null and becomes Object.",
+        input: "{\n  \"id\": 1042,\n  \"customer\": {\n    \"name\": \"Ada Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"vip\": true\n  },\n  \"items\": [\n    {\n      \"sku\": \"BK-101\",\n      \"title\": \"Notebook\",\n      \"price\": 12.5,\n      \"quantity\": 2\n    },\n    {\n      \"sku\": \"PN-220\",\n      \"title\": \"Fountain pen\",\n      \"price\": 48,\n      \"quantity\": 1,\n      \"engraving\": \"A.L.\"\n    }\n  ],\n  \"shippedAt\": null\n}",
+        output: "import java.util.List;\n\npublic record Root(\n    int id,\n    Customer customer,\n    List<Item> items,\n    Object shippedAt\n) {\n    public record Customer(\n        String name,\n        String email,\n        boolean vip\n    ) {}\n\n    public record Item(\n        String sku,\n        String title,\n        double price,\n        int quantity,\n        String engraving\n    ) {}\n}",
+      },
+      {
+        title: "A list of users read with Jackson",
+        note: "Each array element maps to Root. lastLogin is a String that may be null; to read the whole array, use a TypeReference such as new TypeReference<List<Root>>() {}.",
+        input: "[\n  { \"id\": 1, \"status\": \"active\", \"lastLogin\": \"2026-12-01T09:30:00Z\" },\n  { \"id\": 2, \"status\": \"invited\", \"lastLogin\": null }\n]",
+        output: "public record Root(\n    int id,\n    String status,\n    String lastLogin\n) {}",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON: Expected ',' or '}' after property value in JSON at position 9 (line 1 column 10)",
+        cause: "A // comment in the sample. Java and JavaScript allow comments, but JSON doesn't.",
+        fix: "Remove comments before generating; the YAML to JSON converter can also help when the source is a commented config file.",
+        verifyWith: "{\"id\": 1 // order id\n}",
+      },
+      {
+        message: "The object is empty, so there are no fields to describe.",
+        cause: "The sample is {}, so there are no properties to turn into record components.",
+        fix: "Paste an example that includes every field your code reads.",
+        verifyWith: "{}",
+      },
+      {
+        message: "UnrecognizedPropertyException: Unrecognized field \"discount\" (class Root)",
+        cause: "The real JSON has a field that was absent from the sample, and Jackson fails on unknown properties by default.",
+        fix: "Add the field to the record, or annotate the record with @JsonIgnoreProperties(ignoreUnknown = true).",
+      },
+    ],
+    faq: [
+      {
+        question: "Records or classes: which should I use for JSON?",
+        answer:
+          "Records are immutable and need almost no code, which suits data you read from an API. Use classes when a framework needs a no-argument constructor and setters, as older JPA or form-binding code often does.",
+      },
+      {
+        question: "Why is a field Integer instead of int?",
+        answer:
+          "A primitive int can't be null, so missing or null values would silently become 0. Boxed types keep null, which lets your code tell an absent value apart from a real zero.",
+      },
+      {
+        question: "Does it work with Spring Boot?",
+        answer:
+          "It does: Spring Boot uses Jackson, so the records can be used directly as @RequestBody parameters and return values in controllers.",
+      },
+      {
+        question: "How do I read a JSON array into a list of records?",
+        answer:
+          "Use a TypeReference: objectMapper.readValue(json, new TypeReference<List<Root>>() {}). Jackson can't infer the element type from List.class alone.",
+      },
+    ],
+    related: ["json-to-csharp", "json-to-go", "json-formatter", "json-schema-validator"],
+  },
+  "json-to-csharp": {
+    title: "JSON to C# \u2013 Generate C# Classes from JSON Online",
+    h1: "JSON to C# Class Generator",
+    metaDescription:
+      "Convert JSON to C# classes with System.Text.Json [JsonPropertyName] attributes, nullable reference types, List<T> collections and PascalCase properties.",
+    intro:
+      "Paste JSON and get C# classes with PascalCase properties and JsonPropertyName attributes, ready for JsonSerializer.",
+    about: [
+      "System.Text.Json, built into .NET, maps JSON to classes by property name. JSON keys are usually camelCase while C# properties are PascalCase, so the generator puts a [JsonPropertyName(\"key\")] attribute on every property; deserializing then works without any serializer options, even for keys like e-mail.",
+      "The classes are written for projects with nullable reference types enabled. Properties that are missing or null in the sample get ?, such as string? or int?, while required strings and collections start with an initialiser, = \"\" or = new(), so the compiler raises no warnings. Whole numbers become int or long, decimals double, and empty objects Dictionary<string, object>.",
+    ],
+    howTo: [
+      "Paste a JSON object, or an array of objects, from the API you call.",
+      "Press Generate C# classes.",
+      "Look at nullable properties and object-typed ones; they show where the sample was incomplete.",
+      "Add the classes to your project and call JsonSerializer.Deserialize<Root>(json).",
+    ],
+    formats: [
+      "Input: JSON text up to 5 MB, pasted or uploaded as a file.",
+      "Output: using directives, then one public class per object shape with { get; set; } properties.",
+      "Types: string, int, long, double, bool, List<T>, Dictionary<string, object>, object? for unknown values, and nested classes named after their keys.",
+    ],
+    limitations: [
+      "Attributes target System.Text.Json. With Newtonsoft.Json, replace them with [JsonProperty(\"key\")] from Newtonsoft.Json.",
+      "Money values become double. Change them to decimal for prices and totals to avoid rounding errors.",
+      "Dates stay string; change them to DateTime or DateTimeOffset when the format is ISO 8601, which System.Text.Json parses natively.",
+    ],
+    examples: [
+      {
+        title: "An order model for System.Text.Json",
+        note: "Every property keeps its JSON key in an attribute. engraving is missing from one item, so it is string?, and shippedAt, null in the sample, is object?.",
+        input: "{\n  \"id\": 1042,\n  \"customer\": {\n    \"name\": \"Ada Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"vip\": true\n  },\n  \"items\": [\n    {\n      \"sku\": \"BK-101\",\n      \"title\": \"Notebook\",\n      \"price\": 12.5,\n      \"quantity\": 2\n    },\n    {\n      \"sku\": \"PN-220\",\n      \"title\": \"Fountain pen\",\n      \"price\": 48,\n      \"quantity\": 1,\n      \"engraving\": \"A.L.\"\n    }\n  ],\n  \"shippedAt\": null\n}",
+        output: "using System.Collections.Generic;\nusing System.Text.Json.Serialization;\n\npublic class Root\n{\n    [JsonPropertyName(\"id\")]\n    public int Id { get; set; }\n\n    [JsonPropertyName(\"customer\")]\n    public Customer Customer { get; set; } = new();\n\n    [JsonPropertyName(\"items\")]\n    public List<Item> Items { get; set; } = new();\n\n    [JsonPropertyName(\"shippedAt\")]\n    public object? ShippedAt { get; set; }\n}\n\npublic class Customer\n{\n    [JsonPropertyName(\"name\")]\n    public string Name { get; set; } = \"\";\n\n    [JsonPropertyName(\"email\")]\n    public string Email { get; set; } = \"\";\n\n    [JsonPropertyName(\"vip\")]\n    public bool Vip { get; set; }\n}\n\npublic class Item\n{\n    [JsonPropertyName(\"sku\")]\n    public string Sku { get; set; } = \"\";\n\n    [JsonPropertyName(\"title\")]\n    public string Title { get; set; } = \"\";\n\n    [JsonPropertyName(\"price\")]\n    public double Price { get; set; }\n\n    [JsonPropertyName(\"quantity\")]\n    public int Quantity { get; set; }\n\n    [JsonPropertyName(\"engraving\")]\n    public string? Engraving { get; set; }\n}",
+      },
+      {
+        title: "Users with an optional last login",
+        note: "The generator describes one element; deserialize the array with JsonSerializer.Deserialize<List<Root>>(json). lastLogin is null in one item, so it becomes string?.",
+        input: "[\n  { \"id\": 1, \"status\": \"active\", \"lastLogin\": \"2026-12-01T09:30:00Z\" },\n  { \"id\": 2, \"status\": \"invited\", \"lastLogin\": null }\n]",
+        output: "using System.Text.Json.Serialization;\n\npublic class Root\n{\n    [JsonPropertyName(\"id\")]\n    public int Id { get; set; }\n\n    [JsonPropertyName(\"status\")]\n    public string Status { get; set; } = \"\";\n\n    [JsonPropertyName(\"lastLogin\")]\n    public string? LastLogin { get; set; }\n}",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON: Unexpected token ']' (line 1 column 20)",
+        cause: "A trailing comma after the last array element, as in [\"a\", \"b\",].",
+        fix: "Remove the comma before the closing bracket.",
+        verifyWith: "{\"tags\": [\"a\", \"b\",]}",
+      },
+      {
+        message: "JsonException: The JSON value could not be converted to System.Int32",
+        cause: "The class uses int for a field that sometimes holds a decimal or a numeric string in real responses.",
+        fix: "Change the property to double or decimal, or regenerate from a sample that shows the decimal value.",
+      },
+    ],
+    faq: [
+      {
+        question: "Do I need the JsonPropertyName attributes?",
+        answer:
+          "Not if you set PropertyNameCaseInsensitive or a camelCase naming policy in JsonSerializerOptions. The attributes make each class work with default options and keep keys such as e-mail mapped exactly.",
+      },
+      {
+        question: "Why do some properties end with a question mark?",
+        answer:
+          "With nullable reference types enabled, string? or int? says the value may be null. The generator adds it where the sample had null or the field was missing from some objects.",
+      },
+      {
+        question: "Can I generate records instead of classes?",
+        answer:
+          "This generator writes classes with setters, which work with every serializer setting. Records with positional parameters also deserialize in .NET 5 and later, so you can convert them if you prefer immutable models.",
+      },
+      {
+        question: "Will this work with ASP.NET Core?",
+        answer:
+          "It will. ASP.NET Core uses System.Text.Json by default, so the classes can be used as action parameters and return types without extra configuration.",
+      },
+    ],
+    related: ["json-to-java", "json-to-typescript", "json-formatter", "json-validator"],
+  },
+  "json-to-python": {
+    title: "JSON to Python \u2013 Generate Dataclasses from JSON Online",
+    h1: "JSON to Python Dataclass Generator",
+    metaDescription:
+      "Generate Python dataclasses with type hints from JSON: snake_case fields, Optional for missing values, list[] and nested classes. Free and private.",
+    intro:
+      "Turn a JSON sample into typed Python dataclasses, with snake_case field names and Optional fields worked out for you.",
+    about: [
+      "json.loads gives you nested dictionaries, which offer no autocompletion and no type checking. Dataclasses with type hints fix both: editors complete field names, and mypy or Pyright catch typos and wrong types. The generator writes one @dataclass per object shape, named after its key, and uses list[...] and nested classes for arrays and objects.",
+      "Field names are converted to snake_case and Python keywords get a trailing underscore, with a comment showing the original JSON key whenever the name changed. Fields missing from some objects become Optional[...] = None and move to the end of the class, because dataclasses require fields with defaults to come last.",
+    ],
+    howTo: [
+      "Paste a JSON object or a list of objects, such as an API response.",
+      "Press Generate Python dataclasses.",
+      "Check fields typed Any or Optional; they mark nulls and missing values in the sample.",
+      "Save the code in a module and build objects from parsed JSON, mapping renamed keys as shown in the comments.",
+    ],
+    formats: [
+      "Input: JSON text up to 5 MB, pasted or uploaded.",
+      "Output: imports (from __future__ import annotations, dataclass, and only the typing names used), then one dataclass per object shape.",
+      "Types: str, int, float, bool, list[T], dict[str, Any] for empty objects, Optional[T] for nullable or missing values, and Any for unknown ones.",
+    ],
+    limitations: [
+      "Dataclasses don't convert nested dictionaries for you: Root(**data) leaves customer as a dict. Build nested objects yourself, or use a library such as dacite or Pydantic.",
+      "Renamed fields need their JSON key mapped when you construct the class; the comment on each renamed field shows which key to use.",
+      "The syntax needs Python 3.7 or later, because of the __future__ import that allows list[...] in annotations.",
+    ],
+    examples: [
+      {
+        title: "An order as Python dataclasses",
+        note: "items becomes list[Item]. engraving is missing from one item, so it is Optional[str] = None and moves to the end of Item, and shippedAt is null and becomes Any.",
+        input: "{\n  \"id\": 1042,\n  \"customer\": {\n    \"name\": \"Ada Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"vip\": true\n  },\n  \"items\": [\n    {\n      \"sku\": \"BK-101\",\n      \"title\": \"Notebook\",\n      \"price\": 12.5,\n      \"quantity\": 2\n    },\n    {\n      \"sku\": \"PN-220\",\n      \"title\": \"Fountain pen\",\n      \"price\": 48,\n      \"quantity\": 1,\n      \"engraving\": \"A.L.\"\n    }\n  ],\n  \"shippedAt\": null\n}",
+        output: "from __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom typing import Any, Optional\n\n\n@dataclass\nclass Root:\n    id: int\n    customer: Customer\n    items: list[Item]\n    shipped_at: Any  # JSON key: \"shippedAt\"\n\n\n@dataclass\nclass Customer:\n    name: str\n    email: str\n    vip: bool\n\n\n@dataclass\nclass Item:\n    sku: str\n    title: str\n    price: float\n    quantity: int\n    engraving: Optional[str] = None",
+      },
+      {
+        title: "A user list with a missing login",
+        note: "The list's elements are merged into Root. lastLogin can be null, so it is Optional[str] without a default, and its comment keeps the camelCase key.",
+        input: "[\n  { \"id\": 1, \"status\": \"active\", \"lastLogin\": \"2026-12-01T09:30:00Z\" },\n  { \"id\": 2, \"status\": \"invited\", \"lastLogin\": null }\n]",
+        output: "from __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom typing import Optional\n\n\n@dataclass\nclass Root:\n    id: int\n    status: str\n    last_login: Optional[str]  # JSON key: \"lastLogin\"",
+      },
+    ],
+    errors: [
+      {
+        message: "Invalid JSON: Unexpected token 'N' (line 1 column 16)",
+        cause: "The sample contains NaN, which Python's json.dumps writes by default but strict JSON doesn't allow.",
+        fix: "Replace NaN with null, or dump with allow_nan=False to find such values at the source.",
+        verifyWith: "{\"unit_price\": NaN}",
+      },
+      {
+        message: "TypeError: Root.__init__() got an unexpected keyword argument 'shippedAt'",
+        cause: "Root(**data) passes the original camelCase keys, while the dataclass fields are snake_case.",
+        fix: "Rename the keys before constructing, for example with a small mapping, or keep JSON key names by editing the field names.",
+      },
+    ],
+    faq: [
+      {
+        question: "Dataclass, TypedDict or Pydantic: which should I use?",
+        answer:
+          "Dataclasses come with Python and suit typed in-memory objects. TypedDict keeps plain dictionaries with type hints. Pydantic validates and converts data at runtime, which helps with untrusted input; the generated classes are a good starting point for any of them.",
+      },
+      {
+        question: "Why are field names in snake_case?",
+        answer:
+          "PEP 8, Python's style guide, uses snake_case for attributes. Each renamed field has a comment with its JSON key, so you can map the data in either direction.",
+      },
+      {
+        question: "How do I load JSON into the generated classes?",
+        answer:
+          "Parse with json.loads, rename keys to the snake_case field names, and construct nested classes first: Item(**item) for each item, then Root with the list. Libraries such as dacite do this in one call.",
+      },
+      {
+        question: "Why is there a from __future__ import at the top?",
+        answer:
+          "It makes annotations lazy, so classes can refer to classes defined further down and list[str] works on Python versions before 3.9.",
+      },
+    ],
+    related: ["json-to-typescript", "json-to-go", "json-formatter", "json-schema-validator"],
+  },
   "json-compare": {
     title: "JSON Compare – Diff Two JSON Documents by Path",
     h1: "JSON Compare",

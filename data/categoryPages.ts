@@ -283,6 +283,42 @@ export const categoryPages: Record<string, CategoryPage> = {
     guides: ["rest-api-design", "what-is-api", "api-testing-tools"],
   },
 
+  codegen: {
+    title: "JSON to Code – TypeScript, Go, Java, C# and Python Types",
+    h1: "JSON to Code Generators",
+    metaDescription:
+      "Generate typed models from a JSON sample: TypeScript interfaces, Go structs, Java records, C# classes and Python dataclasses, with optional and nested types.",
+    intro: [
+      "Every typed language needs a model before it can read JSON safely, and writing those models by hand for a large API response takes time and invites typos. These generators read one JSON sample and write the types for you, with nested objects as separate named types and arrays of objects reduced to a single item type.",
+      "All five share the same inference rules: fields missing from some array items become optional, values that are sometimes null become nullable, whole numbers and decimals merge into a floating-point type, and anything the sample can't settle is typed as unknown, any or Object rather than guessed. Each language then follows its own conventions, from Go initialisms and json tags to Jackson annotations, System.Text.Json attributes and snake_case dataclass fields.",
+    ],
+    picks: [
+      { slug: "json-to-typescript", when: "A frontend or Node.js project consumes an API and you want interfaces for autocompletion and compile-time checks." },
+      { slug: "json-to-go", when: "A Go service decodes JSON with encoding/json and needs structs with matching tags." },
+      { slug: "json-to-java", when: "A Java or Spring Boot application reads JSON with Jackson and you want compact records instead of hand-written POJOs." },
+      { slug: "json-to-csharp", when: "A .NET or ASP.NET Core project deserializes JSON with System.Text.Json." },
+      { slug: "json-to-python", when: "A Python script or service works with JSON and you want typed dataclasses instead of nested dictionaries." },
+    ],
+    faq: [
+      {
+        question: "How accurate are types generated from a single JSON sample?",
+        answer:
+          "As accurate as the sample. Use a real response with every field filled in, and an array with several items when lists vary. Fields typed unknown, any or Object show exactly where the sample didn't contain enough information.",
+      },
+      {
+        question: "Is my JSON sent to a server to generate the code?",
+        answer:
+          "No. Parsing and code generation run in your browser, so API responses containing customer data or tokens stay on your machine.",
+      },
+      {
+        question: "Can I generate types from a JSON Schema instead of a sample?",
+        answer:
+          "These tools infer types from example data. A schema describes rules that one example can't show, such as allowed values; to check data against a schema, use the JSON Schema Validator.",
+      },
+    ],
+    guides: ["what-is-json", "json-schema-basics", "rest-api-design"],
+  },
+
   yaml: {
     title: "YAML Tools – Format, Validate and Convert YAML Online",
     h1: "YAML Tools",

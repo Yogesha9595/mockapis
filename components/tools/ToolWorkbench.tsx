@@ -45,6 +45,10 @@ const FILE_EXTENSION: Record<EditorLanguage, string> = {
   less: "less",
   markdown: "md",
   graphql: "graphql",
+  go: "go",
+  java: "java",
+  csharp: "cs",
+  python: "py",
 }
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
