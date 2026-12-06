@@ -112,6 +112,8 @@ A **JSON Web Token** is a signed, self-contained token. The server can verify it
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzEyMyIs...
 ```
 
+When a request with a token is rejected, decoding the token is usually the fastest way to see why: [how to decode a JWT](/learn/decode-jwt) shows what to compare, and the [API integration debugging checklist](/learn/fix-api-integration-errors) covers the other causes of a 401 or 403.
+
 <Figure caption="Token-based authentication: log in once, then send the token with every request.">
 <Sequence actors="Client,Auth server,API" title="JWT bearer token flow">
 <Msg from="Client" to="Auth server">POST /login (credentials)</Msg>

@@ -1,0 +1,231 @@
+---
+title: "Fix API Integration Errors: A Debug Checklist"
+description: "A step-by-step checklist for failing API calls: read the failure message, then fix 401, 403, 404, 415, 422, 429 and 5xx errors, CORS, timeouts, TLS and bad JSON."
+date: "2026-12-06"
+category: "API Design"
+keywords: ["fix api integration errors", "api integration errors", "api failure message", "api error handling", "api call failing", "debug api request", "cors error fix", "unexpected token < in json", "api 401 unauthorized fix", "api 429 too many requests", "fetch failed econnrefused", "api troubleshooting checklist"]
+tools: ["json-validator", "json-formatter", "jwt-decoder", "url-encoder", "url-parser", "json-compare"]
+faqs:
+  - q: "How do I fix an API integration error?"
+    a: "Start with the facts: the HTTP status code, the response body and any request ID. Reproduce the call outside your app with curl or an API client, then compare the failing request with a working example from the API's documentation, header by header and field by field. Most integration errors are a wrong URL or environment, missing or expired credentials, a wrong Content-Type, or a request body that doesn't match the schema."
+  - q: "What does an API failure message usually tell me?"
+    a: "The status code says which side failed (4xx means the request was rejected, 5xx means the server failed), and the body says why. Well-designed APIs return a machine-readable code, a human-readable message, the field that failed validation and a request or trace ID you can give to the provider's support team."
+  - q: "Why do I get Unexpected token '<' when parsing an API response?"
+    a: "Your code called JSON.parse on an HTML page, usually an error page, a login redirect or a 404 page from a proxy. Log the status code and the first few hundred characters of the raw body before parsing, and check the URL, the authentication and the Accept header."
+  - q: "How do I fix a CORS error when calling an API?"
+    a: "CORS is enforced by the browser, so the fix is on the server: it must send Access-Control-Allow-Origin for your origin and answer the OPTIONS preflight. If you don't control the API, call it from your own backend instead of the browser. Disabling CORS in your browser only hides the problem on your machine."
+  - q: "Should I retry failed API requests?"
+    a: "Retry only errors that can succeed later: 429, 502, 503, 504 and network timeouts, with exponential backoff, jitter and a retry limit, honouring Retry-After when the server sends it. Don't retry 400, 401, 403, 404 or 422; the same request will fail the same way. Retry POST requests only when the API supports idempotency keys."
+---
+
+To **fix an API integration error**, work from evidence instead of guesses: capture the **status code**, the **response body** and the **request ID**, then **reproduce the call outside your application** and compare it with a request that is known to work. Almost every failure lands in one of five buckets: the **request never arrived** (network, DNS, TLS, CORS), it was **rejected as unauthenticated or forbidden** (401/403), it was **malformed** (400/415/422), it was **throttled** (429), or the **server failed** (5xx). This checklist walks through each bucket in the order that finds the cause fastest.
+
+<KeyTakeaways>
+
+- **Read the failure message first.** Log the status, the headers and the raw body *before* parsing it.
+- **Reproduce with curl** or an API client. If curl works and your app doesn't, diff the two requests.
+- **4xx = fix your request.** 5xx = retry with backoff or contact the provider with the request ID.
+- **CORS errors are fixed on the server**, or by calling the API from your backend, never by disabling browser security.
+- Most bugs are **environment mix-ups**: staging keys on the production URL, an expired token, or the wrong base path.
+
+</KeyTakeaways>
+
+## Step 1: capture the full failure message
+
+An exception such as `Request failed` or `fetch failed` is a symptom, not a cause. Before changing anything, record:
+
+1. The **method and full URL**, including the query string.
+2. The **request headers** you actually sent (with secrets redacted) and the body.
+3. The **status code** and **response headers**, especially `Content-Type`, `WWW-Authenticate`, `Retry-After` and any request ID header such as `X-Request-Id`.
+4. The **raw response body**, as text.
+
+Most client code throws away exactly this information. A wrapper that keeps it makes every later step easier:
+
+```js
+async function callApi(url, options = {}) {
+  const res = await fetch(url, options)
+  const text = await res.text()                 // read as text first
+  if (!res.ok) {
+    const err = new Error(`${options.method ?? "GET"} ${url} → ${res.status}`)
+    err.status = res.status
+    err.requestId = res.headers.get("x-request-id")
+    err.body = text.slice(0, 2000)              // enough to see the real message
+    throw err
+  }
+  return text ? JSON.parse(text) : null
+}
+```
+
+If the body is JSON, paste it into a [JSON formatter](/tools/json-formatter) to read nested error details. Many APIs return an array of field errors that is easy to miss on one line.
+
+## Step 2: reproduce the request outside your app
+
+Copy the request as curl (browser dev tools: **Network → right-click → Copy as cURL**) and run it from a terminal:
+
+```bash
+curl -i https://api.example.com/v1/orders?status=open \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json"
+```
+
+The `-i` flag prints the status line and headers. Now there are two outcomes:
+
+<Table>
+<thead><tr><th>Result</th><th>Meaning</th><th>Next step</th></tr></thead>
+<tbody>
+<tr><td>curl fails the same way</td><td>The request itself is wrong, or the API is failing</td><td>Use the status code sections below</td></tr>
+<tr><td>curl works, your app fails</td><td>Your app sends something different</td><td>Diff the two requests: headers, body, URL encoding, base URL</td></tr>
+</tbody>
+</Table>
+
+To compare two request bodies, or a working response with a failing one, use [JSON Compare](/tools/json-compare). It ignores key order and shows exactly which fields differ.
+
+## Step 3: identify the failure from the status code
+
+<Figure caption="A quick triage of a failing API call. Network errors have no status code at all.">
+<Flow title="Where did the request fail?">
+<Step title="No response">DNS, TLS, timeout, CORS</Step>
+<Step title="401 / 403">credentials or permissions</Step>
+<Step title="400 / 415 / 422">request format or data</Step>
+<Step title="404 / 405">URL, version or method</Step>
+<Step title="429 / 5xx">wait, retry or escalate</Step>
+</Flow>
+</Figure>
+
+<Table>
+<thead><tr><th>Status</th><th>Most common integration cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>400 Bad Request</td><td>Invalid JSON, a missing required field, a wrong type</td><td>Validate the body and compare it with the documented schema</td></tr>
+<tr><td>401 Unauthorized</td><td>Missing, expired or malformed credentials</td><td>Check the Authorization header format and the token's exp</td></tr>
+<tr><td>403 Forbidden</td><td>Valid identity without the required scope, role or plan</td><td>Request the scope, or use an account with access</td></tr>
+<tr><td>404 Not Found</td><td>Wrong base URL, path, API version or resource ID</td><td>Print the final URL; check v1 vs v2 and trailing slashes</td></tr>
+<tr><td>405 Method Not Allowed</td><td>POST sent to a GET-only route, or the reverse</td><td>Check the method in the docs and in redirects</td></tr>
+<tr><td>409 Conflict</td><td>Duplicate creation or a stale version</td><td>Fetch the current state, or use an idempotency key</td></tr>
+<tr><td>415 Unsupported Media Type</td><td>Missing or wrong Content-Type</td><td>Send Content-Type: application/json with a JSON body</td></tr>
+<tr><td>422 Unprocessable Content</td><td>Well-formed JSON with invalid values</td><td>Read the field errors in the body and fix those values</td></tr>
+<tr><td>429 Too Many Requests</td><td>Rate limit or quota exceeded</td><td>Wait for Retry-After, then back off and throttle</td></tr>
+<tr><td>500 Internal Server Error</td><td>A bug on the server, sometimes triggered by unusual input</td><td>Retry once; report with the request ID and payload</td></tr>
+<tr><td>502 / 503 / 504</td><td>Gateway, overload, maintenance or upstream timeout</td><td>Retry with exponential backoff and jitter</td></tr>
+</tbody>
+</Table>
+
+Each code is explained in more depth, with examples, in our [HTTP status code reference](/http-status-codes). The most common pairs, such as 400 vs 422 and 401 vs 403, are compared side by side under [commonly confused codes](/http-status-codes#commonly-confused).
+
+## Fixing authentication errors (401 and 403)
+
+A **401** means the API doesn't know who you are; a **403** means it knows, and the answer is no. Work through these checks in order:
+
+1. **Header format.** It is `Authorization: Bearer <token>`, with exactly one space, and no quotes or line breaks around the token. Some APIs instead want a custom header such as `X-API-Key`.
+2. **The right environment.** Sandbox keys don't work on the production URL, and the reverse. This is the most common cause of a 401 that "worked yesterday".
+3. **Expiry.** Decode the access token and compare its `exp` with the current time. The [JWT decoder](/tools/jwt-decoder) does this locally and shows how long ago the token expired. Our guide on [how to decode a JWT](/learn/decode-jwt) lists what to check in `aud`, `iss` and `kid` when the signature is rejected.
+4. **Clock skew.** Tokens and signed requests (for example AWS Signature Version 4 or HMAC-signed webhooks) fail if your server's clock drifts. Make sure NTP is running.
+5. **Scopes and permissions** (for 403). The token is valid but was issued without the scope this endpoint needs, or the account's plan doesn't include the feature.
+
+The full picture of API keys, OAuth 2.0 and token storage is in [API authentication explained](/learn/authentication-in-apis).
+
+## Fixing request format errors (400, 415 and 422)
+
+When the API says your request is wrong, believe it and look for the difference between what you sent and what the docs describe.
+
+- **Validate the JSON you send.** A trailing comma, a single-quoted string or an unescaped quote makes the whole body invalid. Paste the exact body into the [JSON validator](/tools/json-validator) to get the line and column. Common causes are listed in [common JSON errors](/learn/common-json-errors).
+- **Check the Content-Type.** Sending a JSON string with `Content-Type: application/x-www-form-urlencoded` (some HTTP clients' default) produces 400 or 415.
+- **Check types, not just names.** `"quantity": "2"` (a string) and `"quantity": 2` (a number) are different, and so are a date with or without a time zone.
+- **Encode query parameters.** A value containing `&`, `+`, `#` or a space breaks the query string if it isn't percent-encoded. Use `encodeURIComponent` or `URLSearchParams`, never string concatenation. The [URL encoder](/tools/url-encoder) shows what the value should look like, and [URL encoding explained](/learn/url-encoding-explained) covers the `+` vs `%20` trap.
+- **Check the URL you really called.** Paste it into the [URL parser](/tools/url-parser) to see each part: a doubled slash, a missing API version or an un-encoded parameter is obvious once it is split up.
+
+## Fixing "Unexpected token" and other JSON parsing errors
+
+```text
+SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+```
+
+This error means your code received **HTML** and parsed it as JSON. The API didn't return its normal response at all. Typical reasons:
+
+- The URL points at the website instead of the API (a missing `/api` prefix or the wrong host).
+- An authentication gateway redirected to a **login page**.
+- A proxy, CDN or load balancer returned its own **error page** (often with 502 or 503).
+- In a single-page app's dev server, an unknown path falls back to `index.html`.
+
+The fix is the logging from step 1: print the status and the first part of the body before calling `JSON.parse`, and check that the `Content-Type` is `application/json`. Similar messages, such as `Unexpected end of JSON input`, usually mean an empty body, for example from a 204 response or a request that timed out halfway.
+
+## Fixing network errors: no status code at all
+
+If there is no HTTP status, the request never completed. The error names the layer that failed:
+
+<Table>
+<thead><tr><th>Error (Node.js or Python)</th><th>Cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>ENOTFOUND, Name or service not known</td><td>The host name doesn't resolve</td><td>Check spelling and environment variables; test with nslookup</td></tr>
+<tr><td>ECONNREFUSED</td><td>Nothing listens on that host and port</td><td>Check the port and that the service is running; in Docker, localhost is the container itself</td></tr>
+<tr><td>ETIMEDOUT, ReadTimeout</td><td>A firewall, a slow endpoint or a missing allowlist entry</td><td>Ask whether your IP must be allowlisted; set explicit timeouts</td></tr>
+<tr><td>ECONNRESET</td><td>The connection was closed mid-request</td><td>Often a proxy or keep-alive timeout; retry idempotent calls</td></tr>
+<tr><td>CERT_HAS_EXPIRED, SSLError, self-signed certificate</td><td>TLS verification failed</td><td>Fix the certificate or install the internal CA; don't disable verification</td></tr>
+</tbody>
+</Table>
+
+In Node.js, `fetch` reports all of these as `TypeError: fetch failed`. The real reason is in `error.cause.code`, so log `error.cause` as well as the message.
+
+## Fixing CORS errors in the browser
+
+```text
+Access to fetch at 'https://api.example.com/v1/orders' from origin 'http://localhost:3000'
+has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present
+on the requested resource.
+```
+
+The request may well have reached the server; the **browser** refused to hand the response to your script, because the server didn't say your origin is allowed. Requests with an `Authorization` header or a JSON body also trigger an **OPTIONS preflight**, which must succeed first.
+
+- **If you own the API:** return `Access-Control-Allow-Origin` with your exact origin, list the headers you send in `Access-Control-Allow-Headers`, and answer `OPTIONS` with a 2xx status. A wildcard origin doesn't work together with credentials.
+- **If you don't own it:** many APIs are not meant to be called from browsers, often because the call needs a secret key. Call it from your backend (or a serverless function), which also keeps the key out of the front-end code.
+- **Check that it's really CORS.** A 401, 404 or 500 response without CORS headers shows up as a CORS error too. The Network tab shows the real status.
+
+## Fixing rate limits and server errors (429 and 5xx)
+
+These errors are often temporary, so the right fix is a disciplined retry policy, not a code change:
+
+```js
+async function withRetry(fn, { retries = 4, baseMs = 500 } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn()
+    } catch (err) {
+      const retryable = [429, 502, 503, 504].includes(err.status) || err.status === undefined
+      if (!retryable || attempt >= retries) throw err
+      // retryAfterMs: set it in your client from the Retry-After header, if present
+      const wait = err.retryAfterMs ?? baseMs * 2 ** attempt * (0.5 + Math.random())
+      await new Promise((r) => setTimeout(r, wait))
+    }
+  }
+}
+```
+
+- Honour **`Retry-After`** when the server sends it. It can be seconds or an HTTP date.
+- Add **jitter** (the random factor), so that many clients don't all retry at the same moment.
+- Retry **POST** only with an **idempotency key**, or a timeout could create a duplicate order or payment.
+- A **500** that repeats for the same input is a bug, not an outage. Send the provider the request ID, the timestamp and the payload.
+
+The server side of this, meaning how an API should design its error responses and retry hints, is covered in [API error handling best practices](/learn/error-handling-in-apis).
+
+## Webhooks: when the API calls you
+
+Webhook integrations fail in their own ways:
+
+- **Signature verification fails.** Most providers sign the **raw request body**. If your framework parses the JSON and you re-serialise it, the bytes change and the signature never matches. Verify against the raw body.
+- **Timeouts and duplicates.** Return 2xx quickly and do the work in a queue. Providers retry slow or failed deliveries, so handle the same event ID more than once safely.
+- **Wrong timestamps.** Signed webhooks usually include a timestamp to stop replays. A server clock that is a few minutes off makes every delivery fail.
+
+## The API integration debugging checklist
+
+Use this list when a call fails and the cause isn't obvious:
+
+1. Log the method, final URL, status, response headers and raw body.
+2. Reproduce with `curl -i`. If curl works, diff your app's request against it.
+3. Confirm the **environment**: base URL, API version and credentials all belong to the same one.
+4. **401:** header format, token expiry, clock skew. **403:** scopes, roles, plan.
+5. **400/415/422:** valid JSON, the right Content-Type, the right types, encoded query values.
+6. **HTML instead of JSON:** wrong host, login redirect or proxy error page.
+7. **No status:** DNS, port, firewall allowlist, TLS certificate, or CORS in the browser.
+8. **429/5xx:** back off with jitter, honour Retry-After, use idempotency keys.
+9. Still stuck? Send the provider the request ID, timestamp, endpoint and a redacted request.
+
+Good integrations make the next failure easier to diagnose: keep the request ID in your logs, alert on rising 4xx rates (they usually mean your code or a credential changed), and test against the provider's sandbox before every release. If you are new to how requests and responses fit together, start with [what is an API](/learn/what-is-api) and [REST API design best practices](/learn/rest-api-design).

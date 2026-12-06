@@ -1,0 +1,275 @@
+---
+title: "How to Decode a JWT (vs Decrypt or Verify)"
+description: "Decode a JWT's header and payload in the browser, JavaScript, Python, Go, Java or the command line, and learn why a JWT can be decoded but not decrypted."
+date: "2026-12-06"
+category: "Security"
+keywords: ["jwt decode", "decode jwt", "jwt decoder", "jwt token decode", "jwt decrypt", "jwt decryption", "decrypt jwt token", "jwt.get_unverified_header", "pyjwt decode without verification", "jwt-decode npm", "decode jwt command line", "jwe vs jws"]
+tools: ["jwt-decoder", "base64-decoder", "timestamp-converter", "json-formatter"]
+faqs:
+  - q: "How do I decode a JWT?"
+    a: "Split the token at the two dots, Base64URL-decode the first part (the header) and the second part (the payload), and parse each as JSON. No key is needed. A JWT decoder does this for you; in code it is one call, such as jwtDecode(token) with the jwt-decode package or jwt.decode(token, options={'verify_signature': False}) in PyJWT."
+  - q: "Can you decrypt a JWT?"
+    a: "An ordinary JWT is not encrypted, so there is nothing to decrypt: its header and payload are only Base64URL-encoded and anyone can read them. Only an encrypted JWT (a JWE, which has five parts instead of three) needs decrypting, and that requires the recipient's private key or the shared secret."
+  - q: "Is it safe to paste a JWT into an online decoder?"
+    a: "Only if the decoder runs entirely in your browser. A token is a bearer credential: anyone who has an unexpired one can use it. Prefer a decoder that never uploads the token, test with expired or development tokens, and never share production tokens in tickets or chat."
+  - q: "What does jwt.get_unverified_header do in PyJWT?"
+    a: "It Base64URL-decodes and returns the token's header (alg, typ, kid) without checking the signature. Use it to choose the right key, for example to find the kid in a JWKS, before calling jwt.decode with that key and a fixed list of allowed algorithms."
+  - q: "Why does base64 -d fail on my JWT?"
+    a: "JWTs use Base64URL, which replaces + with - and / with _ and drops the = padding. The standard base64 command expects the classic alphabet with padding, so it rejects or garbles many tokens. Use a Base64URL-aware decoder, such as Buffer.from(part, 'base64url') in Node.js or base64.urlsafe_b64decode in Python with the padding added back."
+---
+
+To **decode a JWT**, split it at the dots and **Base64URL-decode** the first two parts: the **header** and the **payload**. Each is plain JSON, and **no key or secret is needed**. That's also why you can't really "decrypt" a normal JWT: it was never encrypted, only **signed**. Decoding lets you *read* a token. Only **verifying** the signature tells you whether to *trust* it.
+
+<KeyTakeaways>
+
+- A JWT is `header.payload.signature`. The first two parts are **Base64URL-encoded JSON** that anyone can read.
+- **Decode** = read the claims (no key). **Verify** = check the signature and `exp`/`iss`/`aud` (needs the key). **Decrypt** applies only to encrypted **JWE** tokens, which have **five** parts.
+- Never make access decisions from a decoded but unverified token.
+- Plain `base64 -d` often fails on JWTs, because they use the **URL-safe alphabet without padding**.
+- A token is a password-equivalent: decode it **locally**, never in a tool that uploads it.
+
+</KeyTakeaways>
+
+## Decode a JWT in your browser
+
+The fastest way is to paste the token into a decoder that works offline. Our decoder splits the token, decodes both JSON parts, and shows `exp`, `iat` and `nbf` as readable dates with an "expired" or "valid for" status. It never sends the token anywhere.
+
+<ToolCTA slug="jwt-decoder">
+
+Paste a JWT to see its header and payload, with time claims converted to UTC and local dates. Decoding runs in your browser; the token is not uploaded or logged.
+
+</ToolCTA>
+
+Here is the demo token used throughout this guide. It was signed with a throwaway key and expired long ago:
+
+```text
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImRlbW8tMjAyNiJ9.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyXzQyIiwiYXVkIjoiaHR0cHM6Ly9hcGkuZXhhbXBsZS5jb20iLCJuYW1lIjoiWm_DqyBNYXJ0aW4iLCJzY29wZSI6Im9yZGVyczpyZWFkIiwiaWF0IjoxNzgwMDAwMDAwLCJleHAiOjE3ODAwMDM2MDB9.DPD8_HVyO1NsXCFyfV6JBxdEgc_A1-MF-Gfc3hGN1aQ
+```
+
+Decoded, the header and payload are:
+
+```json
+{ "alg": "HS256", "typ": "JWT", "kid": "demo-2026" }
+```
+
+```json
+{
+  "iss": "https://auth.example.com",
+  "sub": "user_42",
+  "aud": "https://api.example.com",
+  "name": "Zoë Martin",
+  "scope": "orders:read",
+  "iat": 1780000000,
+  "exp": 1780003600
+}
+```
+
+`iat` is 2026-05-28 20:26:40 UTC and `exp` is exactly one hour later. Both are **Unix timestamps in seconds**; you can check them with the [timestamp converter](/tools/timestamp-converter). For what each claim means, see [JWT explained](/learn/jwt-explained).
+
+## What "decoding" a JWT actually does
+
+<Figure caption="Decoding reverses only the encoding step. The signature can be checked, but never 'decoded' into anything meaningful.">
+<Flow title="Decoding a JWT">
+<Step title="Split at the dots">three parts</Step>
+<Step title="Base64URL-decode">parts 1 and 2</Step>
+<Step title="Parse as JSON">header and payload</Step>
+<Step title="Read the claims">sub, exp, scope…</Step>
+</Flow>
+</Figure>
+
+Base64URL is an **encoding**, not encryption: it turns bytes into text that is safe in URLs and HTTP headers, and anyone can reverse it. It differs from classic Base64 in three ways:
+
+<Table>
+<thead><tr><th></th><th>Base64</th><th>Base64URL (used by JWT)</th></tr></thead>
+<tbody>
+<tr><td>Character 62</td><td>+</td><td>- (minus)</td></tr>
+<tr><td>Character 63</td><td>/</td><td>_ (underscore)</td></tr>
+<tr><td>Padding</td><td>= to a multiple of 4</td><td>Omitted</td></tr>
+</tbody>
+</Table>
+
+In the demo payload, the "ë" in Zoë is UTF-8, and it encodes to `Wm_Dqy`. That underscore is exactly what makes a classic Base64 decoder fail. More on the alphabet and UTF-8 is in [Base64 encoding explained](/learn/base64-encoding-explained).
+
+## Decode vs verify vs decrypt
+
+These three words are often mixed up in searches and in code reviews. They are different operations:
+
+<Table>
+<thead><tr><th>Operation</th><th>Needs a key?</th><th>What it tells you</th><th>Applies to</th></tr></thead>
+<tbody>
+<tr><td>Decode</td><td>No</td><td>What the token claims</td><td>Every JWT</td></tr>
+<tr><td>Verify</td><td>Yes: HMAC secret or public key</td><td>The token is genuine, unmodified, and within its validity period</td><td>Signed JWTs (JWS), the usual kind</td></tr>
+<tr><td>Decrypt</td><td>Yes: private key or shared key</td><td>The hidden contents of the token</td><td>Encrypted JWTs (JWE) only</td></tr>
+</tbody>
+</Table>
+
+<Callout type="danger" title="Decoding proves nothing">
+
+Anyone can create a token whose payload says `"role": "admin"`. If your server only decodes it, the attacker is an admin. Servers must **verify** the signature with a pinned algorithm and check `exp`, `nbf`, `iss` and `aud` before using any claim.
+
+</Callout>
+
+### Why a JWT can't be "decrypted"
+
+A signed JWT (JWS) protects **integrity**, not **confidentiality**. The signature is a MAC or digital signature computed over `header.payload`. It doesn't hide anything, and it can't be turned back into data. So "JWT decrypt" tools that accept an ordinary three-part token are simply decoding it.
+
+### Recognising an encrypted JWT (JWE)
+
+An encrypted token has **five** Base64URL parts:
+
+```text
+header.encryptedKey.iv.ciphertext.authenticationTag
+```
+
+Its header is readable and names two algorithms: `alg` for how the content key is delivered (for example `RSA-OAEP-256`, `ECDH-ES` or `dir`) and `enc` for the content encryption (for example `A256GCM`):
+
+```json
+{ "alg": "RSA-OAEP-256", "enc": "A256GCM", "kid": "2026-11" }
+```
+
+Everything else is ciphertext. Only the intended recipient, who holds the private key (or the shared key for `dir`), can decrypt it. With the `jose` library in Node.js that is `jwtDecrypt(token, privateKey)`. A decoder can at most show a JWE's header, never its claims; ours stops at the five parts and tells you the token is encrypted.
+
+## Decode a JWT in code
+
+All of the snippets below **decode without verifying**. That is fine for logging, debugging, or reading `exp` on the client to schedule a refresh. It is never fine for authorisation.
+
+### JavaScript (browser or Node.js)
+
+With the `jwt-decode` package (version 4):
+
+```js
+import { jwtDecode } from "jwt-decode"
+
+const payload = jwtDecode(token)                  // { sub: "user_42", exp: 1780003600, ... }
+const header = jwtDecode(token, { header: true })  // { alg: "HS256", typ: "JWT", kid: "demo-2026" }
+```
+
+Without a dependency in Node.js, `Buffer` understands Base64URL directly:
+
+```js
+const [header, payload] = token
+  .split(".")
+  .slice(0, 2)
+  .map((part) => JSON.parse(Buffer.from(part, "base64url").toString("utf8")))
+```
+
+In the browser, convert the alphabet and decode the bytes as UTF-8, so names like "Zoë" survive:
+
+```js
+function decodePart(part) {
+  const b64 = part.replace(/-/g, "+").replace(/_/g, "/")
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+  return JSON.parse(new TextDecoder().decode(bytes))
+}
+```
+
+`atob` alone returns Latin-1 characters, so non-ASCII text comes out garbled without the `TextDecoder` step.
+
+### Python (PyJWT)
+
+```python
+import jwt  # PyJWT
+
+header = jwt.get_unverified_header(token)
+# {'alg': 'HS256', 'typ': 'JWT', 'kid': 'demo-2026'}
+
+claims = jwt.decode(token, options={"verify_signature": False})
+# {'iss': 'https://auth.example.com', 'sub': 'user_42', ...}
+```
+
+`get_unverified_header` is the standard first step for tokens signed with rotating keys. Read the `kid`, fetch the matching public key, then verify:
+
+```python
+jwks = jwt.PyJWKClient("https://auth.example.com/.well-known/jwks.json")
+signing_key = jwks.get_signing_key_from_jwt(token)
+
+claims = jwt.decode(
+    token,
+    signing_key.key,
+    algorithms=["RS256"],               # pin it; never take alg from the token
+    audience="https://api.example.com",
+    issuer="https://auth.example.com",
+)
+```
+
+### Go
+
+```go
+parts := strings.Split(token, ".")
+payload, err := base64.RawURLEncoding.DecodeString(parts[1]) // Raw = no padding
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(string(payload))
+```
+
+### Java
+
+```java
+String[] parts = token.split("\\.");
+String payload = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
+```
+
+`Base64.getUrlDecoder()` accepts input without padding, so no extra step is needed.
+
+### Command line
+
+The tempting one-liner fails on many tokens:
+
+```bash
+echo "$TOKEN" | cut -d. -f2 | base64 -d
+# base64: invalid input   (because of "-", "_" or the missing padding)
+```
+
+Node.js, which most developers already have, decodes it correctly:
+
+```bash
+node -e 'console.log(JSON.parse(Buffer.from(process.argv[1].split(".")[1], "base64url")))' "$TOKEN"
+```
+
+To decode a single part by hand, the [Base64 decoder](/tools/base64-decoder) also accepts the URL-safe alphabet.
+
+## When decoding without verifying is fine
+
+<Table>
+<thead><tr><th>Situation</th><th>Decode only?</th></tr></thead>
+<tbody>
+<tr><td>Debugging a 401: is the token expired, or for the wrong audience?</td><td>Yes</td></tr>
+<tr><td>Front end reading exp to refresh the token before it expires</td><td>Yes</td></tr>
+<tr><td>Front end showing the user's name from an ID token</td><td>Yes, for display only</td></tr>
+<tr><td>Reading kid to pick the verification key</td><td>Yes, then verify</td></tr>
+<tr><td>API deciding whether the caller may access a resource</td><td>No: verify first</td></tr>
+<tr><td>Service trusting a token forwarded by another service</td><td>No: verify first</td></tr>
+</tbody>
+</Table>
+
+## Debugging a token that gets rejected
+
+Most "invalid token" errors can be explained by decoding the token and comparing a few fields with what the API expects. This is usually the quickest first step when an [API integration fails with 401](/learn/fix-api-integration-errors).
+
+<Table>
+<thead><tr><th>Symptom</th><th>What to look at in the decoded token</th></tr></thead>
+<tbody>
+<tr><td>401 "token expired"</td><td>exp compared with the current Unix time in seconds; clock skew on either machine</td></tr>
+<tr><td>401 "invalid audience" or "invalid issuer"</td><td>aud and iss: a staging token sent to production is the classic cause</td></tr>
+<tr><td>401 "invalid signature"</td><td>kid and alg in the header: a rotated key, or a token from a different tenant</td></tr>
+<tr><td>403 even though the token is valid</td><td>scope, roles or permissions claims: the token is genuine but lacks the right grant</td></tr>
+<tr><td>"Malformed token" or "not enough segments"</td><td>Quotes, a leading "Bearer ", a line break, or a JWE with five parts</td></tr>
+</tbody>
+</Table>
+
+The difference between those two status codes is covered under [401 vs 403](/http-status-codes#commonly-confused) in our HTTP status code reference.
+
+## Is it safe to decode a JWT online?
+
+A JWT is a **bearer token**: whoever holds it can use it until `exp`. Pasting a live production token into a website that sends it to a server hands that access to a third party, and possibly to their logs. Use a decoder that works **entirely in the browser**, test with expired tokens where you can, and redact tokens before sharing screenshots or support tickets.
+
+Also remember that decoding is possible for **anyone who sees the token**, so a JWT payload should never contain passwords, API secrets or sensitive personal data. If the contents must be confidential, use a JWE, or keep the data on the server and put only an ID in the token. Our [API authentication guide](/learn/authentication-in-apis) explains where tokens should be stored and sent.
+
+## Quick reference
+
+- **Read a token:** a local [JWT decoder](/tools/jwt-decoder), `jwtDecode()`, PyJWT with `verify_signature: False`, or `Buffer.from(part, "base64url")`.
+- **Trust a token:** verify with a maintained library, a pinned algorithm, and checks for `exp`, `nbf`, `iss` and `aud`.
+- **Five parts?** It's a JWE. Only the key holder can decrypt it.
+- **Weird characters after decoding?** Decode the bytes as UTF-8, not Latin-1.
+- **Times look wrong?** JWT times are seconds, JavaScript's are milliseconds. See [Unix timestamps explained](/learn/unix-timestamps-explained).

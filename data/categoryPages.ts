@@ -56,7 +56,7 @@ export const categoryPages: Record<string, CategoryPage> = {
           "Files up to 5 MB can be uploaded, and the tree view stays usable at that size. Very large documents are limited mainly by your browser's memory.",
       },
     ],
-    guides: ["what-is-json", "json-schema-basics", "common-json-errors"],
+    guides: ["what-is-json", "json-schema-basics", "common-json-errors", "fix-api-integration-errors"],
   },
 
   escape: {
@@ -183,7 +183,7 @@ export const categoryPages: Record<string, CategoryPage> = {
           "Usually the original bytes were not UTF-8 text, for example an image or a file in another character set. The Base64 and URL decoders report malformed input instead of quietly showing replacement characters.",
       },
     ],
-    guides: ["base64-encoding-explained", "url-encoding-explained", "authentication-in-apis"],
+    guides: ["base64-encoding-explained", "url-encoding-explained", "decode-jwt", "authentication-in-apis"],
   },
 
   developer: {
@@ -223,7 +223,7 @@ export const categoryPages: Record<string, CategoryPage> = {
           "Current dates are about 10 digits in seconds and 13 digits in milliseconds. The timestamp converter detects the unit from the size of the number and tells you which one it assumed.",
       },
     ],
-    guides: ["cron-expressions-explained", "regex-basics", "jwt-explained", "uuid-versions-explained"],
+    guides: ["jwt-explained", "decode-jwt", "cron-expressions-explained", "regex-basics", "uuid-versions-explained"],
   },
 
   text: {

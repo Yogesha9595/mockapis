@@ -16,6 +16,7 @@ import { liveToolLinks, toolCategories, categoryHref, type ToolLink } from "@/da
 import type { ToolError, ToolExample, ToolPageContent } from "@/data/toolPages"
 import { getToolDefinition } from "@/lib/tools/engine"
 import { absoluteUrl, SITE_NAME } from "@/lib/site"
+import { getAllArticles } from "@/lib/blog/getAllArticles"
 
 /* ==========================================================================
    Shared tool page template (server component).
@@ -118,8 +119,9 @@ export default function ToolPage({ slug, category, content }: ToolPageProps) {
             <Faq items={content.faq} />
           </div>
 
-          <aside aria-labelledby="related-title" className="lg:sticky lg:top-24 lg:self-start">
+          <aside aria-labelledby="related-title" className="space-y-6 lg:sticky lg:top-24 lg:self-start">
             <RelatedTools slug={slug} category={category} preferred={content.related} />
+            <RelatedGuides slug={slug} />
           </aside>
         </div>
 
@@ -129,6 +131,31 @@ export default function ToolPage({ slug, category, content }: ToolPageProps) {
 }
 
 /* ---------------- SECTIONS ---------------- */
+
+/** Guides whose frontmatter lists this tool; the ones that name it first come first */
+function RelatedGuides({ slug }: { slug: string }) {
+  const guides = getAllArticles()
+    .filter((a) => a.tools.includes(slug))
+    .sort((a, b) => a.tools.indexOf(slug) - b.tools.indexOf(slug) || a.title.localeCompare(b.title))
+    .slice(0, 3)
+  if (guides.length === 0) return null
+  return (
+    <Card>
+      <h2 className="text-base font-semibold text-foreground">Guides</h2>
+      <ul className="mt-3 space-y-1">
+        {guides.map((g) => (
+          <li key={g.slug}>
+            <Link href={`/learn/${g.slug}`} className="group -mx-2 block rounded-control px-2 py-2 hover:bg-surface">
+              <span className="block text-sm font-medium text-foreground group-hover:text-primary">{g.title}</span>
+              <span className="block text-xs text-muted">{g.readingTime}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link href="/learn" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">All guides →</Link>
+    </Card>
+  )
+}
 
 function About({ paragraphs }: { paragraphs: string[] }) {
   return (

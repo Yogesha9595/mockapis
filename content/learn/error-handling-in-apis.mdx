@@ -203,6 +203,8 @@ Also be careful with messages that confirm whether an account exists. "Invalid e
 
 ## Error handling checklist
 
+This checklist is for teams building an API. If you are on the other side, calling someone else's API and trying to work out why it fails, use the [API integration debugging checklist](/learn/fix-api-integration-errors) instead.
+
 1. Accurate status codes, never `200` for failures.
 2. One body format (RFC 9457) on every endpoint, including 404s from the router and 500s from crashes.
 3. A stable `type` or code for programs, and a human message.
