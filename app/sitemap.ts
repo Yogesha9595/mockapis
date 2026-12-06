@@ -9,7 +9,7 @@ export const dynamic = "force-static"
 
 /**
  * Only URLs that render real, working, indexable content belong here.
- * Every entry has a lastModified date (from Git history, see lib/lastModified.ts).
+ * Entries get a lastModified date from Git history (see lib/lastModified.ts), or none if the history is missing.
  *
  * /tools/[slug] and category pages are only built for live tools, so all of them are listed.
  * Deliberately excluded: standalone tools whose status isn't "live" (/tools/schema-validator,
@@ -22,7 +22,10 @@ const TOOL_PAGE = ["app/tools/[slug]", "components/tools", "data/tools.ts", "dat
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const urls: MetadataRoute.Sitemap = []
-  const add = (path: string, sources: string[]) => urls.push({ url: absoluteUrl(path), lastModified: lastModified(sources) })
+  const add = (path: string, sources: string[]) => {
+    const date = lastModified(sources)
+    urls.push(date ? { url: absoluteUrl(path), lastModified: date } : { url: absoluteUrl(path) })
+  }
 
   /* ---------------- STATIC PAGES ---------------- */
   add("/", ["app/page.tsx", "components/home", "data/tools.ts", "content/learn", ...LAYOUT])
