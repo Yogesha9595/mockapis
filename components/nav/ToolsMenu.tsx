@@ -6,6 +6,9 @@ import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/cn"
 import type { NavCategory } from "./navData"
 
+/** Drop marketing suffixes so names fit a narrow column ("Base64 Encoder Online" → "Base64 Encoder") */
+const shortName = (name: string) => name.replace(/ (Online|Tool)$/u, "")
+
 /**
  * "Tools" disclosure navigation (desktop). A button toggles a panel of links:
  * the recommended pattern for site navigation (not role="menu", which is for
@@ -17,6 +20,8 @@ export default function ToolsMenu({ categories, active }: { categories: NavCateg
   const panelId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
+  const close = () => setOpen(false)
+  const total = categories.reduce((n, c) => n + c.tools.length, 0)
 
   useEffect(() => {
     if (!open) return
@@ -65,40 +70,50 @@ export default function ToolsMenu({ categories, active }: { categories: NavCateg
       <div
         id={panelId}
         hidden={!open}
-        className="absolute left-0 top-full z-50 w-full max-w-2xl rounded-container border border-border bg-card p-4 shadow-raised"
+        className="absolute left-0 top-full z-50 mt-1 w-full max-w-5xl rounded-container border border-border bg-card p-5 shadow-raised"
       >
-        <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-          {categories.map((category) => (
-            <section key={category.id} aria-labelledby={`${panelId}-${category.id}`}>
-              {/* Not a heading: this panel is in every page's header and must not add to its outline */}
-              <p id={`${panelId}-${category.id}`} className="text-xs font-semibold uppercase tracking-wide text-muted">
-                {category.href ? (
-                  <Link href={category.href} onClick={() => setOpen(false)} className="hover:text-foreground">
-                    {category.name}
-                  </Link>
-                ) : (
-                  category.name
-                )}
-              </p>
-              <ul className="mt-2 space-y-1">
-                {category.tools.map((tool) => (
-                  <li key={tool.slug}>
-                    <Link
-                      href={tool.href}
-                      onClick={() => setOpen(false)}
-                      className="-mx-2 block rounded-control px-2 py-1 text-sm text-foreground hover:bg-surface hover:text-primary"
-                    >
-                      {tool.name}
+        <div className="grid grid-cols-3 gap-x-6 gap-y-5 lg:grid-cols-5">
+          {categories.map((category) => {
+            const more = category.tools.length - category.top.length
+            return (
+              <section key={category.id} aria-labelledby={`${panelId}-${category.id}`} className="min-w-0">
+                {/* Not a heading: this panel is in every page's header and must not add to its outline */}
+                <p id={`${panelId}-${category.id}`} className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  {category.href ? (
+                    <Link href={category.href} onClick={close} className="hover:text-primary">
+                      {category.name}
                     </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+                  ) : (
+                    category.name
+                  )}
+                </p>
+                <ul className="mt-2 space-y-0.5">
+                  {category.top.map((tool) => (
+                    <li key={tool.slug}>
+                      <Link
+                        href={tool.href}
+                        onClick={close}
+                        title={tool.name}
+                        className="-mx-2 block truncate rounded-control px-2 py-1 text-sm text-foreground hover:bg-surface hover:text-primary"
+                      >
+                        {shortName(tool.name)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                {more > 0 && category.href && (
+                  <Link href={category.href} onClick={close} className="mt-1 inline-block text-xs font-medium text-primary hover:underline">
+                    View all {category.tools.length} →
+                  </Link>
+                )}
+              </section>
+            )
+          })}
         </div>
-        <div className="mt-4 border-t border-border pt-3">
-          <Link href="/tools" onClick={() => setOpen(false)} className="text-sm font-medium text-primary hover:underline">
-            All tools →
+        <div className="mt-5 flex items-center justify-between gap-4 border-t border-border pt-4">
+          <p className="text-sm text-muted">{total} free tools, all running in your browser.</p>
+          <Link href="/tools" onClick={close} className="text-sm font-medium text-primary hover:underline">
+            Browse all tools →
           </Link>
         </div>
       </div>

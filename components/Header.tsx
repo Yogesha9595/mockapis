@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useId, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 import ThemeToggle from "./ThemeToggle";
+import Logo from "./Logo";
 import ToolsMenu from "./nav/ToolsMenu";
 import SearchDialog from "./nav/SearchDialog";
-import { navCategories, PRIMARY_LINKS } from "./nav/navData";
+import { navCategories, PRIMARY_LINKS, RESOURCE_LINKS } from "./nav/navData";
 import { liveToolLinks } from "@/data/tools";
 import { buttonVariants } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -29,6 +29,7 @@ const linkClass = (active: boolean) =>
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const menuId = useId();
 
@@ -40,10 +41,18 @@ export default function Header() {
     return () => document.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
+  // A shadow separates the sticky header from the content once the page scrolls
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
+    <header className={cn("sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur transition-shadow supports-[backdrop-filter]:bg-card/80", scrolled && "shadow-raised")}>
       {/* Skip link: first focusable element on every page */}
       <a
         href="#main-content"
@@ -58,11 +67,8 @@ export default function Header() {
 
           <div className="flex min-w-0 items-center gap-6">
             {/* LOGO (not a heading: each page has its own H1) */}
-            <Link href="/" className="flex shrink-0 items-center gap-2 rounded-control" aria-label="DevUtilities Lab home">
-              <Image src="/favicon-32.png" alt="" width={28} height={28} priority />
-              <span className="text-lg font-bold tracking-tight text-foreground">
-                Dev<span className="text-primary">Utilities</span> <span className="font-semibold text-muted">Lab</span>
-              </span>
+            <Link href="/" className="flex shrink-0 items-center rounded-control" aria-label="DevUtilities Lab home">
+              <Logo />
             </Link>
 
             {/* DESKTOP NAV */}
@@ -126,8 +132,9 @@ export default function Header() {
             </li>
           </ul>
 
-          <ul className="mt-3 space-y-1 border-t border-border pt-3">
-            {PRIMARY_LINKS.map((item) => {
+          <p className="mt-3 border-t border-border px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted">Resources</p>
+          <ul className="space-y-1">
+            {RESOURCE_LINKS.filter((item) => item.href !== "/tools").map((item) => {
               const active = isActive(pathname, item.href);
               return (
                 <li key={item.href}>
