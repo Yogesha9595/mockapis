@@ -66,7 +66,8 @@ ${answer}
   return `---
 title: "${keyword} – Complete Guide for Developers"
 description: "Learn ${keyword} with real-world examples, production issues, and best practices."
-date: "${date}"
+publishedAt: "${date}"
+updatedAt: "${date}"
 category: "API"
 tags: ["${keyword}", "api", "backend"]
 keywords: ["${keyword}", "api tutorial", "developer guide"]

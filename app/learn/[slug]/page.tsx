@@ -4,9 +4,10 @@ import path from "path"
 import { compileMDX } from "next-mdx-remote/rsc"
 import type { Metadata } from "next"
 import Link from "next/link"
-import { SITE_NAME, absoluteUrl, pageMetadata } from "@/lib/site"
+import { SITE_NAME, absoluteUrl, ownerRef, pageMetadata } from "@/lib/site"
 import { getAllArticles, type Article } from "@/lib/blog/getAllArticles"
-import { extractHeadings, formatDate } from "@/lib/blog/content"
+import { extractHeadings } from "@/lib/blog/content"
+import { ArticleMeta, AuthorBox } from "@/components/blog/ArticleMeta"
 import { createMdxComponents } from "@/components/blog/mdx"
 import AdSlot from "@/components/ads/AdSlot"
 import { ARTICLE_ADS, adPreviewEnabled, articleAdPositions } from "@/lib/ads"
@@ -99,7 +100,6 @@ export default async function ArticlePage({ params }: Params) {
   const faqs = article.faqs
   const tools = liveToolLinks().filter((t) => article.tools.includes(t.slug))
   const related = relatedArticles(article, getAllArticles())
-  const wasUpdated = article.updated !== article.date
 
   /* ---------------- FAQ SCHEMA ---------------- */
   // The same questions are shown on the page (Google requires FAQ markup to match visible content)
@@ -123,10 +123,11 @@ export default async function ArticlePage({ params }: Params) {
     headline: article.title,
     description: article.description,
     image: absoluteUrl("/og-image.png"),
-    author: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/about") },
+    author: ownerRef,
     publisher: {
       "@type": "Organization",
       name: SITE_NAME,
+      url: absoluteUrl("/"),
       logo: { "@type": "ImageObject", url: absoluteUrl("/icon-512.png") },
     },
     datePublished: article.date,
@@ -177,15 +178,12 @@ export default async function ArticlePage({ params }: Params) {
 
         <p className="text-lg text-muted mb-4">{article.description}</p>
 
-        <div className="text-sm text-muted mb-8 flex gap-x-4 gap-y-1 flex-wrap border-b border-border pb-4">
-          <span>By {SITE_NAME}</span>
-          <span>
-            {wasUpdated ? "Updated " : "Published "}
-            <time dateTime={article.updated}>{formatDate(article.updated)}</time>
-          </span>
-          <span>{article.readingTime}</span>
-          <span className="capitalize">{article.category}</span>
-        </div>
+        <ArticleMeta
+          published={article.date}
+          updated={article.updated}
+          readingTime={article.readingTime}
+          category={article.category}
+        />
 
         <div className="prose max-w-none">
           {content}
@@ -211,6 +209,8 @@ export default async function ArticlePage({ params }: Params) {
             </div>
           </section>
         )}
+
+        <AuthorBox />
 
         {/* TOOLS USED IN THIS GUIDE */}
         {tools.length > 0 && (

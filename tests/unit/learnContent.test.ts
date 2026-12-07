@@ -36,11 +36,11 @@ test("every guide has complete frontmatter", () => {
       data.description.length >= 70 && data.description.length <= 165,
       `${file}: description is ${data.description.length} characters (aim for 70–165 so it isn't cut in results)`
     )
-    assert.match(String(data.date), /^\d{4}-\d{2}-\d{2}$/, `${file}: date must be YYYY-MM-DD`)
-    if (data.updated !== undefined) {
-      assert.match(String(data.updated), /^\d{4}-\d{2}-\d{2}$/, `${file}: updated must be YYYY-MM-DD`)
-      assert.ok(String(data.updated) >= String(data.date), `${file}: updated is before date`)
-    }
+    assert.match(String(data.publishedAt), /^\d{4}-\d{2}-\d{2}$/, `${file}: publishedAt must be YYYY-MM-DD`)
+    assert.match(String(data.updatedAt), /^\d{4}-\d{2}-\d{2}$/, `${file}: updatedAt must be YYYY-MM-DD`)
+    assert.ok(String(data.updatedAt) >= String(data.publishedAt), `${file}: updatedAt is before publishedAt`)
+    assert.equal(data.date, undefined, `${file}: use publishedAt, not date`)
+    assert.equal(data.updated, undefined, `${file}: use updatedAt, not updated`)
     assert.ok(typeof data.category === "string" && data.category.trim(), `${file}: category missing`)
   }
 })

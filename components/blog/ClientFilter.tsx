@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
+import { formatDate } from "@/lib/blog/content"
 
 type Article = {
   slug: string
@@ -9,6 +10,8 @@ type Article = {
   description: string
   category?: string
   readingTime?: string
+  /** First published, YYYY-MM-DD */
+  date?: string
 }
 
 export default function ClientFilter({
@@ -134,7 +137,11 @@ function ArticleCard({ article }: { article: Article }) {
 
       {/* META */}
       <div className="text-xs text-gray-400 flex items-center justify-between">
-        <span>Read article →</span>
+        {article.date ? (
+          <time dateTime={article.date}>{formatDate(article.date)}</time>
+        ) : (
+          <span>Read article →</span>
+        )}
         {article.readingTime && <span>{article.readingTime}</span>}
       </div>
     </Link>

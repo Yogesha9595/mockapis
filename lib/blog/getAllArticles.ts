@@ -9,9 +9,10 @@ export type Article = {
   slug: string
   title: string
   description: string
+  /** First published (frontmatter `publishedAt`: the date git first added the file) */
   date: string
   category: string
-  /** Last substantive update (frontmatter `updated`); falls back to `date` */
+  /** Last update (frontmatter `updatedAt`: the file's last commit date); falls back to `date` */
   updated: string
   readingTime: string
   tags: string[]
@@ -71,7 +72,7 @@ export function getAllArticles(): Article[] {
           ),
 
           date: safeString(
-            data.date,
+            data.publishedAt,
             "2025-01-01"
           ),
 
@@ -80,7 +81,7 @@ export function getAllArticles(): Article[] {
             "General"
           ),
 
-          updated: safeString(data.updated, safeString(data.date, "2025-01-01")),
+          updated: safeString(data.updatedAt, safeString(data.publishedAt, "2025-01-01")),
 
           // Always computed from the text, so it can't drift from the real length
           readingTime: readingTime(content),

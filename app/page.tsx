@@ -30,7 +30,7 @@ import { Card } from "@/components/ui/Card"
 import { liveToolLinks, toolCategories, categoryHref, type ToolLink } from "@/data/tools"
 import { categoryPages } from "@/data/categoryPages"
 import { getAllArticles } from "@/lib/blog/getAllArticles"
-import { SITE_NAME, HOME_TITLE, SITE_DESCRIPTION, absoluteUrl, pageMetadata } from "@/lib/site"
+import { SITE_NAME, HOME_TITLE, SITE_DESCRIPTION, absoluteUrl, ownerRef, pageMetadata } from "@/lib/site"
 
 /* ---------------- METADATA (title and description are defined once, in lib/site.ts) ---------------- */
 
@@ -246,6 +246,7 @@ export default function Home() {
       url: absoluteUrl("/"),
       logo: absoluteUrl("/icon-512.png"),
       sameAs: ["https://github.com/devutilitieslab", "https://t.me/devutilities_lab"],
+      founder: ownerRef,
     },
     {
       "@context": "https://schema.org",

@@ -1,5 +1,6 @@
 import ClientFilter from "@/components/blog/ClientFilter"
 import { getAllArticles } from "@/lib/blog/getAllArticles"
+import { formatDate } from "@/lib/blog/content"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { absoluteUrl, pageMetadata } from "@/lib/site"
@@ -119,6 +120,9 @@ export default function LearnPage() {
             </h2>
             <p className="opacity-90 max-w-2xl">
               {featured.description}
+            </p>
+            <p className="mt-4 text-sm opacity-80">
+              Published <time dateTime={featured.date}>{formatDate(featured.date)}</time> · {featured.readingTime}
             </p>
           </Link>
         </div>

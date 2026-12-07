@@ -24,6 +24,22 @@ export function absoluteUrl(path = "/"): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`
 }
 
+/** The person who runs the site (shown on /about, referenced as founder and author). */
+export const OWNER = {
+  name: "Yogesh Athawale",
+  jobTitle: "Software Test Engineer (QA)",
+  locality: "Mumbai",
+  region: "Maharashtra",
+  country: "IN",
+  github: "https://github.com/devutilitieslab",
+} as const
+
+/** Stable JSON-LD id for the owner, so other schema blocks can point to the same Person. */
+export const OWNER_ID = `${SITE_URL}/about#person`
+
+/** Short Person reference for founder/author fields. The full Person is on /about. */
+export const ownerRef = { "@type": "Person", "@id": OWNER_ID, name: OWNER.name, url: absoluteUrl("/about") } as const
+
 type PageMetadataInput = {
   title: string
   description: string
