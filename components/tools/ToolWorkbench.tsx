@@ -91,7 +91,16 @@ declare global {
  * Everything runs in the browser; input is only ever stored in this browser
  * (recent inputs) or put into a link the user creates (share).
  */
-export default function ToolWorkbench({ slug, trackUsage = false }: { slug: string; trackUsage?: boolean }) {
+export default function ToolWorkbench({
+  slug,
+  trackUsage = false,
+  example,
+}: {
+  slug: string
+  trackUsage?: boolean
+  /** A worked example from the page content, shown in the editors until they load */
+  example?: { input: string; output: string }
+}) {
   const definition = getToolDefinition(slug)
   const inputId = useId()
   const outputId = useId()
@@ -560,6 +569,7 @@ export default function ToolWorkbench({ slug, trackUsage = false }: { slug: stri
               language={definition.inputLanguageFor?.(input) ?? definition.inputLanguage}
               ariaLabel={definition.inputLabel}
               placeholder={definition.inputPlaceholder}
+              example={example?.input}
               height={height}
               theme="auto"
               bare
@@ -626,6 +636,7 @@ export default function ToolWorkbench({ slug, trackUsage = false }: { slug: stri
               ariaLabel={editorLayout ? `${definition.outputLabel}, read only` : definition.outputLabel}
               tabMovesFocus={editorLayout}
               placeholder={`Press ${primaryText} to see the result here.`}
+              example={example?.output}
               height={height}
               theme="auto"
               bare

@@ -1,18 +1,33 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import { useSyncExternalStore } from "react"
+import { useState, useSyncExternalStore } from "react"
 import type { BeforeMount, OnMount } from "@monaco-editor/react"
 
-/* Monaco is large; load it only when a code editor is actually rendered */
-const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-full items-center justify-center text-sm text-muted" role="status">
-      Loading editor…
-    </div>
-  ),
-})
+/*
+ * Monaco is large; load it only when a code editor is actually rendered.
+ * Until it has mounted, CodeEditor shows its own static text (EditorFallback),
+ * so the prerendered HTML holds real content instead of a loading message.
+ */
+const MonacoEditor = dynamic(() => import("@monaco-editor/react"), { ssr: false, loading: () => null })
+
+/*
+ * Static stand-in for Monaco: in the server-rendered HTML and on screen until the
+ * editor mounts. Shows the current value, else the example, else the placeholder.
+ * aria-hidden: the editor itself is the accessible control once it loads.
+ */
+function EditorFallback({ value, example, placeholder }: { value: string; example?: string; placeholder?: string }) {
+  return (
+    <pre
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 m-0 overflow-hidden whitespace-pre-wrap wrap-break-word p-3 pl-4 font-mono text-sm leading-relaxed ${
+        value ? "text-foreground" : "text-muted"
+      }`}
+    >
+      {value || example || placeholder || ""}
+    </pre>
+  )
+}
 
 /* Site theme = "dark" class on <html> (see ThemeToggle) */
 function subscribeTheme(onChange: () => void) {
@@ -94,6 +109,8 @@ interface Props {
   tabMovesFocus?: boolean
   /** Called with the code editor once it is ready */
   onReady?: OnMount
+  /** Shown muted while the editor loads and there is no value, e.g. the tool's worked example */
+  example?: string
 }
 
 const frame =
@@ -112,8 +129,10 @@ export default function CodeEditor({
   bare = false,
   tabMovesFocus = false,
   onReady,
+  example,
 }: Props) {
   const dark = useSyncExternalStore(subscribeTheme, siteIsDark, () => false)
+  const [mounted, setMounted] = useState(false)
   const box = bare ? "bg-card" : frame
 
   /* Plain text: a native textarea is lighter, mobile-friendly and accessible */
@@ -137,15 +156,20 @@ export default function CodeEditor({
   }
 
   return (
-    <div className={box} style={{ height }}>
+    <div className={`${box} relative`} style={{ height }}>
+      {!mounted && <EditorFallback value={value} example={example} placeholder={placeholder} />}
       <MonacoEditor
+        loading={null}
         height="100%"
         language={language}
         theme={theme === "auto" ? (dark ? "vs-dark" : "vs") : "vs-dark"}
         value={value}
         onChange={(v) => onChange?.(v ?? "")}
         beforeMount={registerLanguages}
-        onMount={onReady}
+        onMount={(editor, monaco) => {
+          setMounted(true)
+          onReady?.(editor, monaco)
+        }}
         options={{
           readOnly,
           ariaLabel,

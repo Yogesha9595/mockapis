@@ -17,6 +17,7 @@ import type { ToolError, ToolExample, ToolPageContent } from "@/data/toolPages"
 import { getToolDefinition } from "@/lib/tools/engine"
 import { absoluteUrl, SITE_NAME } from "@/lib/site"
 import { getAllArticles } from "@/lib/blog/getAllArticles"
+import { categoryPages } from "@/data/categoryPages"
 
 /* ==========================================================================
    Shared tool page template (server component).
@@ -97,7 +98,12 @@ export default function ToolPage({ slug, category, content }: ToolPageProps) {
         ) : definition?.second ? (
           <CompareWorkbench slug={slug} trackUsage={content.trackUsage === true} />
         ) : (
-          <ToolWorkbench slug={slug} trackUsage={content.trackUsage === true} />
+          <ToolWorkbench
+            slug={slug}
+            trackUsage={content.trackUsage === true}
+            // Prerendered in the editors until Monaco loads: a plain run of the primary action
+            example={content.examples.find((e) => !e.error && !e.action && !e.options)}
+          />
         )}
 
         {/* ---------------- CONTENT BELOW THE TOOL ---------------- */}
@@ -121,7 +127,7 @@ export default function ToolPage({ slug, category, content }: ToolPageProps) {
 
           <aside aria-labelledby="related-title" className="space-y-6 lg:sticky lg:top-24 lg:self-start">
             <RelatedTools slug={slug} category={category} preferred={content.related} />
-            <RelatedGuides slug={slug} />
+            <RelatedGuides slug={slug} category={category} />
           </aside>
         </div>
 
@@ -133,11 +139,16 @@ export default function ToolPage({ slug, category, content }: ToolPageProps) {
 /* ---------------- SECTIONS ---------------- */
 
 /** Guides whose frontmatter lists this tool; the ones that name it first come first */
-function RelatedGuides({ slug }: { slug: string }) {
-  const guides = getAllArticles()
+/** Guides that list this tool in their frontmatter first, then the guides its category page recommends. */
+function RelatedGuides({ slug, category }: { slug: string; category: string }) {
+  const all = getAllArticles()
+  const tagged = all
     .filter((a) => a.tools.includes(slug))
     .sort((a, b) => a.tools.indexOf(slug) - b.tools.indexOf(slug) || a.title.localeCompare(b.title))
-    .slice(0, 3)
+  const fromCategory = (categoryPages[category]?.guides ?? [])
+    .map((g) => all.find((a) => a.slug === g))
+    .filter((a): a is (typeof all)[number] => a !== undefined)
+  const guides = [...tagged, ...fromCategory].filter((a, i, list) => list.indexOf(a) === i).slice(0, 3)
   if (guides.length === 0) return null
   return (
     <Card>
