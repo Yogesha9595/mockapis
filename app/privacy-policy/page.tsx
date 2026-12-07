@@ -1,11 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { pageMetadata, SITE_NAME } from "@/lib/site"
+import PlainEmail from "@/components/PlainEmail"
+import { OWNER, pageMetadata, SITE_NAME } from "@/lib/site"
 
 /*
  * DRAFT — pending legal review. Every legal statement below is marked with a
  * TODO-REVIEW comment (not visible to visitors). Open questions for the reviewer:
- *  - TODO-REVIEW: name and postal address of the legal entity / data controller.
+ *  - Data controller: the site owner, named in the "Who is responsible" section (2026-12-07).
  *  - TODO-REVIEW: legal bases (GDPR Art. 6) and retention periods to state.
  *  - TODO-REVIEW: a consent banner (Google-certified CMP) is required before
  *    analytics/ad cookies may be enabled for EEA/UK/Swiss visitors.
@@ -20,9 +21,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacy-policy",
 })
 
-const LAST_UPDATED = "22 November 2026"
-const CONTACT_EMAIL = "hello@devutilitieslab.com"
-
+const LAST_UPDATED = "7 December 2026"
 const h2 = "text-xl font-semibold tracking-tight text-foreground"
 const p = "leading-relaxed text-muted"
 const link = "font-medium text-primary underline underline-offset-2 hover:text-primary-hover"
@@ -49,6 +48,15 @@ export default function PrivacyPolicy() {
         This policy explains what information {SITE_NAME} (&ldquo;we&rdquo;), available at devutilitieslab.com,
         collects when you use the website, why, and the choices you have.
       </p>
+
+      <section className="space-y-3" aria-labelledby="controller">
+        <h2 id="controller" className={h2}>Who is responsible for your data</h2>
+        <p className={p}>
+          {SITE_NAME} is run by {OWNER.name}, {OWNER.locality}, India, who is the data controller for the personal
+          information described in this policy. Contact: <PlainEmail className={link} /> or through
+          the <Link href="/contact" className={link}>contact page</Link>.
+        </p>
+      </section>
 
       {/* ---------------- TOOL INPUT ---------------- */}
       <section className="space-y-3" aria-labelledby="tool-input">
@@ -98,7 +106,8 @@ export default function PrivacyPolicy() {
         {/* TODO-REVIEW */}
         <p className={p}>
           We do not offer accounts and do not ask for your name or email address. If you email us, we use your
-          message only to reply.
+          message only to reply. The form on the contact page does not send anything through this website: it opens
+          your own email app with the message filled in, and nothing is sent until you press send there.
         </p>
       </section>
 
@@ -135,6 +144,22 @@ export default function PrivacyPolicy() {
           You can manage ad personalisation in{" "}
           <External href="https://myadcenter.google.com/">Google&apos;s My Ad Center</External>, and learn more in{" "}
           <External href="https://policies.google.com/technologies/cookies">how Google uses cookies</External>.
+        </p>
+      </section>
+
+      {/* ---------------- THIRD-PARTY VENDORS ---------------- */}
+      <section className="space-y-3" aria-labelledby="vendors">
+        <h2 id="vendors" className={h2}>Third-party vendors and Google advertising cookies</h2>
+        <p className={p}>
+          Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website
+          or other websites. Google&apos;s use of advertising cookies enables it and its partners to serve ads to you
+          based on your visits to this site and/or other sites on the Internet.
+        </p>
+        <p className={p}>
+          You can opt out of personalised advertising by visiting{" "}
+          <External href="https://adssettings.google.com">Google Ads Settings</External>. You can opt out of some
+          third-party vendors&apos; use of cookies for personalised advertising at{" "}
+          <External href="https://www.aboutads.info/choices/">www.aboutads.info</External>.
         </p>
       </section>
 
@@ -185,18 +210,23 @@ export default function PrivacyPolicy() {
           Depending on where you live, you may have the right to access, correct or delete personal data about you,
           to object to or restrict its processing, and to withdraw consent. Because we do not keep accounts or tool
           input, most data about your visit is held by Google and Cloudflare as described above. To exercise a right
-          or ask a question, contact us at <span className="font-medium text-foreground">{CONTACT_EMAIL}</span>.
+          or ask a question, contact us at <PlainEmail className={link} />.
+        </p>
+      </section>
+
+      {/* ---------------- CHILDREN ---------------- */}
+      <section className="space-y-3" aria-labelledby="children">
+        <h2 id="children" className={h2}>Children&apos;s privacy</h2>
+        {/* TODO-REVIEW */}
+        <p className={p}>
+          This website is not directed at children under 13, and we do not knowingly collect their personal
+          information. If you believe a child has sent us personal information, contact us and we will delete it.
         </p>
       </section>
 
       {/* ---------------- OTHER ---------------- */}
       <section className="space-y-3" aria-labelledby="other">
-        <h2 id="other" className={h2}>Children, links and changes</h2>
-        {/* TODO-REVIEW */}
-        <p className={p}>
-          This website is not directed at children under 13, and we do not knowingly collect their personal
-          information.
-        </p>
+        <h2 id="other" className={h2}>Links and changes</h2>
         {/* TODO-REVIEW */}
         <p className={p}>
           Links to other websites are provided for convenience; their own privacy policies apply.
@@ -211,7 +241,7 @@ export default function PrivacyPolicy() {
       <section className="space-y-3" aria-labelledby="contact">
         <h2 id="contact" className={h2}>Contact</h2>
         <p className={p}>
-          Questions about this policy: <span className="font-medium text-foreground">{CONTACT_EMAIL}</span>, or use
+          Questions about this policy: <PlainEmail className={link} />, or use
           the <Link href="/contact" className={link}>contact page</Link>.
         </p>
       </section>

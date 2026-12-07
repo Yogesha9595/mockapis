@@ -5,6 +5,7 @@ import { COMPANY_LINKS, LEGAL_LINKS, RESOURCE_LINKS } from "./nav/navData"
 import { SITE_NAME } from "@/lib/site"
 import ToolDirectory from "./nav/ToolDirectory"
 import Logo from "./Logo"
+import PlainEmail from "./PlainEmail"
 
 /* Server component: no client JavaScript. Every link points to a real page. */
 
@@ -99,7 +100,7 @@ export default function Footer() {
         <div className="mt-12 flex flex-col gap-2 border-t border-foreground/10 pt-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {SITE_NAME}. Made for developers, free to use.</p>
           <p>
-            Contact: <a href="mailto:hello@devutilitieslab.com" className="hover:text-primary">hello@devutilitieslab.com</a>
+            Contact: <PlainEmail className="hover:text-primary" />
           </p>
         </div>
       </div>

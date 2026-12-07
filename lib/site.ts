@@ -24,6 +24,9 @@ export function absoluteUrl(path = "/"): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`
 }
 
+/** Public contact address (shown with <PlainEmail> so Cloudflare doesn't obfuscate it). */
+export const CONTACT_EMAIL = "hello@devutilitieslab.com"
+
 /** The person who runs the site (shown on /about, referenced as founder and author). */
 export const OWNER = {
   name: "Yogesh Athawale",

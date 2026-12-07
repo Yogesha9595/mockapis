@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import PlainEmail from "@/components/PlainEmail"
 import { pageMetadata, SITE_NAME } from "@/lib/site"
 
 /* DRAFT — TODO-REVIEW: legal review of the wording below. Facts checked against the code (2026-12-05). */
@@ -12,8 +13,6 @@ export const metadata: Metadata = pageMetadata({
 })
 
 const LAST_UPDATED = "5 December 2026"
-const CONTACT_EMAIL = "hello@devutilitieslab.com"
-
 const h2 = "text-xl font-semibold tracking-tight text-foreground"
 const p = "leading-relaxed text-muted"
 const link = "font-medium text-primary underline underline-offset-2 hover:text-primary-hover"
@@ -78,7 +77,7 @@ export default function Disclaimer() {
       <section className="space-y-3" aria-labelledby="corrections">
         <h2 id="corrections" className={h2}>Errors and corrections</h2>
         <p className={p}>
-          If you spot an error, email <a href={`mailto:${CONTACT_EMAIL}`} className={link}>{CONTACT_EMAIL}</a> with the
+          If you spot an error, email <PlainEmail className={link} /> with the
           page address and we&apos;ll correct it. Use of the website is also governed by
           our <Link href="/terms" className={link}>terms of service</Link>.
         </p>

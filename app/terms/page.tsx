@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import PlainEmail from "@/components/PlainEmail"
 import { pageMetadata, SITE_NAME } from "@/lib/site"
 
 /*
@@ -18,8 +19,6 @@ export const metadata: Metadata = pageMetadata({
 })
 
 const LAST_UPDATED = "5 December 2026"
-const CONTACT_EMAIL = "hello@devutilitieslab.com"
-
 const h2 = "text-xl font-semibold tracking-tight text-foreground"
 const p = "leading-relaxed text-muted"
 const link = "font-medium text-primary underline underline-offset-2 hover:text-primary-hover"
@@ -137,7 +136,7 @@ export default function TermsPage() {
       <section className="space-y-3" aria-labelledby="contact">
         <h2 id="contact" className={h2}>Contact</h2>
         <p className={p}>
-          Questions about these terms: <a href={`mailto:${CONTACT_EMAIL}`} className={link}>{CONTACT_EMAIL}</a>.
+          Questions about these terms: <PlainEmail className={link} />.
         </p>
       </section>
     </article>

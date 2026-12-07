@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import PlainEmail from "@/components/PlainEmail"
 import { absoluteUrl, OWNER, OWNER_ID, pageMetadata, SITE_NAME } from "@/lib/site"
 import { liveToolLinks, toolCategories } from "@/data/tools"
 import { getAllArticles } from "@/lib/blog/getAllArticles"
@@ -10,8 +11,6 @@ export const metadata: Metadata = pageMetadata({
     "Who runs DevUtilities Lab: Yogesh Athawale, a QA engineer in Mumbai. How the free in-browser tools and guides are made, checked and funded.",
   path: "/about",
 })
-
-const CONTACT_EMAIL = "hello@devutilitieslab.com"
 
 const h2 = "text-xl font-semibold tracking-tight text-foreground"
 const p = "leading-relaxed text-muted"
@@ -142,7 +141,7 @@ export default function AboutPage() {
       <section className="space-y-3" aria-labelledby="contact">
         <h2 id="contact" className={h2}>Contact</h2>
         <p className={p}>
-          Email <a href={`mailto:${CONTACT_EMAIL}`} className={link}>{CONTACT_EMAIL}</a> or see
+          Email <PlainEmail className={link} /> or see
           the <Link href="/contact" className={link}>contact page</Link> for bug reports, feature requests and
           corrections.
         </p>
