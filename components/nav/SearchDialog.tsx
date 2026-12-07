@@ -76,7 +76,7 @@ export default function SearchDialog({ tools }: { tools: ToolLink[] }) {
       >
         <div className="p-4 sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 id={titleId} className="text-base font-semibold">Search tools</h2>
+            <p id={titleId} className="text-base font-semibold">Search tools</p>
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
