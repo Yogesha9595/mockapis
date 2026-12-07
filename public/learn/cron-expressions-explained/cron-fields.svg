@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="t d">
+  <title id="t">Reading the cron expression */15 9-17 * * 1-5 field by field</title>
+  <desc id="d">The five fields are minute, hour, day of month, month and day of week. */15 is every 15 minutes, 9-17 is hours 9 to 17, the two stars mean any day of the month and any month, and 1-5 is Monday to Friday. Together: every 15 minutes from 09:00 to 17:45, Monday to Friday.</desc>
+  <style>
+    .sans { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, Consolas, "Cascadia Code", Menlo, monospace; }
+  </style>
+  <rect width="960" height="430" rx="16" fill="#ffffff"/>
+
+  <text x="480" y="44" text-anchor="middle" class="sans" font-size="15" font-weight="600" fill="#636b78" letter-spacing="1">FIVE FIELDS, SEPARATED BY SPACES</text>
+
+  <!-- the expression, one box per field -->
+  <g class="mono" font-size="30" font-weight="700" text-anchor="middle">
+    <rect x="40"  y="66" width="160" height="64" rx="10" fill="#ecfdf5" stroke="#86efac"/><text x="120" y="109" fill="#15803d">*/15</text>
+    <rect x="220" y="66" width="160" height="64" rx="10" fill="#eff6ff" stroke="#93c5fd"/><text x="300" y="109" fill="#1d4ed8">9-17</text>
+    <rect x="400" y="66" width="160" height="64" rx="10" fill="#f3f4f6" stroke="#d1d5db"/><text x="480" y="109" fill="#374151">*</text>
+    <rect x="580" y="66" width="160" height="64" rx="10" fill="#f3f4f6" stroke="#d1d5db"/><text x="660" y="109" fill="#374151">*</text>
+    <rect x="760" y="66" width="160" height="64" rx="10" fill="#fff7ed" stroke="#fdba74"/><text x="840" y="109" fill="#c2410c">1-5</text>
+  </g>
+
+  <!-- connectors -->
+  <g stroke="#d1d5db" stroke-width="2">
+    <path d="M120 130 V158"/><path d="M300 130 V158"/><path d="M480 130 V158"/><path d="M660 130 V158"/><path d="M840 130 V158"/>
+  </g>
+
+  <!-- field names -->
+  <g class="sans" text-anchor="middle">
+    <text x="120" y="184" font-size="16" font-weight="700" fill="#111827">minute</text>
+    <text x="300" y="184" font-size="16" font-weight="700" fill="#111827">hour</text>
+    <text x="480" y="184" font-size="16" font-weight="700" fill="#111827">day of month</text>
+    <text x="660" y="184" font-size="16" font-weight="700" fill="#111827">month</text>
+    <text x="840" y="184" font-size="16" font-weight="700" fill="#111827">day of week</text>
+
+    <text x="120" y="206" font-size="13" fill="#636b78">0–59</text>
+    <text x="300" y="206" font-size="13" fill="#636b78">0–23</text>
+    <text x="480" y="206" font-size="13" fill="#636b78">1–31</text>
+    <text x="660" y="206" font-size="13" fill="#636b78">1–12</text>
+    <text x="840" y="206" font-size="13" fill="#636b78">0–7 (0, 7 = Sunday)</text>
+  </g>
+
+  <!-- meanings -->
+  <g class="sans" text-anchor="middle" font-size="14" fill="#111827">
+    <text x="120" y="244"><tspan font-weight="600">step</tspan></text>
+    <text x="120" y="266">0, 15, 30, 45</text>
+    <text x="300" y="244"><tspan font-weight="600">range</tspan></text>
+    <text x="300" y="266">09 to 17 (inclusive)</text>
+    <text x="480" y="244"><tspan font-weight="600">wildcard</tspan></text>
+    <text x="480" y="266">any day</text>
+    <text x="660" y="244"><tspan font-weight="600">wildcard</tspan></text>
+    <text x="660" y="266">any month</text>
+    <text x="840" y="244"><tspan font-weight="600">range</tspan></text>
+    <text x="840" y="266">Monday to Friday</text>
+  </g>
+
+  <!-- result -->
+  <rect x="40" y="302" width="880" height="80" rx="12" fill="#f9fafb" stroke="#e5e7eb"/>
+  <text x="480" y="334" text-anchor="middle" class="sans" font-size="14" fill="#636b78">Runs</text>
+  <text x="480" y="362" text-anchor="middle" class="sans" font-size="19" font-weight="700" fill="#111827">every 15 minutes from 09:00 to 17:45, Monday to Friday</text>
+
+  <text x="480" y="414" text-anchor="middle" class="sans" font-size="13" fill="#636b78">devutilitieslab.com</text>
+</svg>

@@ -1,5 +1,6 @@
 import { Children, isValidElement, type ReactNode } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { headingId } from "@/lib/blog/content"
 import { liveToolLinks } from "@/data/tools"
 import AdSlot from "@/components/ads/AdSlot"
@@ -78,6 +79,39 @@ function Figure({ caption, children }: { caption?: string; children?: ReactNode 
     <figure className="my-8">
       <div className="rounded-xl border border-border bg-card p-4 sm:p-6">{children}</div>
       {caption && <figcaption className="mt-2 text-center text-sm text-muted">{caption}</figcaption>}
+    </figure>
+  )
+}
+
+/* ---------------- IMAGE ---------------- */
+
+/**
+ * A screenshot or diagram from public/learn/<slug>/, lazy-loaded with fixed
+ * dimensions (no layout shift). Props are strings because MDX expressions are off:
+ * <GuideImage src="/learn/jwt-explained/jwt-parts.svg" width="960" height="420" alt="…" caption="…" />
+ */
+function GuideImage({ src, alt, width, height, caption }: { src: string; alt: string; width: string; height: string; caption?: string }) {
+  return (
+    <figure className="my-8">
+      {/* Links to the full-size file: wide diagrams are small on phones */}
+      <a href={src} target="_blank" rel="noopener" className="block">
+        <Image
+          src={src}
+          alt={alt}
+          width={Number(width)}
+          height={Number(height)}
+          loading="lazy"
+          sizes="(min-width: 768px) 768px, 100vw"
+          className="h-auto w-full rounded-xl border border-border"
+        />
+        <span className="sr-only"> (opens full size in a new tab)</span>
+      </a>
+      {caption && (
+        <figcaption className="mt-2 text-center text-sm text-muted">
+          {caption}
+          <span className="sm:hidden"> Tap the image to enlarge it.</span>
+        </figcaption>
+      )}
     </figure>
   )
 }
@@ -252,6 +286,7 @@ export const mdxComponents = {
   Callout,
   KeyTakeaways,
   Figure,
+  GuideImage,
   Flow,
   Step,
   Sequence,

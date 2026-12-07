@@ -55,6 +55,8 @@ type PageMetadataInput = {
   nofollow?: boolean
   /** With ogType "article": ISO dates and section for the Open Graph article tags */
   article?: { publishedTime?: string; modifiedTime?: string; section?: string }
+  /** Page-specific social image (site-relative URL); defaults to DEFAULT_OG_IMAGE */
+  image?: { url: string; alt: string; width?: number; height?: number }
 }
 
 /**
@@ -70,7 +72,9 @@ export function pageMetadata({
   noindex = false,
   nofollow = false,
   article,
+  image,
 }: PageMetadataInput): Metadata {
+  const ogImage = image ?? { url: DEFAULT_OG_IMAGE, alt: SITE_NAME }
   return {
     title,
     description,
@@ -83,14 +87,14 @@ export function pageMetadata({
       siteName: SITE_NAME,
       title,
       description,
-      images: [{ url: DEFAULT_OG_IMAGE, alt: SITE_NAME }],
+      images: [ogImage],
       ...(ogType === "article" && article ? article : {}),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [DEFAULT_OG_IMAGE],
+      images: [ogImage.url],
     },
   }
 }

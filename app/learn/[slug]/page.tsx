@@ -35,6 +35,12 @@ function findArticle(slug: string): Article | undefined {
   return getAllArticles().find((a) => a.slug === slug)
 }
 
+/* Featured image made by scripts/guide-images.mjs (1200×630); falls back to the site image */
+function featuredImage(slug: string): string {
+  const own = `/learn/${slug}/og.png`
+  return fs.existsSync(path.join(process.cwd(), "public", own)) ? own : "/og-image.png"
+}
+
 /* ---------------- STATIC PARAMS ---------------- */
 /* Every article in content/learn becomes a static page */
 export async function generateStaticParams() {
@@ -53,6 +59,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     path: `/learn/${slug}`,
     ogType: "article",
     article: { publishedTime: article.date, modifiedTime: article.updated, section: article.category },
+    image: { url: featuredImage(slug), alt: article.title, width: 1200, height: 630 },
   })
 }
 
@@ -122,7 +129,7 @@ export default async function ArticlePage({ params }: Params) {
     "@type": "BlogPosting",
     headline: article.title,
     description: article.description,
-    image: absoluteUrl("/og-image.png"),
+    image: absoluteUrl(featuredImage(slug)),
     author: ownerRef,
     publisher: {
       "@type": "Organization",

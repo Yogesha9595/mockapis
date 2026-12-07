@@ -133,3 +133,25 @@ test("helpers", () => {
   assert.deepEqual(normalizeFaqs([{ question: "Q?", answer: "A." }, { q: "Q2?", a: "" }, null]), [{ q: "Q?", a: "A." }])
   assert.equal(readingTime("word ".repeat(400)), "2 min read")
 })
+
+test("guide images exist, have their real dimensions and a descriptive alt", () => {
+  const sizeOf = (file: string): [number, number] => {
+    const buf = readFileSync(file)
+    if (file.endsWith(".png")) return [buf.readUInt32BE(16), buf.readUInt32BE(20)]
+    const svg = buf.toString("utf8")
+    return [Number(svg.match(/<svg[^>]*\swidth="(\d+)"/)?.[1]), Number(svg.match(/<svg[^>]*\sheight="(\d+)"/)?.[1])]
+  }
+  let count = 0
+  for (const { file, content } of articles) {
+    for (const m of content.matchAll(/<GuideImage\s([^>]*)\/>/g)) {
+      const attr = (name: string) => m[1].match(new RegExp(`(?:^|\\s)${name}="([^"]*)"`))?.[1] ?? ""
+      const src = attr("src")
+      const disk = `public${src}`
+      assert.ok(src.startsWith("/learn/") && existsSync(disk), `${file}: image ${src} not found in public/`)
+      assert.deepEqual(sizeOf(disk), [Number(attr("width")), Number(attr("height"))], `${file}: ${src} width/height don't match the file`)
+      assert.ok(attr("alt").length >= 40, `${file}: ${src} needs a descriptive alt text`)
+      count++
+    }
+  }
+  assert.ok(count > 0, "no guide images found")
+})

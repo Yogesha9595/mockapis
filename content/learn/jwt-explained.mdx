@@ -57,11 +57,15 @@ Split it at the dots and Base64URL-decode the first two parts:
 
 **Signature:** `uIJsoWf2…`, an HMAC-SHA256 of the first two parts, computed with a secret key. (This example was signed with a throwaway demo key.)
 
+<GuideImage src="/learn/jwt-explained/jwt-parts.svg" width="960" height="470" alt="Diagram of a JWT split at its two dots: the red first part decodes to the header with alg HS256 and typ JWT, the purple second part decodes to the payload claims sub, name, role, iat and exp, and the blue third part is an HMAC-SHA256 signature over the header and payload made with a secret key" caption="The same token as above, split into its three parts. The header and payload are only encoded, so anyone can read them." />
+
 <ToolCTA slug="jwt-decoder">
 
 Paste a token to see its header and payload, with exp, iat and nbf shown as readable dates and an expiry check. It decodes locally in your browser and does not verify signatures, so it's for inspecting tokens, not for deciding whether to trust them.
 
 </ToolCTA>
+
+<GuideImage src="/learn/jwt-explained/jwt-decoder.png" width="1152" height="452" alt="Screenshot of the DevUtilities Lab JWT Decoder with the example token pasted on the left and, on the right, the decoded header and payload, the exp and iat claims as UTC dates with the token marked expired, and a note that the signature was not verified" caption="The example token in the JWT Decoder: exp and iat are shown as dates, and the signature is not checked." />
 
 ## How the three parts fit together
 

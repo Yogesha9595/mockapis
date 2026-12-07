@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="t d">
+  <title id="t">Unix timestamps on a timeline, from 0 to the 32-bit limit</title>
+  <desc id="d">Timestamp 0 is 1970-01-01 00:00:00 UTC. 1,000,000,000 is 2001-09-09 01:46:40 UTC. 1,700,000,000 is 2023-11-14 22:13:20 UTC. 1,767,225,600 is 2026-01-01 00:00:00 UTC. 2,147,483,647, the largest signed 32-bit value, is 2038-01-19 03:14:07 UTC; one second later a 32-bit counter overflows.</desc>
+  <style>
+    .sans { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, Consolas, "Cascadia Code", Menlo, monospace; }
+  </style>
+  <rect width="960" height="360" rx="16" fill="#ffffff"/>
+  <text x="480" y="44" text-anchor="middle" class="sans" font-size="15" font-weight="600" fill="#636b78" letter-spacing="1">SECONDS SINCE 1970-01-01 00:00:00 UTC</text>
+
+  <!-- axis: x = 80 + value / 2147483647 * 800 -->
+  <line x1="80" y1="180" x2="880" y2="180" stroke="#9ca3af" stroke-width="3"/>
+  <rect x="880" y="168" width="40" height="24" rx="4" fill="#fee2e2"/>
+  <text x="900" y="186" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#b91c1c">!</text>
+
+  <!-- 0 -->
+  <circle cx="80" cy="180" r="7" fill="#15803d"/>
+  <text x="80" y="124" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#111827">0</text>
+  <text x="80" y="146" text-anchor="middle" class="sans" font-size="13" fill="#636b78">1970-01-01</text>
+  <line x1="80" y1="152" x2="80" y2="172" stroke="#d1d5db" stroke-width="2"/>
+
+  <!-- 1,000,000,000 at x = 452.5 -->
+  <circle cx="452.5" cy="180" r="7" fill="#15803d"/>
+  <line x1="452.5" y1="188" x2="452.5" y2="214" stroke="#d1d5db" stroke-width="2"/>
+  <text x="452.5" y="236" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#111827">1000000000</text>
+  <text x="452.5" y="258" text-anchor="middle" class="sans" font-size="13" fill="#636b78">2001-09-09 01:46:40</text>
+
+  <!-- 1,700,000,000 at x = 713.3 (label above) -->
+  <circle cx="713.3" cy="180" r="7" fill="#15803d"/>
+  <line x1="660" y1="152" x2="713.3" y2="172" stroke="#d1d5db" stroke-width="2"/>
+  <text x="660" y="124" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#111827">1700000000</text>
+  <text x="660" y="146" text-anchor="middle" class="sans" font-size="13" fill="#636b78">2023-11-14 22:13:20</text>
+
+  <!-- 1,767,225,600 at x = 738.4 (label below) -->
+  <circle cx="738.4" cy="180" r="7" fill="#0369a1"/>
+  <line x1="738.4" y1="188" x2="738.4" y2="214" stroke="#d1d5db" stroke-width="2"/>
+  <text x="738.4" y="236" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#0369a1">1767225600</text>
+  <text x="738.4" y="258" text-anchor="middle" class="sans" font-size="13" fill="#636b78">2026-01-01 00:00:00</text>
+
+  <!-- 2,147,483,647 at x = 880 -->
+  <circle cx="880" cy="180" r="7" fill="#b91c1c"/>
+  <line x1="880" y1="152" x2="880" y2="172" stroke="#fca5a5" stroke-width="2"/>
+  <text x="872" y="124" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#b91c1c">2147483647</text>
+  <text x="872" y="146" text-anchor="end" class="sans" font-size="13" fill="#636b78">2038-01-19 03:14:07</text>
+
+  <!-- legend -->
+  <rect x="80" y="286" width="800" height="48" rx="10" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="480" y="315" text-anchor="middle" class="sans" font-size="14" fill="#111827">
+    <tspan font-weight="700" fill="#b91c1c">2038 problem: </tspan>2147483647 is the largest signed 32-bit number. One second later, a 32-bit counter wraps to 1901.
+  </text>
+</svg>

@@ -121,6 +121,8 @@ Base64 encodes **bytes**, not characters. Before encoding text, you must decide 
 
 "é" takes 2 bytes in UTF-8, and the waving-hand emoji takes 4. If one side encodes with UTF-8 and the other decodes with Latin-1, you get mojibake like "cafÃ©".
 
+<GuideImage src="/learn/base64-encoding-explained/base64-encoder.png" width="1152" height="452" alt="Screenshot of the DevUtilities Lab Base64 Encoder with the text café on the left, 4 characters, and the Base64 output Y2Fmw6k= on the right, 8 characters" caption="café encodes to Y2Fmw6k= because é is two bytes in UTF-8." />
+
 ## Base64 in JavaScript (the right way)
 
 The built-in `btoa()` and `atob()` only handle "binary strings" where every character is one byte:

@@ -102,6 +102,8 @@ encodeURI("https://example.com/search?q=rock & roll&lang=fr#top")
 // "https://example.com/search?q=rock%20&%20roll&lang=fr#top"   ← the & was NOT encoded!
 ```
 
+<GuideImage src="/learn/url-encoding-explained/url-encoder.png" width="1152" height="452" alt="Screenshot of the DevUtilities Lab URL Encoder with the value rock & roll / 50% off? on the left and the percent-encoded result rock%20%26%20roll%20%2F%2050%25%20off%3F on the right" caption="The URL Encoder's default Encode works like encodeURIComponent: the ampersand, slash, percent sign and question mark are all encoded." />
+
 <Table>
 <thead><tr><th></th><th>encodeURIComponent</th><th>encodeURI</th></tr></thead>
 <tbody>
